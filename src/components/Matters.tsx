@@ -156,7 +156,7 @@ export default function Matters() {
       {matters.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[var(--line2)] p-6 text-center space-y-2">
           <Scale size={22} className="mx-auto text-[var(--gold)]" aria-hidden />
-          <p className="text-[12px] text-[var(--ink)]">Nothing tracked yet — that changes the day you get owed something.</p>
+          <p className="text-[12px] text-[var(--ink)]">Nothing tracked yet — and no rush. The day something is owed to you, this is where the follow-through lives.</p>
           <p className="text-[10.5px] text-[var(--dim)]">Build your complaint in the desk above, then press <span className="text-[var(--gold)]">TRACK THIS COMPLAINT</span>. It joins here with a follow-up clock and a running tally of what you recovered.</p>
         </div>
       ) : (

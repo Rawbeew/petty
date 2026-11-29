@@ -2,7 +2,7 @@
 
 > Legal pettiness to the core. Petty is a free, static web app that helps ordinary people exercise small, statute-backed rights — baggage and fee refunds, tenant deposits, unpaid wages, unclaimed property, recalls — using **published, public, attributed sources only**.
 
-**Status:** v2.11.0 · worldwide compliant complaint desk live · repo is public · single-maintainer
+**Status:** v2.13.0 · worldwide compliant complaint desk live · repo is public · single-maintainer
 **Doctrine:** citation or silence · no LLM in the compliance path · flat fees or free · information, not legal advice · you always send the letter yourself · nothing public, ever (no reviews, no shaming)
 
 ## The honesty contract
@@ -86,19 +86,23 @@ AU recall & safety data has no machine-readable open dataset — AU is portal fr
 ## Telemetry — opt-in, content-free
 Petty ships with **zero telemetry by default**. The one exception is the owner-requested, inspectable counter module (`src/lib/telemetry.ts`, migration `0004_telemetry_counters.sql`): day + whitelisted event name + count, nothing else — never content, never ids, never URLs. It sends nothing anywhere until you flip the toggle in Vault → Privacy & Telemetry **and** a sink is configured (your own Supabase project, counts-only table). Richer analytics are out of doctrine; PRs that add ambient capture will be closed unread.
 
-## Billing — “Premium” ($8.88/seat/mo · Team $154.44/mo · Org $6,393.60/yr · all flat)
+## Billing — “Premium” ($8.88/seat/mo · Team $102.44/mo · Org $6,393.60/yr · all flat)
 > Diversified revenue beyond household subscription (Cloudflare model — free = distribution, flat bands for teams/orgs, grants, patronage) — strategy is owner-internal, not published here.
 
 The free law stays free: statute engines never paywalled; statute-clock imports (deposit / complaint) never capped. Free manual Clockwatch = 5 open clocks; unlimited with the plan. Entitlement activates **only** after a server-verified claim (checkout → sign-in with the checkout email → Stripe confirms via claim-plan → this device caches it). Without accounts configured, no entitlement unlocks anywhere — there is no self-reported path. Law is never behind the sign-in door. This build ships with checkout **disabled** (honest “not charging yet” panel) until the Stripe links exist.
 
 To open billing (≈20 min, one time):
 
-1. Create a Stripe account → **Products**: “Petty Premium — Monthly” $8.88 USD recurring · “Petty Premium — Annual” $88.80 USD recurring (2 months free). Team (12 seats + owner @ $11.88/seat = $154.44/mo · $1,544.40/yr, 2 months free) and Org (24 seats @ $26.64 = $639.36/mo · $6,393.60/yr, 2 months free) stay dormant until their links are pasted into `src/config/billing.ts`.
+1. Create a Stripe account → **Products**: “Petty Premium — Monthly” $8.88 USD recurring · “Petty Premium — Annual” $88.80 USD recurring (2 months free). Team (12 seats + owner @ $7.88/seat = $102.44/mo · $1,024.40/yr, 2 months free · pricing inversion — cheaper than 13 Premium accounts by design) and Org (24 seats @ $26.64 = $639.36/mo · $6,393.60/yr, 2 months free) stay dormant until their links are pasted into `src/config/billing.ts`.
 2. Create a **Payment Link** for each. Set each link’s post-payment redirect to `https://<your-domain>/?billing=household&session_id={CHECKOUT_SESSION_ID}` — the app then asks the `claim-plan` Edge Function to bind the paid session to the signed-in account (Stripe Checkout email must match the account email).
 3. Enable the **Customer Portal** (manage/cancel self-serve) and copy its login URL.
 4. Paste the three URLs into `src/config/billing.ts` (`monthlyLink`, `annualLink`, `portalLink`), commit, deploy.
 
 Until then nothing charges and no dead checkout buttons render. Clearing browser data reverts the device to the free tier — users re-enter via the portal link; Stripe handles renewals, dunning and cancellation. Founding price is locked for members forever (by copy, not by code — the rate lives in Stripe).
+
+**No app stores — ever.** Petty ships as web + installable PWA direct from this repo. No App Store / Play distribution, no in-app purchase, no commission (owner directive 2026-11-29). Stripe Payment Links are the only checkout rails — a browser-native desk, not a storefront cut.
+
+**Gifting.** A Premium household can mint gift links (Vault → “Give Premium”): the minter picks 1–180 days (1/3/5/7/14/21/30/60/90/180) and the tier (Premium live; Team/Org unlock when subscription-tier entitlement is server-tracked); the invitee claims one claim per link for exactly that duration and tier. Claims are verified server-side (claim-gift) bound to a signed-in account; without accounts + billing live, gifts are recorded and say “activates when accounts go live” — no local-only unlock exists anywhere in this product.
 
 ## Accounts (optional) — magic link + E2EE sync
 > Edge-side design (topology, RLS matrix, deploy order, failure modes) is owner-internal; the security-relevant facts live beside the functions in `supabase/`.

@@ -8,6 +8,7 @@ import type { CountryPack } from '../data/packs';
 import { cx } from '../lib/ui';
 import TariffWatch from './TariffWatch';
 import QuietPings from './QuietPings';
+import GiftPanel from './GiftPanel';
 import { getUsdFx, fxAsOf } from '../lib/fx';
 
 const LICENSE_STYLE: Record<string, { label: string; cls: string }> = {
@@ -273,6 +274,7 @@ export default function VaultView({ pack }: { pack: CountryPack }) {
         <TariffWatch />
         <Pricing pack={pack} />
         <QuietPings />
+        <GiftPanel />
         <PassItOn />
         <PrivacyTelemetry />
         <div className="flex flex-wrap gap-x-5 gap-y-1.5 mono text-[8px] text-[var(--dim)] border-t border-[var(--line)] pt-4">

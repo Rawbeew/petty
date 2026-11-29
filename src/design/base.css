@@ -4,7 +4,15 @@ html, body, #root { height: 100%; }
 body {
   background: var(--bg); color: var(--ink);
   font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased; overflow: hidden;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow: hidden;
+}
+@media (max-width: 640px) {
+  /* iOS Safari zooms on focus below 16px — never ship that to a person holding a phone with one hand */
+  .field, input, select, textarea { font-size: 16px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 .font-display { font-family: Georgia, "Times New Roman", serif; letter-spacing: .02em; }
 .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
@@ -16,6 +24,9 @@ body {
 .skip-link { position: absolute; left: -9999px; top: 8px; z-index: 100; background: var(--gold); color: #000;
   padding: 10px 16px; border-radius: var(--r-md); font-weight: 700; font-size: .8rem; }
 .skip-link:focus-visible { left: 8px; }
+/* empathetic fine print — companionable, never small print */
+.quiet-note { color: var(--dim); font-size: var(--t-sm); line-height: 1.6; }
+.quiet-note strong { color: var(--ink); font-weight: 600; }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }

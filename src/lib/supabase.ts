@@ -8,6 +8,8 @@ const envStr = (key: string): string => {
   return typeof v === 'string' ? v : '';
 };
 const url = envStr('VITE_SUPABASE_URL');
+/** Resolved project URL — exported so claim helpers can hit functions without re-reading env inline. */
+export const supabaseUrl = url;
 const anon = envStr('VITE_SUPABASE_ANON_KEY');
 
 export const isSupabaseConfigured = (): boolean =>
@@ -43,6 +45,19 @@ export const sendMagicLink = async (email: string): Promise<{ ok: boolean; error
 };
 
 export const signOut = async (): Promise<void> => { await supabase()?.auth.signOut(); };
+
+/** Gift trial end (ms epoch) from the server — RLS lets the owner read their own row only.
+ *  The DEVICE NEVER OWNS THIS. The cache is a mirror for rendering; the row is the truth. */
+export const fetchServerTrial = async (): Promise<number | null> => {
+  const sb = supabase();
+  if (!sb) return null;
+  const { data, error } = await sb.from('profiles').select('plan_trial_until').maybeSingle();
+  if (error || typeof data !== 'object' || data === null) return null;
+  const raw: unknown = Reflect.get(data, 'plan_trial_until');
+  if (typeof raw !== 'string') return null;
+  const t = Date.parse(raw);
+  return Number.isFinite(t) ? t : null;
+};
 
 /** Plan read from the server — RLS lets the owner read their own row only. */
 export const fetchServerPlan = async (): Promise<'free' | 'household' | null> => {

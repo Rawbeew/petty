@@ -28,6 +28,9 @@
   /* semantic — radii & space */
   --r-lg: 1.1rem;  --r-md: .75rem;  --s1: 4px;  --s2: 8px;  --s3: 12px;  --s4: 16px;  --s5: 20px;
 
+  /* semantic — soft gold wash (one wash, reused, never a new beige) */
+  --gold-soft: rgba(242,193,78,.10);
+
   /* motion */
   --ease-out: cubic-bezier(.22,1,.36,1);  --ease-spring: cubic-bezier(.34,1.4,.44,1);
   --dur-1: 140ms;  --dur-2: 260ms;  --dur-3: 520ms;

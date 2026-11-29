@@ -15,7 +15,9 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { CaseProvider } from './components/CaseProvider';
 import { setPlan, BILLING } from './config/billing';
 import { safeGet, safeSet } from './lib/safeStorage';
-import { claimHouseholdPlan, isSupabaseConfigured } from './lib/supabase';
+import { claimHouseholdPlan, isSupabaseConfigured, onAuthChange, fetchServerPlan } from './lib/supabase';
+import { claimGift, stashPendingGift, pendingGiftToken, clearPendingGift, refreshEntitlementFromServer } from './lib/gift';
+import { setPlan as setPlanCached } from './config/billing';
 import { track, flushTelemetry } from './lib/telemetry';
 import { COUNTRY_PACKS } from './data/packs';
 import type { CountryPack } from './data/packs';
@@ -69,6 +71,60 @@ export default function App() {
     });
     return () => { cancelled = true; };
   }, [billingReturn]);
+  /* Gift links land as ?gift=<token> — captured in the initializer (before first paint), URL scrubbed.
+     The token is STASHED so the claim can auto-fire when/if accounts come online. No entitlement
+     is granted by the URL alone — the server (claim-gift) is always the judge. */
+  const [giftReturn, setGiftReturn] = useState<string | null>(() => {
+    const url = new URL(window.location.href);
+    const token = url.searchParams.get('gift');
+    if (token === null) return null;
+    url.searchParams.delete('gift');
+    window.history.replaceState(null, '', url.pathname + (url.searchParams.toString() ? `?${url.searchParams}` : ''));
+    if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return 'bad-token';
+    stashPendingGift(token);
+    return token;
+  });
+  const [giftNote, setGiftNote] = useState<string | null>(() => {
+    if (giftReturn === 'bad-token') return 'That gift link was malformed — nothing was granted.';
+    if (giftReturn !== null && !isSupabaseConfigured()) return 'Gift saved on this device — it activates the day accounts and billing go live. Until then: nothing unlocked, and nothing charges.';
+    return null;
+  });
+  useEffect(() => {
+    if (giftReturn === null || giftReturn === 'bad-token' || !isSupabaseConfigured()) return;
+    let cancelled = false;
+    void claimGift(giftReturn).then(r => {
+      if (cancelled) return;
+      if (r.status === 'claimed') setGiftNote(r.trialUntil !== undefined ? `A household gifted you Premium until ${new Date(r.trialUntil).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })} — the whole cabinet, on their faith in you.` : 'A household gifted you Premium.');
+      else if (r.status === 'auth-required') setGiftNote('Sign in (Account button) with any email — your gifted week waits for the signature.');
+      else if (r.status === 'already-claimed') setGiftNote('This gift was already claimed — ask your household for the fresh link.');
+      else if (r.status === 'self-gift') setGiftNote('That link was minted by this device — gifts are for other households.');
+      else if (r.status === 'not-found') setGiftNote('That gift link doesn’t exist — check the address.');
+      else setGiftNote('The gift desk could not be reached — the link is saved and will retry on your next visit.');
+      setGiftReturn(null);
+    });
+    return () => { cancelled = true; };
+  }, [giftReturn]);
+  /* Device-change insurance: on mount and on every sign-in, re-read entitlement from the SERVER rows —
+     phone swapped, laptop reset, site data cleared: the plan and the gifted Premium come back by magic-link. */
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    const tryPendingGift = async () => {
+      const pending = pendingGiftToken();
+      if (pending === null) return;
+      const r = await claimGift(pending);
+      if (r.status === 'claimed') setGiftNote('Your gifted Premium activated — the filing cabinet is open.');
+      else if (r.status === 'unavailable' || r.status === 'auth-required') { /* keep pending — retries on next sign-in/mount */ }
+      else clearPendingGift(); /* definitive failure — stop retrying */
+    };
+    const syncEntitlement = async () => {
+      await refreshEntitlementFromServer();
+      const serverPlan = await fetchServerPlan();
+      if (serverPlan !== null) setPlanCached(serverPlan);
+      await tryPendingGift();
+    };
+    void syncEntitlement();
+    return onAuthChange(() => { void syncEntitlement(); });
+  }, [giftReturn]);
   const [view, setView] = useState<ViewId>('radar');
   /* Geolocation desk detection — BY FORCE (owner, 2026-11-29): on first visit, we ask for the
      device's location without waiting for a click. The browser can refuse (that's the platform's
@@ -130,6 +186,12 @@ export default function App() {
       <a href="#main" className="skip-link">Skip to content</a>
 
       <Navbar packs={COUNTRY_PACKS} active={pack} onPack={p => { setPackCode(p.code); safeSet('petty.pack', p.code); }} view={view} onView={setView} onLocate={locateDesk} locating={locating} />
+      {giftNote !== null && (
+        <div role="status" className="relative z-10 flex items-center justify-center gap-3 border-b border-[rgba(242,193,78,0.35)] bg-[rgba(242,193,78,0.10)] px-4 py-1.5 text-[11px] text-[var(--gold)]">
+          <span>{giftNote}</span>
+          <button onClick={() => { setGiftNote(null); }} className="mono text-[9px] underline underline-offset-2 hover:text-[var(--ink)]" aria-label="Dismiss">Dismiss</button>
+        </div>
+      )}
       {locNote !== null && (
         <div role="status" className="relative z-10 flex items-center justify-center gap-3 border-b border-[rgba(89,213,240,0.35)] bg-[rgba(89,213,240,0.08)] px-4 py-1.5 text-[11px] text-[var(--cyan)]">
           <span>{locNote}</span>

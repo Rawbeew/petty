@@ -191,6 +191,7 @@ export default function RecoverView({ pack }: { pack: CountryPack }) {
   return (
     <div className="h-full overflow-y-auto pb-20 md:pb-6">
       <div className="p-3 sm:p-5 space-y-4">
+        <p className="quiet-note max-w-2xl">If you’re here because something went wrong — <strong>breathe.</strong> You are not difficult; the system is. Petty reads the statute twice so you don’t have to, it never files for you, and it never takes a cut of what you recover.</p>
         <div className="grid xl:grid-cols-2 gap-4 items-start">
           <Unclaimed pack={pack} />
           <Luggage />

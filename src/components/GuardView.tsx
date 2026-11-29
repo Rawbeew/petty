@@ -359,6 +359,7 @@ export default function GuardView({ pack }: { pack: CountryPack }) {
   return (
     <div className="h-full overflow-y-auto pb-20 md:pb-6">
       <div className="p-3 sm:p-5 space-y-4">
+        <p className="quiet-note max-w-2xl">Everything on this page is on the record — <strong>what the regulator said first, and when.</strong> If a match looks close to home, act on it calmly: check, document, then decide. You don’t have to diagnose anything today.</p>
         <div className="flex items-center gap-2 flex-wrap">
           {([['scan', 'Recall Scanner', ScanLine], ['docket', 'Docket Search', Gavel], ['cuts', 'Herald Cuts', Clapperboard], ['wire', 'Field Wire', Radio], ['food', 'Label Lies', Milk], ['pantry', 'The Pantry', Package]] as const).map(([id, label, I]) => (
             <button key={id} onClick={() => { setTab(id); }} className={cx('flex items-center gap-2 rounded-xl px-4 py-2.5 mono text-[10px] tracking-[0.2em] uppercase border transition-all',
