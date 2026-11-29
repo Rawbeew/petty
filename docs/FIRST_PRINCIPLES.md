@@ -5,7 +5,7 @@ A redesign is not "make it pop." It is: understand *why* the interface exists, t
 
 **P1 · Truth before beauty. Citation-or-silence.** If a number/verdict/alert cannot be traced to a live agency source *or a statute in this repo*, it does not render. A spinner, an "UNREACHABLE" chip, or an empty state are *correct UX* when the data isn't there. Emptiness is information; fabrication is betrayal. (YMYL.)
 
-**P2 · One job per screen.** Side-Eye = *see*. Receipts = *check a product*. Comeuppance = *get money back / baggage rights*. Black Book = *audit the supply chain & price*. If an element doesn't serve the view's single job, it moves or dies.
+**P2 · One job per screen.** Side-Eye = *see*. Receipts = *check a product*. Comeuppance = *get money back — baggage and commercial-transport delay rights*. Black Book = *audit the supply chain & price*. If an element doesn't serve the view's single job, it moves or dies.
 
 **P3 · The source is the product.** Every claim links to the agency. The UI's job is to get a human to the primary document faster than Google would — never to intermediate, paraphrase into vagueness, or editorialize between the user and the agency.
 

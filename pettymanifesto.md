@@ -46,7 +46,7 @@ Four instruments. One job each. Everything cited, everything dated, everything l
 
 - **The Side-Eye** — the agencies, watched. Live recalls, weather hazards, enforcement actions, police and stops data, and the unclaimed-money gateways — flattened into one screen, for your market only.
 - **The Receipts** — your household evidence file. How to run your specific pantry jar through the FDA/FSA enforcement corpus, where every match carries its own source and date. Plus the docket watchdog — CourtListener, UK Find Case Law — and a Field Wire of local enforcement incidents. Open, attributable, signed.
-- **The Comeuppance** — deterministic statutory engines for the money they owe you: EU261/UK261, Montreal 1999, DOT Part 260 / § 254.4, CTA APPR. Type your route, get your verdict, get the packet. No LLM in the compliance path. The statute computes; Petty just holds the ruler.
+- **The Comeuppance** — deterministic statutory engines for the money they owe you: EU261/UK261, Montreal 1999, DOT Part 260 / § 254.4, CTA APPR, EU rail/coach/ferry delay compensation, UK Delay Repay (a National Rail Conditions of Travel scheme — not a statute, and Petty says so every time). Type your route, get your verdict, get the packet. No LLM in the compliance path. The statute computes; Petty just holds the ruler. Where no fixed payout exists — US rail/bus, VIA Rail — the gap card says exactly that and routes you to the small-claims lane with your loss math in hand.
 - **The Black Book** — every regulator we link to, with its licence, cadence, status (WIRED / PORTAL / BOT-WALLED / UNVERIFIABLE / GATED), the date we checked it, and our link-audit report in public. If a link dies, the Black Book says so. We would rather show you silence than fill the gap with fiction.
 
 * * *

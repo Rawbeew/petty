@@ -46,7 +46,7 @@ ENDPOINT                          link-out to the agency that can actually act
 |---|---|---|
 | **Side-Eye** | "What's on *right now*?" — recalls, weather hazards, police/stops, and the unclaimed-money gateways | court dockets, baggage math, legal advice |
 | **Receipts** | Recall Scanner (openFDA+FSA) · Docket Watchdog (CourtListener token + UK Find Case Law lane) · Field Wire (police/stops) | statutory compensation verdicts |
-| **Comeuppance** | Deterministic money engines (EU261 · DOT Part 260 · Montreal 1999 · APPR) · claim packets · demand letters | live enforcement feeds |
+| **Comeuppance** | Deterministic money engines (EU261 · DOT Part 260 · Montreal 1999 · APPR · EU rail/coach/ferry delay comp — Reg. 2021/782 · 181/2011 · 1177/2010 Art. 19 · UK Delay Repay — NRCoT scheme, not statute) · claim packets · demand letters | live enforcement feeds |
 | **The Black Book** | The 46-row regulator registry with *verified* statuses (WIRED/PORTAL/BOT-WALLED/UNVERIFIABLE/GATED/QUEUED) + flat pricing | signals, claims |
 
 **Failure states are designed, not defaulted:** every async surface has exactly three honest states — `loading` (says who it is contacting), `live` (pulse + "synced Xs ago" — green dot *means* data is on screen), `unavailable` (named reason + official portal — never stale, never invented).

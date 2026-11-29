@@ -2,7 +2,7 @@
 
 > Legal pettiness to the core. Petty is a free, static web app that helps ordinary people exercise small, statute-backed rights — baggage and fee refunds, tenant deposits, unpaid wages, unclaimed property, recalls — using **published, public, attributed sources only**.
 
-**Status:** v2.4.0 · US launch ring live · repo is public · single-maintainer
+**Status:** v2.5.0 · US launch ring live · repo is public · single-maintainer
 **Doctrine:** citation or silence · no LLM in the compliance path · flat fees or free · information, not legal advice · you always send the letter yourself · nothing public, ever (no reviews, no shaming)
 
 ## The honesty contract
@@ -28,7 +28,7 @@ npm run build     # production build (static SPA, no server needed)
 |---|---|
 | **Side-Eye** (Radar) | Live agency signals — recalls, weather hazards, public data. Every merged signal passes the **eligibility gate** (`src/lib/pipeline.ts`): no https source, parseable date and known confidence class → dropped and counted, never rendered |
 | **Receipts** (Guard) | Recall scanner (openFDA + FSA) · docket watchdog (CourtListener, token or deep-link) · **The Pantry** (household goods ledger, on-device — with optional best-by/expiry watch wired to the Clockwatch) · Label Lies (food fraud) |
-| **Comeuppance** (Recover) | Deterministic engines: EU261/DOT/Montreal/APPR baggage · tenant deposit (NY/CA/TX/FL/IL) · unpaid wages (FLSA § 216(b) + NY/CA layers) · US settlement watchlist · **Clockwatch** (on-device deadline reminders) · **Complaint Desk** (9 lanes, 50 states + DC AG routing, audited) |
+| **Comeuppance** (Recover) | Deterministic engines: EU261/DOT/Montreal/APPR baggage · **Delay & Disruption desk** (EU rail/coach/ferry fixed compensation — Reg. (EU) 2021/782 & 181/2011 & 1177/2010 Art. 19 · UK Delay Repay — NRCoT scheme, not statute · US/CA/AU honest gap cards e.g. ACL ss. 60/62/267(4)) — demand letters + NEB/Ombudsman routing · tenant deposit (NY/CA/TX/FL/IL) · unpaid wages (FLSA § 216(b) + NY/CA layers) · US settlement watchlist · **Clockwatch** (on-device deadline reminders) · **Complaint Desk** (9 lanes, 50 states + DC AG routing, audited) |
 | **The Black Book** (Vault) | 46-row regulator registry with audited statuses (WIRED/PORTAL/BOT-WALLED/UNVERIFIABLE) + tariff docket watch (importers only) |
 
 The chain is the product: **Scanner → Pantry → case file → Complaint Desk** — one tap apart, one on-device narrative, zero network hops.

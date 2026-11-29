@@ -27,7 +27,7 @@ export const PILLARS: { id: Pillar; label: string; blurb: string }[] = [
   { id: 'stops', label: 'Police Stops & Commute', blurb: 'Aggregate density heatmaps — never exact pins' },
   { id: 'courts', label: 'Courts Watchdog', blurb: 'CourtListener workers · Find Case Law · CanLII/AustLII gated' },
   { id: 'money', label: 'Unclaimed Money', blurb: 'NAUPA · Treasury Hunt · UCF · Bona Vacantia · ASIC' },
-  { id: 'luggage', label: 'Baggage Co-Pilot', blurb: 'DOT Part 260 + § 254.4 · EU261/UK261 · APPR · Montreal 1999' },
+  { id: 'luggage', label: 'Baggage & Transport', blurb: 'DOT Part 260 + § 254.4 · EU261/UK261 · APPR · Montreal 1999 · EU/UK transport delay (rail·bus·ferry)' },
 ];
 
 const G = (name: string, pillar: Pillar | 'GL', url: string, cadence: Regulator['cadence'] = 'weekly',
@@ -38,7 +38,7 @@ const G = (name: string, pillar: Pillar | 'GL', url: string, cadence: Regulator[
 /* Surface doctrine — each surface shows only what it owns (see DESIGN.md §Surfaces):
  * Side-Eye  → health · weather · stops · money   (agency-checkable "what's on now")
  * Receipts  → courts (docket) · health (recall scanner)
- * Comeuppance→ luggage (baggage Co-Pilot)      Black Book → registry: everything
+ * Comeuppance→ luggage (baggage Co-Pilot + Delay & Disruption desk: rail/bus/ferry)   Black Book → registry: everything
  */
 export const RADAR_PILLARS = PILLARS.filter(p => (['health', 'weather', 'stops', 'money'] as Pillar[]).includes(p.id));
 
@@ -97,6 +97,8 @@ export const COUNTRY_PACKS: CountryPack[] = [
       'bot-walled', '403 from build network — browsers render fine; no public API'),
     G('CAA — UK261 denied boarding', 'luggage', 'https://www.caa.co.uk/air-passengers/travel-problems-and-rights/flight-delays-and-cancellations/denied-boarding/', 'monthly',
       'portal', 'URL replaced 2026-11-26 (caasbis.com is not a CAA property) · statute wired deterministically in Comeuppance'),
+    G('Rail Ombudsman — Delay Repay escalation', 'luggage', 'https://www.railombudsman.org/', 'monthly',
+      'portal', 'Verified 200 (2026-11-29) · operator first (claim usually ≤28 days) → Ombudsman after 40 working days/deadlock · free, binding on operator, ≤ £2,500 · Delay Repay is an NRCoT scheme, NOT a statute · TfL journeys excluded (London TravelWatch)'),
   ]},
   { code: 'CA', name: 'Canada', tier: 'launch', flag: '🇨🇦', currency: 'CAD', ppp: null, regulators: [
     G('CFIA & Health Canada — recalls', 'health', 'https://recalls-rappels.canada.ca', 'weekly',
@@ -110,6 +112,8 @@ export const COUNTRY_PACKS: CountryPack[] = [
       'unverifiable', 'Akamai refused TCP from build network 2026-11-26 (000) — browsers render fine · $1.8bn+ uncashed federal cheques, never expire'),
     G('CTA — APPR flight rights', 'luggage', 'https://otc-cta.gc.ca/en/airlines-and-other-rms', 'monthly',
       'unverifiable', 'Akamai edge refused TCP from build network 2026-11-26 (000) — re-verify from a CA vantage; statute wired deterministically in Comeuppance'),
+    G('Canadian Transportation Agency — VIA Rail disputes', 'luggage', 'https://otc-cta.gc.ca/eng', 'monthly',
+      'unverifiable', 'Timeout from build network 2026-11-29 (000) — loads in browsers · NO fixed compensation schedule for VIA Rail; APPR is aviation-only'),
   ]},
   { code: 'AU', name: 'Australia', tier: 'launch', flag: '🇦🇺', currency: 'AUD', ppp: null, regulators: [
     G('TGA — recalls & safety alerts', 'health', 'https://www.tga.gov.au/safety/alerts-and-recalls', 'weekly',
@@ -123,6 +127,10 @@ export const COUNTRY_PACKS: CountryPack[] = [
       'bot-walled', '403 from build network — browsers render fine; no public API'),
     G('ATO — unclaimed super', 'money', 'https://www.ato.gov.au/individuals-and-families/super/keeping-track-of-your-super/lost-and-unclaimed-super', 'monthly',
       'bot-walled', '403 from build network (browsers render fine) · $16bn+ lost/unclaimed super, ATO-held'),
+    G('legislation.gov.au — ACL Schedule 2 (services guarantees)', 'luggage', 'https://legislation.gov.au/', 'monthly',
+      'portal', 'Verified 200 (2026-11-29) · ACL ss. 60/61/62 services guarantees + s 267(4) reasonably-foreseeable-loss damages — NO fixed payout table; claim your actual loss'),
+    G('Public Transport Ombudsman (Victoria)', 'luggage', 'https://www.ptovic.com.au/', 'monthly',
+      'portal', 'Verified 200 (2026-11-29) · free, independent complaint handling for public-transport failures in VIC — operator first, then PTO · other states: state/territory fair trading'),
     G('Montreal 1999 — baggage (aviation consumer protections)', 'luggage', 'https://www.infrastructure.gov.au/infrastructure-transport-vehicles/aviation/aviation-consumer-protections', 'monthly',
       'unverifiable', 'Page exists per gov publications; Akamai refused TCP from build network 2026-11-26 (000); Montreal wired deterministically in Comeuppance'),
   ]},
@@ -133,6 +141,14 @@ export const COUNTRY_PACKS: CountryPack[] = [
       'portal', 'Verified 200 (2026-11-26) · weekly RASFF notifications; no keyless API — portal framing; TIS database requires registration'),
     G('EUR-Lex — official EU law', 'courts', 'https://eur-lex.europa.eu/', 'monthly',
       'portal', 'Verified 200 (2026-11-26) · official journal & consolidated law, incl. EU261/UK261 (retained EU law) — the primary source for flight/baggage rights'),
+    G('EUR-Lex — Reg. (EU) 2021/782 (rail)', 'luggage', 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32021R0782', 'monthly',
+      'portal', 'Verified 202 (2026-11-29) · consolidated text — Arts. 18/19/28/33: 25%/50% of ticket price at 60/120 min; money in 1 month'),
+    G('EUR-Lex — Reg. (EU) No 181/2011 (bus & coach)', 'luggage', 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32011R0181', 'monthly',
+      'portal', 'Verified 202 (2026-11-29) · ≥250 km regular services · Art. 19(2): 50% top-up if the refund/re-route choice was not offered'),
+    G('EUR-Lex — Reg. (EU) No 1177/2010 (sea & inland waterway)', 'luggage', 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32010R1177', 'monthly',
+      'portal', 'Verified 202 (2026-11-29) · Art. 19(1): 25/50% by journey-length band (double threshold ⇒ 50%)'),
+    G('Your Europe — rail passenger rights', 'luggage', 'https://europa.eu/youreurope/citizens/travel/passenger-rights/rail/index_en.htm', 'monthly',
+      'portal', 'Verified 200 (2026-11-29) · plain-language rail rights · complaint to carrier within 3 months, then the NEB'),
     G('Your Europe — air passenger rights', 'luggage', 'https://europa.eu/youreurope/citizens/travel/passenger-rights/air/index_en.htm', 'monthly',
       'portal', 'Verified 200 (2026-11-26) · EU261 plain-language citizen guidance; statute wired deterministically in Comeuppance (EU261 engine)'),
     G('Your Europe — citizen entry point', 'money', 'https://europa.eu/youreurope/citizens/index_en.htm', 'monthly',

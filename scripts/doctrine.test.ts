@@ -29,4 +29,14 @@ assert.ok(statutes.includes('SI 2019/278'), 'UK261 must cite its UK instrument')
 assert.ok(statutes.includes('£${ukComp.pounds}'), 'UK261 amounts render in sterling');
 assert.ok(!statutes.includes('EU261/UK261'), 'stale conflated EU261/UK261 citation must be gone');
 
+// 5. Transport statutes — fixed compensation article is 19, across all three EU regimes
+const transport = readFileSync(join(root, 'src/transport.ts'), 'utf8');
+assert.ok(!transport.includes('Art. 17'), 'the compensation articles are Art. 19 (2021/782 rail, 181/2011 coach, 1177/2010 ferry) — Art. 17 is liability, not fixed comp');
+assert.ok(transport.includes('Art. 19(1)'), 'transport must cite the Art. 19(1) compensation bands');
+assert.ok(transport.includes('181/2011'), 'coach engine must cite Reg. (EU) 181/2011');
+assert.ok(transport.includes('1177/2010'), 'ferry engine must cite Reg. (EU) 1177/2010');
+assert.ok(transport.includes('2021/782'), 'rail engine must cite Reg. (EU) 2021/782');
+assert.ok(transport.includes('National Rail Conditions of Travel'), 'UK Delay Repay must be labelled the NRCoT scheme — never "statute"');
+assert.ok(transport.includes('TRANSPORT_VERIFIED_AT = '), 'transport citations must carry a verifiedAt stamp');
+
 console.log('doctrine: all static assertions passed');

@@ -10,6 +10,7 @@ import WagePacket from './WagePacket';
 import SettlementWatchlist from './SettlementWatchlist';
 import ComplaintDesk from './ComplaintDesk';
 import Clockwatch from './Clockwatch';
+import TransportDesk from './TransportDesk';
 import { printDocument } from '../lib/print';
 
 function Unclaimed({ pack }: { pack: CountryPack }) {
@@ -191,6 +192,7 @@ export default function RecoverView({ pack }: { pack: CountryPack }) {
           <Unclaimed pack={pack} />
           <Luggage />
         </div>
+        <TransportDesk />
         <div className="grid xl:grid-cols-2 gap-4 items-start">
           <DepositPacket />
           <WagePacket />
