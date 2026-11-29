@@ -1,7 +1,13 @@
 /* Petty — LIVE open-government feeds (keyless, CORS-verified 2026-11-26).
  * openFDA enforcement · NWS active alerts · NYPD collisions (Socrata) · data.police.uk street crime.
  * No demo fallback exists: on failure the caller renders an explicit source-unavailable state.
- * All parsing goes through unknown + runtime validators — no blind casts. */
+ * All parsing goes through unknown + runtime validators — no blind casts.
+ *
+ * LOCATION & DATE PROVENANCE (doctrine — see pettymanifesto.md):
+ *   lat/lng are NULL unless derived from the source's own published geometry (GeoJSON),
+ *   labelled as approximated at the source. No jitter, no centroid fiction.
+ *   publishedAt is the source's own date; if absent/unparseable it is '' and the
+ *   eligibility gate drops the signal (count it, never invent it). */
 import type { SafetySignal } from '../data/signals';
 
 const TIMEOUT_MS = 7000;
@@ -24,13 +30,55 @@ const num = (v: unknown, fallback = 0): number => {
 };
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
-/* deterministic national-centroid jitter for notices that carry no coordinates */
-const jitter = (seed: string, span: number): number => {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return (((h >>> 0) % 1000) / 1000 - 0.5) * span;
+/* GeoJSON geometry → approximated position (area-weighted centroid). Returns null if the
+ * geometry is missing or degenerate — a signal without geometry is NOT plotted. */
+const asUnknownArray = (v: unknown): unknown[] | null => (Array.isArray(v) ? v as unknown[] : null);
+const geometryCentroid = (v: unknown): { lat: number; lng: number } | null => {
+  if (!isRecord(v)) return null;
+  const type = str(v['type']);
+  const coords = v['coordinates'];
+  const centroidOfRing = (ring: unknown): { lat: number; lng: number; area: number } | null => {
+    const r = asUnknownArray(ring);
+    if (!r || r.length < 3) return null;
+    const pts = r.map(asUnknownArray);
+    let twiceA = 0, cx = 0, cy = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const ptA = pts[i]; const ptB = pts[i + 1];
+      if (!ptA || !ptB) return null;
+      const ax = num(ptA[0], NaN), ay = num(ptA[1], NaN), bx = num(ptB[0], NaN), by = num(ptB[1], NaN);
+      if (![ax, ay, bx, by].every(Number.isFinite)) return null;
+      const cross = ax * by - bx * ay; twiceA += cross; cx += (ax + bx) * cross; cy += (ay + by) * cross;
+    }
+    if (!Number.isFinite(twiceA) || Math.abs(twiceA) < 1e-12) return null;
+    return { lng: cx / (3 * twiceA), lat: cy / (3 * twiceA), area: Math.abs(twiceA) / 2 };
+  };
+  const polygonCentroid = (poly: unknown): { lat: number; lng: number; area: number } | null => {
+    const rings = asUnknownArray(poly);
+    if (!rings || rings.length === 0) return null;
+    return centroidOfRing(rings[0]);
+  };
+  if (type === 'Point') {
+    const pt = asUnknownArray(coords);
+    if (!pt) return null;
+    const lng = num(pt[0], NaN); const lat = num(pt[1], NaN);
+    return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+  }
+  if (type === 'Polygon') {
+    const c = polygonCentroid(coords);
+    return c ? { lat: c.lat, lng: c.lng } : null;
+  }
+  if (type === 'MultiPolygon') {
+    const mp = asUnknownArray(coords);
+    if (!mp) return null;
+    let wSumLat = 0, wSumLng = 0, wTotal = 0;
+    for (const poly of mp) {
+      const c = polygonCentroid(poly);
+      if (c && c.area > 0) { wSumLat += c.lat * c.area; wSumLng += c.lng * c.area; wTotal += c.area; }
+    }
+    return wTotal > 0 ? { lat: wSumLat / wTotal, lng: wSumLng / wTotal } : null;
+  }
+  return null;
 };
-
 const trunc = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 const oneline = (s: string) => s.replace(/\s+/g, ' ').trim();
 
@@ -76,7 +124,7 @@ export async function fetchOpenFDA(limit = 6): Promise<SafetySignal[]> {
   return arr(data['results']).filter(isRecord).map((r, i) => {
     const cls = oneline(str(r['classification'], 'Class III'));
     const d = str(r['report_date']);
-    const publishedAt = /^\d{8}$/.test(d) ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}T12:00:00Z` : new Date().toISOString();
+    const publishedAt = /^\d{8}$/.test(d) ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}T12:00:00Z` : '';
     const firm = oneline(str(r['recalling_firm'], 'Unknown firm'));
     const product = trunc(oneline(str(r['product_description'], 'Product not stated')), 180);
     const reason = oneline(str(r['reason_for_recall'], 'Reason not stated'));
@@ -88,11 +136,11 @@ export async function fetchOpenFDA(limit = 6): Promise<SafetySignal[]> {
       country: 'US',
       severity: sevFromClass(cls),
       confidence: 'verified_agency',
-      lat: 39.1 + jitter(`fda${i}${firm}`, 14),
-      lng: -98.6 + jitter(`fda${i}${reason}`, 22),
+      lat: null,
+      lng: null,
       publishedAt,
       summary: `Agency reported recall (${cls}): ${product}`,
-      rawOfficialText: `Firm: ${firm}. Product: ${product}. Reason: ${reason}. Classification: ${cls}${str(r['recall_number']) ? ` · Recall #${str(r['recall_number'])}` : ''}. [National notice — coordinates not published; plotted at national centroid.]`,
+      rawOfficialText: `Firm: ${firm}. Product: ${product}. Reason: ${reason}. Classification: ${cls}${str(r['recall_number']) ? ` · Recall #${str(r['recall_number'])}` : ''}. [National notice — source publishes no coordinates; listed, never plotted.]`,
       sourceUrl: fdaSource,
       tags: ['openfda', 'recall', cls.toLowerCase().replace(' ', '-'), 'live'],
     };
@@ -112,6 +160,8 @@ export async function fetchNWSAlerts(limit = 6): Promise<SafetySignal[]> {
     const headline = oneline(str(p['headline'], event));
     const instruction = str(p['instruction']);
     const ends = str(p['ends']);
+    /* NWS publishes GeoJSON geometry (Point / Polygon / MultiPolygon) — use it, never synthesize. */
+    const geo = geometryCentroid(isRecord(f['geometry']) ? f['geometry'] : null);
     return {
       id: `live-nws-${i}-${str(p['sent']).slice(0, 16)}`,
       pillar: 'weather',
@@ -120,11 +170,11 @@ export async function fetchNWSAlerts(limit = 6): Promise<SafetySignal[]> {
       country: 'US',
       severity: sev,
       confidence: 'verified_agency',
-      lat: 39.1 + jitter(`nws${i}${headline}`, 12),
-      lng: -98.6 + jitter(`nws${i}${area}`, 20),
-      publishedAt: str(p['sent'], new Date().toISOString()),
+      lat: geo?.lat ?? null,
+      lng: geo?.lng ?? null,
+      publishedAt: str(p['sent']),
       summary: `Agency reported — ${headline}`,
-      rawOfficialText: `${headline}${instruction ? ` Instruction: ${instruction}` : ''}${ends ? ` Ends: ${ends}` : ''} [Polygon not published in this payload; plotted at national centroid. Verify area at source.]`,
+      rawOfficialText: `${headline}${instruction ? ` Instruction: ${instruction}` : ''}${ends ? ` Ends: ${ends}` : ''} ${geo ? ` [Location approximated from source GeoJSON geometry — verify area at source.]` : ' [Source published no geometry in this payload — listed, never plotted.]'}`,
       sourceUrl: str(p['@id'], 'https://alerts.weather.gov'),
       tags: ['nws', 'cap', 'live'],
     };
@@ -240,11 +290,11 @@ export async function fetchFSAAsSignals(limit = 5): Promise<SafetySignal[]> {
     country: 'GB',
     severity: fsaSeverity(a.alertType),
     confidence: 'verified_agency' as const,
-    lat: 54.5 + jitter(`fsa${i}${a.notation}`, 4.5),
-    lng: -2.4 + jitter(`fsa${i}${a.title}`, 6),
-    publishedAt: a.created ? `${a.created}T12:00:00Z` : new Date().toISOString(),
+    lat: null,
+    lng: null,
+    publishedAt: a.created ? `${a.created}T12:00:00Z` : '',
     summary: `Agency reported — ${a.title}`,
-    rawOfficialText: `${a.title}.${a.riskStatement ? ` ${a.riskStatement}` : ''}${a.business ? ` Firm: ${a.business}.` : ''} Notation: ${a.notation} [UK notice — no coordinates published; plotted at national centroid.]`,
+    rawOfficialText: `${a.title}.${a.riskStatement ? ` ${a.riskStatement}` : ''}${a.business ? ` Firm: ${a.business}.` : ''} Notation: ${a.notation} [UK notice — source publishes no coordinates; listed, never plotted.]`,
     sourceUrl: a.url,
     tags: ['fsa', 'food-alert', a.alertType.toLowerCase(), 'live'],
   }));
@@ -273,11 +323,11 @@ export async function fetchCPSCRecalls(days = 45, limit = 4): Promise<SafetySign
         country: 'US',
         severity: 'moderate' as const, /* CPSC publishes no hazard class — pinned to moderate, never guessed up */
         confidence: 'verified_agency' as const,
-        lat: 39.1 + jitter(`cpsc${i}${title}`, 14),
-        lng: -98.6 + jitter(`cpsc${i}${str(r['RecallNumber'])}`, 22),
-        publishedAt: /^\d{4}-\d{2}-\d{2}/.test(d) ? `${d.slice(0, 10)}T12:00:00Z` : new Date().toISOString(),
+        lat: null,
+        lng: null,
+        publishedAt: /^\d{4}-\d{2}-\d{2}/.test(d) ? `${d.slice(0, 10)}T12:00:00Z` : '',
         summary: `Agency reported recall — ${products[0] ?? title}`,
-        rawOfficialText: `${title}.${hazard ? ` Hazard: ${hazard}` : ''}${products.length ? ` Products: ${products.join('; ')}.` : ''} Recall #${str(r['RecallNumber'])}. [National notice — no coordinates published; plotted at national centroid.]`,
+        rawOfficialText: `${title}.${hazard ? ` Hazard: ${hazard}` : ''}${products.length ? ` Products: ${products.join('; ')}.` : ''} Recall #${str(r['RecallNumber'])}. [National notice — source publishes no coordinates; listed, never plotted.]`,
         sourceUrl: str(r['URL'], 'https://www.cpsc.gov/Recalls'),
         tags: ['cpsc', 'recall', 'consumer-product', 'live'],
       };
@@ -304,6 +354,7 @@ export async function fetchECCCWeatherAlerts(limit = 6): Promise<SafetySignal[]>
     const prov = str(p['province']);
     const sev: SafetySignal['severity'] = type === 'warning' ? 'high' : type === 'watch' ? 'moderate' : 'watch';
     const text = oneline(str(p['alert_text_en']));
+    const geo = geometryCentroid(isRecord(f['geometry']) ? f['geometry'] : null);
     return {
       id: `live-eccc-${str(f['id'], String(i))}`,
       pillar: 'weather' as const,
@@ -312,11 +363,11 @@ export async function fetchECCCWeatherAlerts(limit = 6): Promise<SafetySignal[]>
       country: 'CA',
       severity: sev,
       confidence: 'verified_agency' as const,
-      lat: 56 + jitter(`eccc${i}${area}`, 14),
-      lng: -96 + jitter(`eccc${i}${name}`, 30),
-      publishedAt: str(p['publication_datetime'], new Date().toISOString()),
+      lat: geo?.lat ?? null,
+      lng: geo?.lng ?? null,
+      publishedAt: str(p['publication_datetime']),
       summary: `Agency reported — ${name} for ${area}`,
-      rawOfficialText: `${text} [Polygon published in GeoJSON; not rendered here — verify area + status at source.]`,
+      rawOfficialText: `${text} ${geo ? ` [Location approximated from source GeoJSON geometry — verify area + status at source.]` : ' [GeoJSON geometry missing from this payload — listed, never plotted.]'}`,
       sourceUrl: 'https://weather.gc.ca/warnings/index_e.html',
       tags: ['eccc', 'geomet', 'weather', type, 'live'],
     };
@@ -364,11 +415,11 @@ export async function fetchWHONews(limit = 4): Promise<SafetySignal[]> {
       country: 'GL',
       severity: 'watch' as const,
       confidence: 'verified_agency' as const,
-      lat: 46.2 + jitter(`who${i}${title}`, 30),
-      lng: 6.1 + jitter(`who${i}${link}`, 60),
-      publishedAt: Number.isNaN(d) ? new Date().toISOString() : new Date(d).toISOString(),
+      lat: null,
+      lng: null,
+      publishedAt: Number.isNaN(d) ? '' : new Date(d).toISOString(),
       summary: `WHO reported — ${trunc(title, 140)}`,
-      rawOfficialText: `${title}. ${trunc(desc, 420)} [WHO news item — global; follow the link for the authoritative version.]`,
+      rawOfficialText: `${title}. ${trunc(desc, 420)} [WHO news item — global; source publishes no coordinates; listed, never plotted.]`,
       sourceUrl: link,
       tags: ['who', 'news', 'global-health', 'live'],
     }];
@@ -399,11 +450,11 @@ export async function fetchFindCaseLaw(limit = 5): Promise<SafetySignal[]> {
       country: 'GB',
       severity: 'watch' as const,
       confidence: 'verified_agency' as const,
-      lat: 51.5 + jitter(`fcl${i}${title}`, 2.5),
-      lng: -0.12 + jitter(`fcl${i}${citation}`, 3.5),
-      publishedAt: Number.isNaN(d) ? new Date().toISOString() : new Date(d).toISOString(),
+      lat: null,
+      lng: null,
+      publishedAt: Number.isNaN(d) ? '' : new Date(d).toISOString(),
       summary: `Judgment published — ${trunc(title, 140)}`,
-      rawOfficialText: `${title}. Court: ${court}.${citation ? ` Citation: ${citation}.` : ''} Published: ${Number.isNaN(d) ? upd : new Date(d).toISOString().slice(0, 10)}. [Judgment — verbatim fields; read the judgment at source before relying on it.]`,
+      rawOfficialText: `${title}. Court: ${court}.${citation ? ` Citation: ${citation}.` : ''} Published: ${Number.isNaN(d) ? upd : new Date(d).toISOString().slice(0, 10)}. [Judgment — source publishes no coordinates; listed, never plotted.]`,
       sourceUrl: link,
       tags: ['findcaselaw', 'courts', 'ojl', 'live'],
     }];

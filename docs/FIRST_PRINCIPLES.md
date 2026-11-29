@@ -27,7 +27,7 @@ A redesign is not "make it pop." It is: understand *why* the interface exists, t
 
 Any feature that touches the user's own stuff obeys four hard rules:
 
-**PV1 · On-device or it doesn't exist.** Household goods ledgers and evidence photographs live in origin-scoped IndexedDB (`petty-household`), never on a Petty server — none exists. No account, no sync, no upload, ever. Petty's developers cannot see your shelf.
+**PV1 · On-device or it doesn't exist — until you opt in as ciphertext.** Household goods ledgers and evidence photographs live in origin-scoped IndexedDB (`petty-household`). Evidence photographs never leave this device in any mode. Ledger and clock entries may sync only as AES-256-GCM envelopes when you enable the optional account (photos excluded; the plaintext routing date of a deadline is the one visible field — see Terms). Petty's developers cannot see your shelf.
 
 **PV2 · Eviction is the enemy, export is the shield.** The UI must (a) request persistent storage, (b) warn that clearing browser site data erases the ledger and photos, (c) offer one-tap export of whatever matters (ledger manifest .txt; photos downloadable individually). Latency honesty applies: the chips say PERSISTED vs MAY BE EVICTED, not "secured".
 

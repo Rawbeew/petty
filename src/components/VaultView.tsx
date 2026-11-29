@@ -108,7 +108,7 @@ function Pricing({ pack }: { pack: CountryPack }) {
           ) : (
             <p className="mono text-[8px] text-[var(--dim)] mt-4 border border-dashed border-[var(--line2)] rounded-xl px-3 py-2.5 leading-relaxed">NOT CHARGING YET — THIS BUILD HAS NO STRIPE LINKS. WHEN BILLING OPENS: one announcement, a 30-day free trial, cancel in one tap via the Stripe portal, and founding pricing locked forever. Watch the repo for the launch.</p>
           )}
-          <p className="mono text-[7.5px] text-[var(--dim)] mt-2 opacity-80">Entitlement is honor-system: this build records your subscription on-device only. No accounts, no servers — your word is the license.</p>
+          <p className="mono text-[7.5px] text-[var(--dim)] mt-2 opacity-80">Entitlement is honor-system: this build records your subscription on-device by default. The optional account (magic link) mirrors your plan with your billing — your vault contents, photos included, never leave as readable data.</p>
         </div>
       </div>
     </section>

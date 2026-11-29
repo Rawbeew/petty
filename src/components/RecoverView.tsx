@@ -91,11 +91,19 @@ const ROUTES: { id: RouteKind; label: string }[] = [
 ];
 
 function Luggage() {
-  const [f, setF] = useState({
+  interface ClaimForm {
+    route: RouteKind; distanceKm: number; delayHours: number; flightHours: number; arrivalDelayHours: number;
+    interimExpensesUsd: number; damaged: boolean; delayed: boolean;
+    airline: string; pnr: string; flightNo: string; bagTag: string; passengerName: string; address: string;
+    intraCommunity: boolean; apprCause: 'unknown' | 'control' | 'control_safety' | 'outside'; apprCarrier: 'large' | 'small';
+  }
+  const [f, setF] = useState<ClaimForm>({
     route: 'us_domestic' as RouteKind, distanceKm: 900, delayHours: 13, flightHours: 5, arrivalDelayHours: 0,
     interimExpensesUsd: 140, damaged: false, delayed: true,
     airline: 'Meridian Air', pnr: 'X7KQ2L', flightNo: 'MA 418', bagTag: '0034 882 117', passengerName: 'Ada Okafor', address: '14 Harbour View Road, Ibadan 200285',
+    intraCommunity: false, apprCause: 'unknown', apprCarrier: 'large',
   });
+  const upd = (patch: Partial<ClaimForm>) => { setF(prev => ({ ...prev, ...patch })); };
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => { setF(prev => ({ ...prev, [k]: e.target.type === 'checkbox' ? (e.target).checked : e.target.type === 'number' ? Number(e.target.value) : e.target.value })); };
 
   const a = useMemo(() => assessLuggage(f), [f]);
@@ -112,6 +120,28 @@ function Luggage() {
         <div><label className="lbl" htmlFor="fh">Flight hours</label><input id="fh" type="number" step="0.5" className="field" value={f.flightHours} onChange={set('flightHours')} /></div>
         <div><label className="lbl" htmlFor="ad">Arrival delay (h)</label><input id="ad" type="number" step="0.5" className="field" value={f.arrivalDelayHours} onChange={set('arrivalDelayHours')} /></div>
         <div><label className="lbl" htmlFor="ie">Interim expenses (US$)</label><input id="ie" type="number" className="field" value={f.interimExpensesUsd} onChange={set('interimExpensesUsd')} /></div>
+        {f.route === 'eu' && (
+          <label className="col-span-2 md:col-span-3 flex items-center gap-2 text-[12px] text-[var(--dim)]">
+            <input type="checkbox" checked={f.intraCommunity} onChange={e => { upd({ intraCommunity: e.target.checked }); }} className="accent-[#F2C14E] h-4 w-4" />
+            Intra-Community flight — €400 cap applies to all intra-EU flights over 1,500 km (Art. 7(1)(b))
+          </label>
+        )}
+        {f.route === 'ca' && (
+          <>
+            <div className="col-span-2 md:col-span-2"><label className="lbl" htmlFor="cause">Disruption cause (APPR gate)</label>
+              <select id="cause" className="field" value={f.apprCause} onChange={e => { const v = e.target.value; if (v === 'control' || v === 'control_safety' || v === 'outside' || v === 'unknown') upd({ apprCause: v }); }}>
+                <option value="unknown">Unknown — no figure may be demanded</option>
+                <option value="control">Within carrier’s control, not safety-related</option>
+                <option value="control_safety">Within control — but required for safety</option>
+                <option value="outside">Outside carrier’s control</option>
+              </select></div>
+            <div className="col-span-2 md:col-span-1"><label className="lbl" htmlFor="carrier">Carrier size</label>
+              <select id="carrier" className="field" value={f.apprCarrier} onChange={e => { upd({ apprCarrier: e.target.value === 'small' ? 'small' : 'large' }); }}>
+                <option value="large">Large (C$400/700/1000)</option>
+                <option value="small">Small (C$125/250/500)</option>
+              </select></div>
+          </>
+        )}
         <div className="col-span-2 md:col-span-3 flex gap-4 pt-1">
           <label className="flex items-center gap-2 text-[12px] text-[var(--dim)]"><input type="checkbox" checked={f.damaged} onChange={set('damaged')} className="accent-[#F2C14E] h-4 w-4" />Bag damaged</label>
           <label className="flex items-center gap-2 text-[12px] text-[var(--dim)]"><input type="checkbox" checked={f.delayed} onChange={set('delayed')} className="accent-[#F2C14E] h-4 w-4" />Bag delayed</label>
@@ -126,8 +156,8 @@ function Luggage() {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
           <Stat label="DOT FEE REFUND" value={a.feeRefund ? (a.feeRefund.eligible ? `YES @${a.feeRefund.threshold}h` : `NO — needs ${a.feeRefund.threshold}h`) : 'N/A'} hot={!!a.feeRefund?.eligible} />
-          <Stat label="EU261/UK261" value={a.euComp ? (a.euComp.payable ? `€${a.euComp.euros}` : `€${a.euComp.euros} · <3h`) : 'N/A'} hot={!!a.euComp?.payable} />
-          <Stat label="APPR (LARGE)" value={a.apprComp?.cad ? `C$${a.apprComp.cad}` : 'N/A'} hot={!!a.apprComp?.cad} />
+          <Stat label={a.ukComp ? 'UK261' : 'EU261'} value={a.euComp ? (a.euComp.payable ? `€${a.euComp.euros}` : `€${a.euComp.euros} · <3h`) : a.ukComp ? (a.ukComp.payable ? `£${a.ukComp.pounds}` : `£${a.ukComp.pounds} · <3h`) : 'N/A'} hot={!!(a.euComp?.payable ?? a.ukComp?.payable)} />
+          <Stat label={f.apprCarrier === 'small' ? 'APPR (SMALL)' : 'APPR (LARGE)'} value={f.apprCause === 'control' ? (a.apprComp?.cad ? `C$${a.apprComp.cad}` : '<3h') : 'CAUSE FIRST'} hot={!!a.apprComp?.cad} />
           <Stat label="MONTREAL CAP" value={`≈ US$${a.montreal.capUsd}`} />
         </div>
         <p className="mono text-[9px] text-[#e6c87a] mt-2 flex items-center gap-1.5"><TriangleAlert size={10} />{a.montreal.warning}</p>
@@ -148,7 +178,7 @@ function Luggage() {
         <button onClick={letter} className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[var(--gold)] text-black font-bold py-3 mono text-[10px] tracking-[0.2em] uppercase hover:bg-[var(--gold2)]"><FileText size={14} />Generate demand letter (.txt)</button>
         <button onClick={() => { printDocument('Petty — Baggage Demand Letter', luggageLetter(f)); }} aria-label="Print or save as PDF" title="Print / save as PDF" className="w-12 flex items-center justify-center rounded-xl border border-[var(--line2)] text-[var(--dim)] hover:text-[var(--ink)] hover:border-[var(--gold)]"><Printer size={16} /></button>
       </div>
-      <p className="mono text-[8px] text-[var(--dim)]">Statutes simplified for triage — DOT 14 CFR 254 · Reg (EC) 261/2004 · UK261 · CTA APPR · Montreal 1999 (1,519 SDR). SDR rate + cap last verified {SDR_VERIFIED_AT}; re-verify at IMF before filing. This template is not legal advice; escalate to DOT/CAA/CTA or small-claims.</p>
+      <p className="mono text-[8px] text-[var(--dim)]">Statutes simplified for triage — DOT 14 CFR § 254.4 &amp; Part 260 · Reg (EC) 261/2004 · UK261 (SI 2019/278) · CTA APPR (SOR/2019-150) · Montreal 1999 (1,519 SDR). SDR rate + cap last verified {SDR_VERIFIED_AT}; re-verify at IMF before filing. EU261 is legislated to change (Reg. (EU) 2026/2202, applies 2027-10-23) — the engine models the text in force today, not tomorrow’s. This template is not legal advice; escalate to DOT/CAA/CTA or small-claims.</p>
     </section>
   );
 }

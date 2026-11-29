@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { X, ExternalLink, Download, Link2, CloudLightning, HeartPulse, Siren, TrafficCone, Banknote, LayoutGrid, Search, Eye, RadioTower, RefreshCw, ShieldQuestion, Landmark, LockKeyhole } from 'lucide-react';
 import type { SafetySignal, Pillar } from '../data/signals';
+import { hasGeometry } from '../data/signals';
 import { COUNTRY_PACKS, RADAR_PILLARS } from '../data/packs';
 import type { CountryPack } from '../data/packs';
 import { ConfidenceBadge } from './ui/ConfidenceBadge';
@@ -28,6 +29,7 @@ const mulberry32 = (seed: number) => () => {
 function RadarScope({ signals, selected, onSelect }: { signals: SafetySignal[]; selected: SafetySignal | null; onSelect: (s: SafetySignal) => void }) {
   const noise = useMemo(() => { const r = mulberry32(42); return Array.from({ length: 260 }, () => ({ x: r() * 800, y: r() * 480, o: 0.05 + r() * 0.12, rad: r() * 1.1 + 0.3 })); }, []);
   const cxp = 400, cyp = 240, rx = 365, ry = 225;
+  const plotted = signals.filter(hasGeometry);
   const proj = (lat: number, lng: number) => ({ x: cxp + (lng / 180) * rx * 0.96, y: cyp - (lat / 90) * ry * 0.96 });
   return (
     <svg viewBox="0 0 800 480" className="w-full h-full select-none" role="img" aria-label="Live Side-Eye scope of agency-reported signals">
@@ -52,7 +54,7 @@ function RadarScope({ signals, selected, onSelect }: { signals: SafetySignal[]; 
           <path d={`M ${cxp} ${cyp} L ${cxp} ${cyp - ry} A ${rx} ${ry} 0 0 1 ${cxp + rx * 0.72} ${cyp - ry * 0.72} Z`} fill="url(#sweepGrad)" opacity="0.85" />
           <line x1={cxp} y1={cyp} x2={cxp} y2={cyp - ry} stroke="#F2C14E" strokeWidth="1.4" strokeOpacity="0.8" />
         </g>
-        {signals.map(s => {
+        {plotted.map(s => {
           const p = proj(s.lat, s.lng);
           const active = selected?.id === s.id;
           return (
@@ -67,7 +69,7 @@ function RadarScope({ signals, selected, onSelect }: { signals: SafetySignal[]; 
       </g>
       <ellipse cx={cxp} cy={cyp} rx={rx} ry={ry} fill="none" stroke="#2f3a57" strokeWidth="1.2" />
       <text x={20} y={462} fill="#4c5470" fontSize="11" fontFamily="ui-monospace">AGENCY-REPORTED ONLY · K-ANONYMITY ≥25/CELL</text>
-      <text x={780} y={462} fill="#4c5470" fontSize="11" fontFamily="ui-monospace" textAnchor="end">{signals.length} SIGNALS</text>
+      <text x={780} y={462} fill="#4c5470" fontSize="11" fontFamily="ui-monospace" textAnchor="end">{plotted.length}/{signals.length} PLOTTED · REST LISTED, NOT MAPPED</text>
     </svg>
   );
 }

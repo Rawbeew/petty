@@ -27,7 +27,7 @@ export const PILLARS: { id: Pillar; label: string; blurb: string }[] = [
   { id: 'stops', label: 'Police Stops & Commute', blurb: 'Aggregate density heatmaps — never exact pins' },
   { id: 'courts', label: 'Courts Watchdog', blurb: 'CourtListener workers · Find Case Law · CanLII/AustLII gated' },
   { id: 'money', label: 'Unclaimed Money', blurb: 'NAUPA · Treasury Hunt · UCF · Bona Vacantia · ASIC' },
-  { id: 'luggage', label: 'Baggage Co-Pilot', blurb: 'DOT 254 · EU261/UK261 · APPR · Montreal 1999' },
+  { id: 'luggage', label: 'Baggage Co-Pilot', blurb: 'DOT Part 260 + § 254.4 · EU261/UK261 · APPR · Montreal 1999' },
 ];
 
 const G = (name: string, pillar: Pillar | 'GL', url: string, cadence: Regulator['cadence'] = 'weekly',
@@ -71,7 +71,7 @@ export const COUNTRY_PACKS: CountryPack[] = [
       'bot-walled', '403 from build network (browsers render fine) · abandoned-plan search for dead-employer 401(k)s'),
     G('Treasury Hunt', 'money', 'https://www.treasurydirect.gov/savings-bonds/treasury-hunt/', 'monthly',
       'portal', 'URL corrected 2026-11-26 (old /indiv/tools link 505s) · no public API'),
-    G('DOT 14 CFR Part 254 — fee refunds', 'luggage', 'https://www.transportation.gov/airconsumer', 'monthly',
+    G('DOT 14 CFR Part 260 — checked-bag fee refunds', 'luggage', 'https://www.transportation.gov/airconsumer', 'monthly',
       'bot-walled', '403 from build network — browsers render fine; statute wired deterministically in Comeuppance'),
   ]},
   { code: 'GB', name: 'United Kingdom', tier: 'launch', flag: '🇬🇧', currency: 'GBP', ppp: null, regulators: [

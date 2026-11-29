@@ -25,6 +25,14 @@ ok(!signalEligibility(corrupt({ confidence: 'probable' })).eligible, 'unknown co
 ok(!signalEligibility(corrupt({ severity: 'existential' })).eligible, 'unknown severity class is ineligible');
 ok(!signalEligibility(corrupt({ lat: 999 })).eligible, 'coordinates out of range are ineligible');
 
+/* Geometry provenance: null = source publishes no location (listable, never plotted) — still eligible.
+   Partial geometry (one of lat/lng null) is malformed wire data — gate drops it. */
+const noGeo: SafetySignal = Object.assign({ ...good }, { lat: null, lng: null });
+ok(signalEligibility(noGeo).eligible, 'source-published no location is eligible (listed, never plotted)');
+ok(!signalEligibility(corrupt({ lat: null, lng: -93 })).eligible, 'partial geometry (lat null) is ineligible');
+ok(!signalEligibility(corrupt({ lat: 44, lng: null })).eligible, 'partial geometry (lng null) is ineligible');
+ok(!signalEligibility(corrupt({ publishedAt: '' })).eligible, 'missing date is ineligible — the gate drops it, never invents one');
+
 const part = partitionEligible([good, corrupt({ id: 'x2', sourceUrl: '' }), { ...good, id: 'x3' }]);
 ok(part.eligible.length === 2 && part.withheld === 1, 'partition keeps eligible, counts withheld');
 

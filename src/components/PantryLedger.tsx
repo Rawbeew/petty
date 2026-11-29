@@ -1,4 +1,4 @@
-/* The Pantry — your household shelf, watched. Local-only (IndexedDB), no account, no sync.
+/* The Pantry — your household shelf, watched. Local-first (IndexedDB); vault sync is opt-in E2EE — ciphertext only; photos never sync.
  * Purpose: keep the items you actually have one re-scan away from every new enforcement dataset. */
 import { useCallback, useEffect, useState } from 'react';
 import { Package, Trash2, ShieldCheck, ScanLine, Download, ChevronDown, ChevronUp, FileText, Hourglass, AlarmClock } from 'lucide-react';
@@ -80,7 +80,7 @@ export default function PantryLedger({ onRecallCheck }: { onRecallCheck: (query:
 
   return (
     <section className="panel p-5 space-y-4">
-      <SectionHeader icon={Package} kicker="The Pantry — household ledger" title="Your shelf, watched. Nothing leaves this device."
+      <SectionHeader icon={Package} kicker="The Pantry — household ledger" title="Your shelf, watched. Nothing leaves unless you enable vault sync — and then only as ciphertext."
         right={persist ? <span className={cx('chip', persist === 'persisted' ? 'chip-gold' : '')}>{persist === 'persisted' ? 'STORAGE PERSISTED' : persist === 'prompt' ? 'MAY BE EVICTED — EXPORT OFTEN' : 'STORAGE UNKNOWN'}</span> : undefined} />
       {!storageOk && (
         <div className="rounded-xl border border-[rgba(255,90,90,0.35)] p-3 text-[10px] text-[#e6a2a2]">Browser storage refused (private mode?) — the pantry cannot be kept on this device. Use a normal window.</div>
@@ -119,7 +119,7 @@ export default function PantryLedger({ onRecallCheck }: { onRecallCheck: (query:
         ))}
         {items?.length === 0 && storageOk && <li className="mono text-[9px] text-[var(--dim)] text-center py-4">Nothing on file. Add the pantry jars, the losartan, the infusion pump — the things you actually live with.</li>}
       </ul>
-      <p className="mono text-[8px] text-[var(--dim)]"><ShieldCheck size={9} className="inline text-[var(--green)]" /> Local-only: IndexedDB on this origin, this browser. No account. No sync. Petty’s developers cannot see your shelf. Clearing site data erases it — export what matters. Scan times are dated; this ledger is not a recall clearance.</p>
+      <p className="mono text-[8px] text-[var(--dim)]"><ShieldCheck size={9} className="inline text-[var(--green)]" /> Local-first: IndexedDB on this origin, this browser. Sync is opt-in and end-to-end-encrypted — off by default; photos never sync. Petty’s developers cannot see your shelf. Clearing site data erases it — export what matters. Scan times are dated; this ledger is not a recall clearance.</p>
     </section>
   );
 }

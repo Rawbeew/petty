@@ -2,14 +2,14 @@
 
 > Legal pettiness to the core. Petty is a free, static web app that helps ordinary people exercise small, statute-backed rights — baggage and fee refunds, tenant deposits, unpaid wages, unclaimed property, recalls — using **published, public, attributed sources only**.
 
-**Status:** v2.3.0 · US launch ring live · repo is public · single-maintainer
+**Status:** v2.4.0 · US launch ring live · repo is public · single-maintainer
 **Doctrine:** citation or silence · no LLM in the compliance path · flat fees or free · information, not legal advice · you always send the letter yourself · nothing public, ever (no reviews, no shaming)
 
 ## The honesty contract
 
 1. **Citation or silence.** Every figure, verdict and alert traces to a linked, dated, attributed public source or to a statute in this repo. If we can't link it, we don't show it.
 2. **Failure states are designed.** Loading · live · unreachable · empty — four states, all rendered with intent. Unreachable is *named*, never papered over.
-3. **The device is the vault.** Household ledger, evidence photos, case file, reminders — origin-scoped IndexedDB/localStorage. No account. No upload. Petty has no server to receive your data.
+3. **The device is the vault.** Household ledger, evidence photos, case file, reminders — on-device IndexedDB/localStorage. Nothing leaves without your say-so: the only things that can leave are plan state and — if you opt in to vault sync — end-to-end-encrypted pantry/Clockwatch items. Photos never leave, by design. Clearing site data erases the vault.
 4. **Deterministic engines.** Statutes are pure functions (`src/statutes.ts`, `src/lib/packets.ts`) — no AI, no guessing, no “probably”. SDR rates and fee tables carry `verifiedAt` stamps; verify against the primary source before filing.
 5. **Not a lawyer.** Information, not advice; not affiliated with any agency; flat subscription or free; no success fees, ever.
 
@@ -85,7 +85,7 @@ AU recall & safety data has no machine-readable open dataset — AU is portal fr
 
 ## Billing — “The Household” (flat $9/mo · $79/yr, 6 seats)
 
-The free law stays free: statute engines never paywalled; statute-clock imports (deposit / complaint) never capped. Free manual Clockwatch = 5 open clocks; unlimited with the plan. Entitlement is **self-reported on-device** — Petty has no accounts, so billing is wiring, not a backend. This build ships with checkout **disabled** (honest “not charging yet” panel) until the Stripe links exist.
+The free law stays free: statute engines never paywalled; statute-clock imports (deposit / complaint) never capped. Free manual Clockwatch = 5 open clocks; unlimited with the plan. Entitlement is **self-reported on-device**; the optional account (§ Accounts) mirrors plan state only. Law is never behind the sign-in door. This build ships with checkout **disabled** (honest “not charging yet” panel) until the Stripe links exist.
 
 To open billing (≈20 min, one time):
 

@@ -1,5 +1,5 @@
-/* The Clockwatch — deadlines watched on-device. No notifications, no account,
- * no server: a list the human checks, because the law does not remind you twice. */
+/* The Clockwatch — deadlines watched on-device. No notifications; optional E2EE vault sync, opt-in —
+ * a list the human checks, because the law does not remind you twice. */
 import { useEffect, useState } from 'react';
 import { AlarmClock, Trash2, Plus, Check } from 'lucide-react';
 import { SectionHeader } from './ui/SectionHeader';

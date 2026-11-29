@@ -11,7 +11,7 @@ This is not a skin. It is the operating system of the product. Everything visibl
 Governments publish exactly what they must: recalls, alerts, caps, fee tables, statutory deadlines. The asymmetry is not information, it is *attention*. Petty sells attention, flattened into one screen, priced flat.
 
 **P2. Nobody owes you an apology; some actors legally owe you money.**
-EU261, DOT 14 CFR 254, Montreal 1999, CTA APPR, unused-ticket refunds, unclaimed property, regulated recalls. These are *debts with statutory interest-free due dates*. Petty is a collections agent for the statistically true little grudges of ordinary life.
+EU261/UK261, DOT Part 260 + § 254.4, Montreal 1999, CTA APPR, unused-ticket refunds, unclaimed property, regulated recalls. These are *debts with statutory interest-free due dates*. Petty is a collections agent for the statistically true little grudges of ordinary life.
 
 **P3. Citation or silence.**
 Every claim in the product resolves to a linked, dated, attributed public source. If we cannot link it, we do not show it. This is the whole YMYL bargain: we are relied on for decisions about safety and money, so we never hallucinate, never "probably", never fill a gap with vibes.
@@ -46,7 +46,7 @@ ENDPOINT                          link-out to the agency that can actually act
 |---|---|---|
 | **Side-Eye** | "What's on *right now*?" — recalls, weather hazards, police/stops, and the unclaimed-money gateways | court dockets, baggage math, legal advice |
 | **Receipts** | Recall Scanner (openFDA+FSA) · Docket Watchdog (CourtListener token + UK Find Case Law lane) · Field Wire (police/stops) | statutory compensation verdicts |
-| **Comeuppance** | Deterministic money engines (EU261 · DOT 254 · Montreal 1999 · APPR) · claim packets · demand letters | live enforcement feeds |
+| **Comeuppance** | Deterministic money engines (EU261 · DOT Part 260 · Montreal 1999 · APPR) · claim packets · demand letters | live enforcement feeds |
 | **The Black Book** | The 46-row regulator registry with *verified* statuses (WIRED/PORTAL/BOT-WALLED/UNVERIFIABLE/GATED/QUEUED) + flat pricing | signals, claims |
 
 **Failure states are designed, not defaulted:** every async surface has exactly three honest states — `loading` (says who it is contacting), `live` (pulse + "synced Xs ago" — green dot *means* data is on screen), `unavailable` (named reason + official portal — never stale, never invented).
@@ -96,10 +96,10 @@ Snapblocks/Animata (component glamour), Scroll Shaders/Scrolltide (paid WebGL sh
 1. No fabricated data, ever — citation or silence. 2. Live means synced-on-screen with a timestamp. 3. Dead/unreachable is *named* (with official portal links), never covered. 4. Money gateways: no fake matches — no API exists, we say so. 5. YMYL: information, not advice; not affiliated with agencies; flat pricing only.
 ## 8 · The device is the vault (privacy doctrine, 2026-11-26)
 
-- Household ledger (The Pantry) and evidence photos are origin-scoped IndexedDB — no account, no upload, no sync. UI copy never says "backed up" or "secured"; it says PERSISTED (asked) or MAY BE EVICTED, and tells you to export what matters.
+- Household ledger (The Pantry) and evidence photos are origin-scoped IndexedDB. Photos never leave this device in any mode. The ledger may sync only as end-to-end-encrypted vault items (opt-in Accounts, ciphertext-only, photos excluded). UI copy never says "backed up" or "secured"; it says PERSISTED (asked) or MAY BE EVICTED, and tells you to export what matters.
 - Photo capture is one tap (`capture="environment"`), photos show size/date, download individually, delete per-photo or per-item (item delete cascades to its photos).
 - "Report it" only ever routes to official regulators (health dept · FDA/USDA FSIS · state AG · FTC · FCC · CFPB · CPSC · DOL) with a generated complaint letter the **user** sends — Petty never files and never publishes. No reviews, no ratings, no callouts, no shame walls. Voice sharp, engine sober — the desk is a clerk, not a mob.
-- The chain is the product: **Scanner → Pantry → case file → Complaint Desk**. One tap each way, one narrative (product/business/date/what/illness) persisted on-device only (`petty.casefile.v1`), one photo scope (`case`) visible in both food-fraud and desk. Pantry items file complaints with their own name prefilled; scans save to the pantry; the desk names your state AG verbatim. Nothing crosses a network boundary at any hop.
+- The chain is the product: **Scanner → Pantry → case file → Complaint Desk**. One tap each way, one narrative (product/business/date/what/illness) persisted on-device only (`petty.casefile.v1`), one photo scope (`case`) visible in both food-fraud and desk. Pantry items file complaints with their own name prefilled; scans save to the pantry; the desk names your state AG verbatim. Nothing crosses a network boundary at any hop — case-file narratives never sync; vault sync (opt-in) moves only ledger/clock ciphertext, never the case file, and never photos.
 - Print is PDF: every letter/pack downloads .txt AND prints black-on-white via `#print-root` (app chrome hidden) — claimants post letters; pixels don't ask permission.
-- The Clockwatch: on-device deadline list (no notifications, no account) — deposit packets add their own statutory clock, complaint letters offer a 30-day follow-up. Honestly labeled: it does not ping; it waits to be checked.
+- The Clockwatch: on-device deadline list by default (no notifications; opt-in E2EE vault sync moves deadlines as ciphertext with a plaintext routing date) — deposit packets add their own statutory clock, complaint letters offer a 30-day follow-up. Honestly labeled: it does not ping; it waits to be checked.
 - Canon: `docs/FIRST_PRINCIPLES.md` PV1–PV4.

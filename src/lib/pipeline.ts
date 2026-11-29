@@ -42,9 +42,21 @@ export function signalEligibility(s: SafetySignal): EligibilityVerdict {
   if (!CONFIDENCES.has(confidence)) reasons.push(`confidence class unknown: ${confidence || '(missing)'}`);
   const severity = str(field(s, 'severity'));
   if (!SEVERITIES.has(severity)) reasons.push(`severity class unknown: ${severity || '(missing)'}`);
-  const lat = num(field(s, 'lat'));
-  const lng = num(field(s, 'lng'));
-  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) reasons.push('coordinates out of range');
+  /* Geometry is OPTIONAL truth: null = source publishes no location (listable, never plotted).
+     IF coordinates are present they must be finite and in range — anything else fails the gate. */
+  const lat = field(s, 'lat');
+  const lng = field(s, 'lng');
+  const latNum = lat === null ? null : num(lat);
+  const lngNum = lng === null ? null : num(lng);
+  if (lat === null && lng === null) {
+    /* non-spatial signal — eligible for lists; consumers must not plot it */
+  } else if (latNum !== null && lngNum !== null) {
+    if (!Number.isFinite(latNum) || !Number.isFinite(lngNum) || Math.abs(latNum) > 90 || Math.abs(lngNum) > 180) {
+      reasons.push('coordinates out of range');
+    }
+  } else {
+    reasons.push('partial geometry (exactly one of lat/lng null)');
+  }
 
   return { eligible: reasons.length === 0, reasons };
 }

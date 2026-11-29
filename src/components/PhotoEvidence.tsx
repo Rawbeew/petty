@@ -76,7 +76,7 @@ export default function PhotoEvidence({ scope }: { scope: string }) {
           ))}
         </ul>
       )}
-      <p className="mono text-[7px] text-[var(--dim)] leading-relaxed">Never uploaded — there is no server. Clearing browser data erases these. Download anything you need before you need it.</p>
+      <p className="mono text-[7px] text-[var(--dim)] leading-relaxed">Never uploaded. Photos cannot sync; Petty never receives them in any mode. Clearing browser data erases these — download anything you need before you need it.</p>
     </div>
   );
 }

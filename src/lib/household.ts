@@ -1,5 +1,5 @@
-/* Petty — on-device household ledger + evidence photos. NOTHING leaves this device:
- * no server exists to receive these bytes. IndexedDB, origin-scoped, no account.
+/* Petty — on-device household ledger + evidence photos. Photos never leave this device — no feature receives these bytes.
+ * IndexedDB, origin-scoped. Ledger rows may sync only as AES-256-GCM envelopes if you enable vault sync (Accounts).
  * If the browser evicts or the user clears site data, the ledger is gone — export matters. */
 
 export type HouseholdCategory = 'food' | 'drug' | 'device' | 'cosmetic' | 'other';

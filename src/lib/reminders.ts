@@ -1,4 +1,5 @@
-/* Petty — on-device clockwatch. Deadline reminders with NO account, NO push, NO server.
+/* Petty — on-device clockwatch. Deadline reminders, local-first: NO push, NO notifications.
+ * Optional account sync (E2EE) moves ciphertext of deadlines only; the plaintext title never leaves this device.
  * Text only (localStorage via safeStorage). Honestly labeled: this list does not notify;
  * it is checked by the human it belongs to. */
 import { safeGet, safeSet } from './safeStorage';

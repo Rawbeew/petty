@@ -1,5 +1,5 @@
 /* Petty — billing configuration. Flat HOUSEHOLD plan ($9/mo · $79/yr, 6 seats).
- * No account system exists; entitlement is self-reported on-device (honor system).
+ * Entitlement is self-reported on-device (honor system). The optional account (src/components/AccountModal.tsx) mirrors plan state only — law never sits behind it.
  * Pretending otherwise would require servers, tracking and accounts — the three
  * things Petty is designed without. Setup: README § Billing. */
 import { safeGet, safeSet } from '../lib/safeStorage';
