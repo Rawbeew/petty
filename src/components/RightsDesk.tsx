@@ -100,7 +100,7 @@ export default function RightsDesk() {
     <section className="panel p-5 space-y-4">
       <SectionHeader
         icon={Scale}
-        kicker="THE COMPLAINT DESK — WORLDWIDE · 220 MARKETS · LOCAL NAMES KEPT"
+        kicker={`THE COMPLAINT DESK — WORLDWIDE · ${WORLD_FLAT.length} MARKETS · LOCAL NAMES KEPT`}
         title="Complain from here — and we track it to resolution"
         right={<span className="chip chip-cyan"><Globe2 size={10} />CITATION OR SILENCE</span>}
       />

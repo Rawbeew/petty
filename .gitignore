@@ -4,3 +4,11 @@ dist/
 shots/
 *.log
 .DS_Store
+# Local env & credentials — never commit under any circumstance
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vercel
+.netlify

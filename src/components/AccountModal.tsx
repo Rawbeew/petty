@@ -66,7 +66,7 @@ export default function AccountModal({ onClose }: { onClose: () => void }) {
                 </div>
               </>
             ) : (
-              <div className="rounded-xl border border-[rgba(61,220,151,0.35)] bg-[rgba(61,220,151,0.08)] p-4 text-[12px] text-[#a9e8c9] leading-relaxed"><ShieldCheck size={14} className="inline mr-1.5" aria-hidden />Link sent to <strong>{email}</strong>. It expires in 1 hour and works once. Not in inbox? Check spam — and the sender is aslepp@petty (Resend), not Petty itself.</div>
+              <div className="rounded-xl border border-[rgba(61,220,151,0.35)] bg-[rgba(61,220,151,0.08)] p-4 text-[12px] text-[#a9e8c9] leading-relaxed"><ShieldCheck size={14} className="inline mr-1.5" aria-hidden />Link sent to <strong>{email}</strong>. It expires in 1 hour and works once. Not in inbox? Check spam — the sender is whatever address the owner verified in Resend (not Petty itself).</div>
             )}
             {error && <p role="alert" className="mono text-[9px] text-[#ff8a8a]">{error}</p>}
           </>

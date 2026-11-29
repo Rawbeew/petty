@@ -60,13 +60,13 @@ export default function Navbar({ packs, active, onPack, view, onView }: {
             <span className="text-lg leading-none">{active.flag}</span>
             <span className="hidden sm:block text-left leading-tight">
               <span className="block text-[11px] font-semibold text-[var(--ink)]">{active.name}</span>
-              <span className="block mono text-[8px] text-[var(--dim)] tracking-[0.2em]">LAUNCH RING</span>
+              <span className="block mono text-[8px] text-[var(--dim)] tracking-[0.2em]">WORLDWIDE</span>
             </span>
             <ChevronDown size={14} className={cx('text-[var(--dim)] transition-transform', open && 'rotate-180')} />
           </button>
           {open && (
             <div role="listbox" className="absolute right-0 sm:left-0 sm:right-auto top-[calc(100%+8px)] w-[300px] panel-flat shadow-2xl shadow-black/60 p-1.5 max-h-[70vh] overflow-auto">
-              <div className="px-2.5 pt-2 pb-1 mono text-[9px] tracking-[0.25em] text-[var(--dim)]">LAUNCH RING</div>
+              <div className="px-2.5 pt-2 pb-1 mono text-[9px] tracking-[0.25em] text-[var(--dim)]">MARKETS — 197, ALL CONTINENTS</div>
               {packs.map(p => (
                 <button key={p.code} role="option" aria-selected={p.code === active.code} onClick={() => { onPack(p); setOpen(false); }}
                   className="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-[var(--panel2)] text-left">

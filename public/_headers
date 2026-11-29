@@ -22,3 +22,11 @@
 
 /*.html
   Cache-Control: no-cache
+
+# Security headers (CSP itself lives in index.html — identical everywhere,
+# including hosts that ignore _headers). These are the pieces meta cannot set.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
