@@ -1,0 +1,74 @@
+// Petty — claim-plan: bind a PAID Stripe Checkout session to the signed-in profile.
+// Payment Links redirect here as https://<domain>/?billing=household&session_id={CHECKOUT_SESSION_ID}.
+// The app posts that session id plus its Supabase JWT; we verify the session against the
+// Stripe API, require the checkout email to match the account email, and flip profiles.plan
+// to 'household' (service-role write; plan column is never writable by the client — see RLS).
+// Idempotent and safe to retry. The stripe-webhook function remains the source of truth for
+// subscription lifecycle (upgrade/cancel/downgrade) — claim-plan only GRANTS at checkout.
+// Secrets (set via `supabase secrets set`): STRIPE_SECRET_KEY, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_URL
+import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const STRIPE_KEY = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
+const SUPA_URL = Deno.env.get('SUPABASE_URL') ?? '';
+const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+
+const json = (code: number, body: Record<string, unknown>) =>
+  new Response(JSON.stringify(body), { status: code, headers: { 'content-type': 'application/json' } });
+const newSaltHex = (): string =>
+  [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+
+serve(async req => {
+  if (req.method !== 'POST') return json(405, { ok: false, error: 'method' });
+  if (!STRIPE_KEY || !SERVICE) return json(500, { ok: false, error: 'misconfigured' });
+  const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim();
+  if (!jwt) return json(401, { ok: false, error: 'sign-in required' });
+  let sessionId = '';
+  try {
+    const parsed = await req.json() as Record<string, unknown>;
+    sessionId = typeof parsed['session_id'] === 'string' ? parsed['session_id'] : '';
+  } catch { return json(400, { ok: false, error: 'bad body' }); }
+  if (!/^cs_[a-zA-Z0-9_]+$/.test(sessionId)) return json(400, { ok: false, error: 'bad session id' });
+
+  const sb = createClient(SUPA_URL, SERVICE, { auth: { persistSession: false } });
+  const { data: userData, error: userErr } = await sb.auth.getUser(jwt);
+  const user = userData?.user;
+  if (userErr || !user?.email) return json(401, { ok: false, error: 'sign-in required' });
+
+  const stripeRes = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, {
+    headers: { Authorization: `Bearer ${STRIPE_KEY}` },
+  });
+  if (!stripeRes.ok) return json(502, { ok: false, error: 'stripe lookup failed' });
+  const session = await stripeRes.json() as {
+    mode?: string; status?: string; payment_status?: string;
+    customer?: string | null; subscription?: string | null;
+    customer_details?: { email?: string | null } | null;
+    customer_email?: string | null;
+  };
+  const email = (session.customer_details?.email ?? session.customer_email ?? '').toLowerCase();
+  const paid = session.status === 'complete' && (session.payment_status === 'paid' || session.payment_status === 'no_payment_required');
+  if (session.mode !== 'subscription' || !paid) return json(402, { ok: false, error: 'session is not a completed subscription' });
+  if (!email || email !== user.email.toLowerCase()) {
+    return json(409, { ok: false, error: 'this checkout used a different email — sign in with the checkout email to claim' });
+  }
+
+  // Profile may not exist yet (first sign-in before any sync) — create it with a fresh KDF salt.
+  const { data: existingRaw, error: selErr } = await sb.from('profiles').select('id').eq('id', user.id).maybeSingle();
+  if (selErr) return json(500, { ok: false, error: 'profile lookup failed' });
+  if (!existingRaw) {
+    const { error: insErr } = await sb.from('profiles').insert({ id: user.id, email: user.email.toLowerCase(), sync_salt: newSaltHex() });
+    if (insErr) return json(500, { ok: false, error: 'profile create failed' });
+  }
+  const { error: updErr } = await sb.from('profiles')
+    .update({ plan: 'household', ...(typeof session.customer === 'string' ? { stripe_customer_id: session.customer } : {}) })
+    .eq('id', user.id);
+  if (updErr) return json(500, { ok: false, error: 'plan update failed' });
+  if (typeof session.subscription === 'string') {
+    // Best-effort record; the webhook upserts the same row — never fail the grant over this.
+    await sb.from('subscriptions').upsert({
+      user_id: user.id, stripe_customer_id: typeof session.customer === 'string' ? session.customer : null,
+      stripe_subscription_id: session.subscription, status: 'active', updated_at: new Date().toISOString(),
+    }, { onConflict: 'stripe_subscription_id' });
+  }
+  return json(200, { ok: true, plan: 'household' });
+});

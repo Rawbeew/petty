@@ -1,7 +1,7 @@
 /* Composition root — Petty.
    Structure: ambient layers → skip link → Navbar → statutory Ticker → view → legal frame.
    Each view owns exactly one job (P2). State lives at the leaves; composition here is static. */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { LazyMotion, domAnimation } from 'motion/react';
 import Navbar from './components/Navbar';
 import Ticker from './components/Ticker';
@@ -13,6 +13,7 @@ import VaultView from './components/VaultView';
 import ErrorBoundary from './components/ErrorBoundary';
 import { CaseProvider } from './components/CaseProvider';
 import { setPlan, BILLING } from './config/billing';
+import { claimHouseholdPlan, isSupabaseConfigured } from './lib/supabase';
 import { COUNTRY_PACKS } from './data/packs';
 import type { CountryPack } from './data/packs';
 
@@ -26,14 +27,33 @@ export default function App() {
   const [packCode, setPackCode] = useState('US');
   /* Stripe Payment Link success URL lands as ?billing=household — captured in the
      initializer (before first paint): self-reported, on-device, no server involved. */
-  const [justJoined, setJustJoined] = useState(() => {
+  /* Capture the checkout return before first paint; the claim runs after mount. */
+  const [billingReturn, setBillingReturn] = useState<{ sessionId: string | null } | null>(() => {
     const url = new URL(window.location.href);
-    if (url.searchParams.get('billing') !== 'household') return false;
-    setPlan('household');
+    if (url.searchParams.get('billing') !== 'household') return null;
+    setPlan('household'); /* honor-system until (and unless) the server agrees */
+    const sessionId = url.searchParams.get('session_id') ?? '';
     url.searchParams.delete('billing');
+    url.searchParams.delete('session_id');
     window.history.replaceState(null, '', url.pathname + (url.searchParams.toString() ? `?${url.searchParams}` : ''));
-    return true;
+    return { sessionId: sessionId.startsWith('cs_') ? sessionId : null };
   });
+  const [justJoined, setJustJoined] = useState(billingReturn !== null);
+  const [claimNote, setClaimNote] = useState<string | null>(null);
+  useEffect(() => {
+    if (billingReturn === null) return;
+    const { sessionId } = billingReturn;
+    if (sessionId === null || !isSupabaseConfigured()) return; /* honor-system banner stands */
+    let cancelled = false;
+    void claimHouseholdPlan(sessionId).then(r => {
+      if (cancelled) return;
+      if (r.status === 'verified') { setClaimNote('verified'); setPlan('household'); }
+      else if (r.status === 'auth-required') setClaimNote('signin');
+      else setClaimNote('pending');
+      setBillingReturn(null);
+    });
+    return () => { cancelled = true; };
+  }, [billingReturn]);
   const [view, setView] = useState<ViewId>('radar');
   const pack = COUNTRY_PACKS.find(p => p.code === packCode) ?? US_PACK;
 
@@ -52,7 +72,11 @@ export default function App() {
       <Ticker />
       {justJoined && (
         <div role="status" className="relative z-10 flex items-center justify-center gap-3 border-b border-[rgba(242,193,78,0.35)] bg-[rgba(242,193,78,0.12)] px-4 py-1.5 text-[11px] text-[var(--gold)]">
-          <span>Welcome to {BILLING.planName} — recorded on this device. Manage or cancel anytime via the Stripe portal.</span>
+          <span>{claimNote === 'verified'
+            ? <>Welcome to {BILLING.planName} — <strong>verified by your billing</strong>. Manage or cancel anytime via the Stripe portal.</>
+            : claimNote === 'signin'
+              ? <>Welcome to {BILLING.planName} — recorded on this device. <strong>Sign in with the checkout email</strong> to attach the plan to your account (optional vault sync lives there).</>
+              : <>Welcome to {BILLING.planName} — recorded on this device. Manage or cancel anytime via the Stripe portal.</>}</span>
           <button onClick={() => { setJustJoined(false); }} className="mono text-[9px] underline underline-offset-2 hover:text-[var(--ink)]" aria-label="Dismiss">Dismiss</button>
         </div>
       )}

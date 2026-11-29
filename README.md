@@ -2,7 +2,7 @@
 
 > Legal pettiness to the core. Petty is a free, static web app that helps ordinary people exercise small, statute-backed rights — baggage and fee refunds, tenant deposits, unpaid wages, unclaimed property, recalls — using **published, public, attributed sources only**.
 
-**Status:** v2.5.0 · US launch ring live · repo is public · single-maintainer
+**Status:** v2.6.0 · worldwide compliant complaint desk live · repo is public · single-maintainer
 **Doctrine:** citation or silence · no LLM in the compliance path · flat fees or free · information, not legal advice · you always send the letter yourself · nothing public, ever (no reviews, no shaming)
 
 ## The honesty contract
@@ -90,7 +90,7 @@ The free law stays free: statute engines never paywalled; statute-clock imports 
 To open billing (≈20 min, one time):
 
 1. Create a Stripe account → **Products**: “Petty Household — Monthly” $9.00 USD recurring · “Petty Household — Annual” $79.00 USD recurring.
-2. Create a **Payment Link** for each. Set each link’s post-payment redirect to `https://<your-domain>/?billing=household`.
+2. Create a **Payment Link** for each. Set each link’s post-payment redirect to `https://<your-domain>/?billing=household&session_id={CHECKOUT_SESSION_ID}` — the app then asks the `claim-plan` Edge Function to bind the paid session to the signed-in account (Stripe Checkout email must match the account email).
 3. Enable the **Customer Portal** (manage/cancel self-serve) and copy its login URL.
 4. Paste the three URLs into `src/config/billing.ts` (`monthlyLink`, `annualLink`, `portalLink`), commit, deploy.
 
@@ -100,14 +100,15 @@ Until then nothing charges and no dead checkout buttons render. Clearing browser
 
 Dormant unless configured: with no `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`, zero account code runs and no sign-in button renders. **The law never requires an account.**
 
-What an account is for: (1) verified Household billing (Stripe webhook → `profiles.plan`), (2) 6 real household seats, (3) optional **E2EE vault sync** of Clockwatch deadlines and pantry items (AES-256-GCM; key derived from your passphrase via PBKDF2-250k, never transmitted), (4) optional daily digest email — content-free by design ("a deadline exists on <date>"; the server cannot read your titles).
+What an account is for: (1) verified Household billing (Stripe webhook → `profiles.plan`), (2) 6 real household seats, (3) optional **E2EE vault sync** of Clockwatch deadlines, pantry items and tracked complaints (matters) — AES-256-GCM envelopes, key derived from your passphrase via PBKDF2-250k, never transmitted, (4) optional daily digest email — content-free by design ("a deadline exists on <date>"; the server cannot read your titles).
 
 Setup (≈45 min, $0 at launch):
 
-1. **Supabase**: create project → SQL editor → run `supabase/migrations/0001_init.sql` → Authentication → URL Config: add your domain + `http://localhost:5173`; disable "Confirm email" flow mismatch, enable email OTP.
-2. **Resend**: create account → verify a domain (or use the test sender) → SMTP Settings in Supabase → paste Resend SMTP host/key; raise auth rate limit; sender must pass SPF/DKIM.
-3. **Stripe**: existing payment links from README § Billing — set success URLs to `https://<domain>/?billing=household`. For verified plans: Developers → Webhooks → `https://<project>.supabase.co/functions/v1/stripe-webhook`, event `customer.subscription.*`, copy signing secret.
-4. **Edge Functions** (Deno): `supabase functions deploy stripe-webhook daily-digest` · `supabase secrets set STRIPE_WEBHOOK_SECRET=… SUPABASE_SERVICE_ROLE_KEY=… RESEND_API_KEY=… DIGEST_FROM='Petty <hello@yourdomain>'` · Dashboard → Edge Functions → daily-digest schedule `0 7 * * *`.
+1. **Supabase**: create project → SQL editor → run `supabase/migrations/0001_init.sql` then `0002_matters.sql` → Authentication → URL Config: add your domain + `http://localhost:5173`; disable "Confirm email" flow mismatch, enable email OTP.
+2. **Migrations**: run `supabase/migrations/0001_init.sql` **and `0002_matters.sql`** (matters = complaint-tracker envelopes; without it, sync skips matters with a clear error).
+3. **Resend**: create account → verify a domain (or use the test sender) → SMTP Settings in Supabase → paste Resend SMTP host/key; raise auth rate limit; sender must pass SPF/DKIM.
+3. **Stripe**: existing payment links from README § Billing — success URLs as above (with `session_id`). Deploy the two Edge Functions: `supabase functions deploy claim-plan stripe-webhook` · `supabase secrets set STRIPE_SECRET_KEY=… STRIPE_WEBHOOK_SECRET=… SUPABASE_SERVICE_ROLE_KEY=…`. Webhook keeps lifecycle honest: Developers → Webhooks → `https://<project>.supabase.co/functions/v1/stripe-webhook`, event `customer.subscription.*`, copy signing secret. First sign-in after checkout auto-claims; the webhook flips plan on renewal/cancel/downgrade.
+4. **Edge Functions** (Deno): `supabase functions deploy stripe-webhook daily-digest` · `supabase secrets set STRIPE_WEBHOOK_SECRET=… SUPABASE_SERVICE_ROLE_KEY=… RESEND_API_KEY=… DIGEST_FROM='Petty <hello@yourdomain>'` · Dashboard → Edge Functions → daily-digest schedule `0 7 * * *`. (`claim-plan`, if desired: included in step 3.)
 5. **Env**: Cloudflare Pages (or Netlify) → `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`; redeploy.
 
 Honesty contract delta: email address + plan row + subscription metadata exist on Supabase/Stripe; encrypted envelopes + routing dates exist for synced collections; everything else stays on-device. Terms § Accounts states this verbatim in-app.

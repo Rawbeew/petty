@@ -1,4 +1,6 @@
 /* Petty — complaint desk engines. DETERMINISTIC ONLY: lanes, routing rules, letters.
+ * The desk UI merged into the worldwide Rights desk (RightsDesk) in 2026-11; this file stays
+ * green because the rules engine + lane model is covered by scripts/complaints.test.ts.
  * "Smart mapping" before AI: weighted keyword/phrase scoring (expert-system style,
  * like the if-then trees in phone IVRs and rules engines) — every match is shown,
  * every decision is traceable to a phrase in the user's own words. No LLM in the loop.

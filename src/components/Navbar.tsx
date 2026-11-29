@@ -4,6 +4,8 @@ import type { CountryPack } from '../data/packs';
 import type { ViewId } from '../App';
 import { cx } from '../lib/ui';
 import { isSupabaseConfigured } from '../lib/supabase';
+import { getPlan } from '../config/billing';
+import { Crown } from 'lucide-react';
 import AccountModal from './AccountModal';
 import { m } from 'motion/react';
 
@@ -91,6 +93,9 @@ export default function Navbar({ packs, active, onPack, view, onView }: {
           ))}
         </nav>
 
+        {getPlan() === 'household' && (
+          <span title="The Household — flat plan active (recorded on this device; verified if linked)" className="hidden sm:flex items-center gap-1.5 rounded-xl border border-[var(--gold)] text-[var(--gold)] px-3 py-2"><Crown size={13} /><span className="mono text-[8px] tracking-[0.2em] uppercase">Household</span></span>
+        )}
         {isSupabaseConfigured() && (
           <button onClick={() => { setAccountOpen(true); }} aria-label="Open account" title="Optional account — sign in with magic link" className="hidden sm:flex items-center gap-2 rounded-xl border border-[var(--line2)] text-[var(--dim)] hover:text-[var(--ink)] hover:border-[var(--gold)] transition-colors px-3 py-2">
             <UserRound size={14} /><span className="mono text-[8px] tracking-[0.2em] uppercase">Account</span>

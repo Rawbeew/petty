@@ -8,7 +8,8 @@ import { cx, downloadText } from '../lib/ui';
 import DepositPacket from './DepositPacket';
 import WagePacket from './WagePacket';
 import SettlementWatchlist from './SettlementWatchlist';
-import ComplaintDesk from './ComplaintDesk';
+import RightsDesk from './RightsDesk';
+import Matters from './Matters';
 import Clockwatch from './Clockwatch';
 import TransportDesk from './TransportDesk';
 import { printDocument } from '../lib/print';
@@ -199,7 +200,8 @@ export default function RecoverView({ pack }: { pack: CountryPack }) {
         </div>
         <Clockwatch />
         <SettlementWatchlist />
-        <ComplaintDesk />
+        <RightsDesk />
+        <Matters />
       </div>
     </div>
   );

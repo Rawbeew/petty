@@ -54,6 +54,32 @@ export const fetchServerPlan = async (): Promise<'free' | 'household' | null> =>
   return plan === 'household' ? 'household' : 'free';
 };
 
+export type ClaimResult = 'verified' | 'auth-required' | 'unavailable' | 'rejected';
+
+/** Bind a paid Stripe Checkout session to this account (called when ?billing=household&session_id=… lands). */
+export const claimHouseholdPlan = async (sessionId: string): Promise<{ status: ClaimResult; detail?: string }> => {
+  const sb = supabase();
+  if (!sb) return { status: 'unavailable' };
+  const { data: { session } } = await sb.auth.getSession();
+  const token = session?.access_token;
+  if (!token) return { status: 'auth-required' };
+  try {
+    const res = await fetch(`${url}/functions/v1/claim-plan`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sessionId }),
+    });
+    const raw: unknown = await res.json().catch(() => ({}));
+    const body = typeof raw === 'object' && raw !== null ? raw : {};
+    const ok = 'ok' in body && body.ok === true;
+    const err = 'error' in body && typeof body.error === 'string' ? body.error : undefined;
+    if (res.ok && ok) return { status: 'verified' };
+    return { status: 'rejected', detail: err ?? `HTTP ${res.status}` };
+  } catch (e) {
+    return { status: 'unavailable', detail: e instanceof Error ? e.message : 'network' };
+  }
+};
+
 export const onAuthChange = (cb: () => void): (() => void) => {
   const sb = supabase();
   if (!sb) return () => undefined;

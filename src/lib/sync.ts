@@ -9,6 +9,7 @@ import { deriveVaultKey, encryptJson, decryptJson, newSaltHex, isEnvelope } from
 import { safeGet, safeSet } from './safeStorage';
 import { loadReminders, upsertReminder, type Reminder } from './reminders';
 import { listItems, putItem, type HouseholdCategory } from './household';
+import { listMatters, upsertMatter, matterRoutingDate, toSyncPayload, fromSyncPayload, type Matter } from './matters';
 
 const DEVICE_KEY = 'petty.deviceId';
 const LAST_SYNC_KEY = 'petty.lastSyncAt';
@@ -51,6 +52,7 @@ export const ensureProfile = async (userId: string, email: string): Promise<Prof
 
 interface Clockwire { id: string; user_id: string; device_id: string; due_date: string; updated_at: string; body: string; }
 interface Pantrywire { id: string; user_id: string; device_id: string; expires_at: string | null; updated_at: string; body: string; }
+interface Matterwire { id: string; user_id: string; device_id: string; follow_up_date: string; updated_at: string; body: string; }
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const toWire = (v: unknown): Clockwire | null => {
   const id = member(v, 'id'); const userId = member(v, 'user_id'); const deviceId = member(v, 'device_id');
@@ -60,6 +62,15 @@ const toWire = (v: unknown): Clockwire | null => {
   if (typeof updatedAt !== 'string' || typeof body !== 'string') return null;
   return { id, user_id: userId, device_id: deviceId, due_date: dueDate, updated_at: updatedAt, body };
 };
+const toMatterWire = (v: unknown): Matterwire | null => {
+  const id = member(v, 'id'); const userId = member(v, 'user_id'); const deviceId = member(v, 'device_id');
+  const followUp = member(v, 'follow_up_date'); const updatedAt = member(v, 'updated_at'); const body = member(v, 'body');
+  if (typeof id !== 'string' || typeof userId !== 'string' || typeof deviceId !== 'string') return null;
+  if (typeof followUp !== 'string' || !ISO_DATE.test(followUp)) return null;
+  if (typeof updatedAt !== 'string' || typeof body !== 'string') return null;
+  return { id, user_id: userId, device_id: deviceId, follow_up_date: followUp, updated_at: updatedAt, body };
+};
+
 const toPantryWire = (v: unknown): Pantrywire | null => {
   const id = member(v, 'id'); const userId = member(v, 'user_id'); const deviceId = member(v, 'device_id');
   const expiresAt = member(v, 'expires_at'); const updatedAt = member(v, 'updated_at'); const body = member(v, 'body');
@@ -172,6 +183,45 @@ export const syncNow = async (passphrase: string): Promise<SyncResult> => {
       const expiresAt = typeof expRaw === 'string' && ISO_DATE.test(expRaw) ? expRaw : null;
       await putItem({ id: w.id, name, brand, category, note, addedAt, ...(expiresAt ? { expiresAt } : {}) });
       pulled++;
+    } catch { skipped++; }
+  }
+
+  /* ── matters (complaint tracker) ─────────────────────────────── */
+  const localMatters = listMatters();
+  const { data: remoteMatRows, error: matSelErr } = await sb.from('matter_entries').select('id,user_id,device_id,follow_up_date,updated_at,body');
+  if (matSelErr) throw new Error(matSelErr.message);
+  const remoteMat = (Array.isArray(remoteMatRows) ? remoteMatRows : []).map(toMatterWire).filter((w): w is Matterwire => w !== null);
+  const remoteMatById = new Map(remoteMat.map(r => [r.id, r]));
+  const localMatById = new Map(localMatters.map(m => [m.id, m]));
+
+  const matPush: Matterwire[] = [];
+  for (const m of localMatters) {
+    const remote = remoteMatById.get(m.id);
+    if (remote && Date.parse(remote.updated_at) >= Date.parse(m.updatedAt)) continue;
+    const routingDate = matterRoutingDate(m);
+    if (!routingDate) continue; /* nothing routable — local-only */
+    matPush.push({
+      id: m.id, user_id: user.id, device_id: device, follow_up_date: routingDate, updated_at: pushStamp,
+      body: await encryptJson(key, toSyncPayload(m)),
+    });
+  }
+  if (matPush.length > 0) {
+    const { error } = await sb.from('matter_entries').upsert(matPush, { onConflict: 'id' });
+    if (error) throw new Error(`matters push: ${error.message}`);
+    pushed += matPush.length;
+  }
+  for (const w of remoteMat) {
+    const local = localMatById.get(w.id);
+    const remoteNewer = !local || Date.parse(w.updated_at) > Date.parse(local.updatedAt);
+    if (matPush.some(p => p.id === w.id)) continue;
+    if (!remoteNewer) continue;
+    if (!isEnvelope(w.body)) { skipped++; continue; }
+    try {
+      const d = await decryptJson(key, w.body);
+      const m = fromSyncPayload(w.id, d);
+      if (!m) { skipped++; continue; }
+      const synced: Matter = { ...m, expectedResponseAt: w.follow_up_date };
+      if (upsertMatter(synced)) pulled++; else skipped++;
     } catch { skipped++; }
   }
 

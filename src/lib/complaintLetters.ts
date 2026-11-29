@@ -1,3 +1,4 @@
+/* Petty — US-lane complaint letters. RETAINED for FoodFraudCard (US food pack); the complaint desk UI was merged into the worldwide Rights desk in 2026-11. Not worldwide; not citation-scoped like rightsLetters.ts — do not reuse elsewhere. */
 /* Petty — per-lane official complaint letters. Deterministic text, user's facts plugged in.
  * Each lane gets its own subject line, legal hooks (only ones verified in-repo or universally
  * factual) and its own asks. Common envelope: truthful/good-faith, not advice, no guarantee. */
