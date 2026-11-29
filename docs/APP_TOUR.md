@@ -33,7 +33,7 @@ The complaint desk, top to bottom:
 ### THE BLACK BOOK (`VaultView`) — the machinery, printed
 1. **Registry table** — every regulator, license posture per feed, audit-stamped (`reports/link-audit-2026-11-26.md`); portal URLs + wired APIs; EU national packs flagged for verification; GL backbone rows flow into every market.
 2. **TariffWatch** — live price observations with links.
-3. **Pricing panel** — Premium $8.88/seat/mo · $88.80/yr · Team $115.44/mo (13 seats) · Org $639.36/mo · $6,393.60/yr (×3 rate, 2 months free) + 25+ contact lane; verified-only claim; live Stripe links required before anything charges (`isBillingConfigured/isTeamConfigured/isOrgConfigured`).
+3. **Pricing panel** — Premium $8.88/seat/mo · $88.80/yr (≈ PPP line via World Bank ICP from the active desk) · Team $11.88/seat (13 seats = $154.44/mo; base $8.88 + $3 institutional) · Org $639.36/mo · $6,393.60/yr (×3 rate, 2 months free) + 25+ contact lane; verified-only claim; live Stripe links required before anything charges (`isBillingConfigured/isTeamConfigured/isOrgConfigured`).
 4. **Privacy & Telemetry** — opt-in, counters-only (see §4), default OFF.
 5. **Badge** — voluntary “Powered by Petty” attribution (`docs/BADGE.md`), self-hosted, no pixels.
 6. Registry rows behind **citation-or-silence**; UNVERIFIED stays UNVERIFIED.
@@ -59,7 +59,7 @@ Static shell: `public/sw.js` — stale-while-revalidate for assets only; never a
 - `lib/telemetry.ts` — the only non-zero network counters; default OFF; whitelist of 9 event names; day granularity.
 
 ## 5. The daily loop (new today)
-`DailyBrief` = deterministic, reproducible daily social-justice action (moment of direct relief: deposit, wages, debt, utilities, safety reports, solidarity) + streak counter (“DAY N OF THE PRACTICE”) + **“HOW WAS SERVICE YESTERDAY?”** — two-second tap: All fine / Money & banks / Health / Home & utilities / Something else, counted on-device; two same-lane taps surface “That’s a pattern — open the right desk →” which routes to COMEUPPANCE. That is “after breakfast, how is service?” — an attention economy you run for yourself, not one that runs on you.
+`DailyBrief` = daily social-justice action + streak (“DAY N OF THE PRACTICE”) + **“HOW WAS SERVICE YESTERDAY?”** — two-second tap: All fine / Money & banks / Health / Home & utilities / Something else, counted on-device; two same-lane taps surface “That’s a pattern — open the right desk →”. The brief is **self-learning on this device** (`src/lib/bandit.ts`): lanes you tap gain weight; the date-seeded rotation leans toward them within days. The Drill ramps to higher levels on your recent accuracy. Nothing phones anywhere — weighting is local and inspectable. That is “after breakfast, how is service?” — an attention economy you run for yourself, not one that runs on you.
 
 ## 6. The X/Cloudflare lesson, applied (logic & results, not code)
 X optimizes for **time-to-predicted-engagement**; Petty optimizes for **time-to-closed-remedy**. The pipeline, straight across:
@@ -80,6 +80,9 @@ Nothing charges. `billing.ts` ships empty Stripe links; Vault panel says NOT CHA
 - CI: `.github/workflows/*` — gate on PR; `sdr-refresh` unaudited (known gap).
 - Past audit: `reports/moe-audit-2026-11-29.md` (CSP headers, _headers pinning, version drift fixed; non-goals: no a11y tooling, no runtime CSP violation beacon — doctrine).
 - **Verified-only entitlement** (2026-11-30): no self-reported unlock anywhere; `?billing=household` without a backend unlocks nothing and says so (accounts-off / noref honest states in App.tsx).
+
+## 8.5 Government API wiring plan (`docs/API_WIREUP.md`)
+Ranked targeting list, all gated at UNVERIFIED/KNOWN-GOOD reviewed today: CFPB complaints API (KNOWN-GOOD, CC0, no-key) → EUR-Lex CELLAR SPARQL (EU law spine) → NBS (NG reference market) → eCFR/govinfo (citation freshness) → data.gov/gov.uk Content API → BoC/StatCan/EUROSTAT FX+wages. License-gated sources (CanLII, FCA registers) stay link-out — never embedded.
 
 ## 9. Where we are / what’s dormant / what’s next
 - **Live today:** everything local (letters, packets, clocks, tracker, drill, debrief, daily brief, registry w/ audit stamps, in-app worldwide desk).

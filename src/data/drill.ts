@@ -24,7 +24,15 @@ export const DRILL: DrillQuestion[] = [
   { id: 'regs-persist', lane: 'process', level: 3, q: 'A regulator’s first answer is “not our remit”. The playbook says…', choices: ['Accept it and try elsewhere', 'Resubmit restating the remit line, stating exactly which delegated duty covers it — persistence before politeness', 'Phone every week until annoyed'], answer: 1, why: 'Remit letters fail on vagueness, not on merit. Name the specific delegated responsibility and the consumer-harm hook; attach the packet; keep the reference number.' },
 ];
 
-export const drillForDay = (d: Date): number => {
-  const days = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
-  return ((days % DRILL.length) + DRILL.length) % DRILL.length;
+
+/** Difficulty ramp from the user's RECENT answers on this device (not a global signal).
+ *  No data → level 1. ≥80% recent → level 3, ≥50% → level 2, else level 1. */
+export const preferredLevel = (recent: readonly number[]): 1 | 2 | 3 => {
+  if (recent.length < 4) return 1;
+  const acc = recent.reduce((a, v) => a + v, 0) / recent.length;
+  if (acc >= 0.8) return 3;
+  if (acc >= 0.5) return 2;
+  return 1;
 };
+export const daySeed = (d: Date): number =>
+  Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);

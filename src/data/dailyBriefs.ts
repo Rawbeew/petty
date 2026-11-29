@@ -29,11 +29,3 @@ export const DAILY_BRIEFS: DailyBrief[] = [
   { day: 'SOLIDARITY', line: 'Share Petty with one organizer, clinic or union rep. The law doesn’t do viral — distribution is the multiplier.', action: 'See how teams work', target: 'vault' },
 ];
 
-/** Index by calendar day (local time), stable and reproducible. */
-export const briefForDate = (d: Date): DailyBrief => {
-  const days = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
-  const idx = ((days % DAILY_BRIEFS.length) + DAILY_BRIEFS.length) % DAILY_BRIEFS.length;
-  const brief = DAILY_BRIEFS[idx];
-  if (brief === undefined) throw new Error('daily brief rotation out of bounds');
-  return brief;
-};

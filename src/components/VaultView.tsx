@@ -71,7 +71,7 @@ const CHECK = ({ ok }: { ok: boolean }) => ok
   ? <CheckCircle2 size={13} className="text-[var(--green)] shrink-0 mt-0.5" aria-label="done" />
   : <Circle size={13} className="text-[var(--dim)] shrink-0 mt-0.5" aria-label="not done yet" />;
 
-function Pricing() {
+function Pricing({ pack }: { pack: CountryPack }) {
   const configured = isBillingConfigured();
   const plan = getPlan();
   const supaLive = isSupabaseConfigured();
@@ -113,6 +113,9 @@ function Pricing() {
           <span className="absolute top-3 right-3 chip chip-gold"><Sparkles size={10} />FOUNDING PRICE</span>
           <div className="mono text-[10px] tracking-[0.25em] text-[var(--gold)]">PREMIUM — $8.88/MO · $88.80/YR (2 MONTHS FREE)</div>
           <div className="mt-2 flex items-end gap-2"><span className="font-display text-4xl text-[var(--ink)]">$8.88</span><span className="mono text-[10px] text-[var(--dim)] mb-1.5">/seat/mo</span><span className="mono text-[9px] text-[var(--cyan)] mb-1.5">or $88.80/yr — 2 months free</span></div>
+          {pack.ppp !== null && (
+            <p className="mono text-[8px] text-[var(--cyan)] mt-1.5 leading-relaxed">≈ {new Intl.NumberFormat(typeof navigator !== 'undefined' ? navigator.language : 'en-US', { style: 'currency', currency: pack.currency, maximumFractionDigits: pack.ppp < 10 ? 2 : 0 }).format(8.88 * pack.ppp)}/mo · {new Intl.NumberFormat(typeof navigator !== 'undefined' ? navigator.language : 'en-US', { style: 'currency', currency: pack.currency, maximumFractionDigits: pack.ppp < 10 ? 2 : 0 }).format(88.80 * pack.ppp)}/yr at purchasing-power parity (World Bank ICP; US = 1.000) — what this feels like to a local wage. Actual charge = whatever the Stripe page shows, settled in your bank’s currency. No VPN detector exists here or anywhere honest — docs/PPP_PRICING.md.</p>
+          )}
           <ul className="mt-3 space-y-1.5 text-[11.5px] text-[#c9cddb] flex-1">
             <li><span className="text-[var(--green)]">✓</span> Unlimited Clockwatch + the Docket streak stays yours</li>
             <li><span className="text-[var(--green)]">✓</span> Unlimited Clockwatch deadlines</li>
@@ -193,6 +196,7 @@ function PrivacyTelemetry() {
             <li>Whitelisted events: {TELEMETRY_EVENTS.join(' · ')}</li>
             <li>Aggregated per day — never per user, never per device-id.</li>
           </ul>
+          <p className="mono text-[7px] text-[var(--dim)] mt-1.5 leading-snug">ALSO ON-DEVICE, separate from counters: the Daily Brief re-weights toward lanes you tap; The Drill ramps difficulty on your recent answers. Local weighting only — never content, never transmitted, erased by clearing site data.</p>
         </div>
         <div className="rounded-lg border border-[var(--line)] p-2.5">
           <div className="mono text-[8px] tracking-[0.25em] text-[#ff8a8a] mb-1">WHAT IT NEVER COLLECTS</div>
@@ -221,7 +225,7 @@ export default function VaultView({ pack }: { pack: CountryPack }) {
       <div className="p-3 sm:p-5 space-y-5">
         <RegistryTable pack={pack} />
         <TariffWatch />
-        <Pricing />
+        <Pricing pack={pack} />
         <PrivacyTelemetry />
         <div className="flex flex-wrap gap-x-5 gap-y-1.5 mono text-[8px] text-[var(--dim)] border-t border-[var(--line)] pt-4">
           <span className="flex items-center gap-1"><ShieldCheck size={10} className="text-[var(--green)]" />citation-or-silence</span>

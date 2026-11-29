@@ -3,7 +3,8 @@
  * No network, no accounts, no content of yours. One line of social-justice work per day. */
 import { useState } from 'react';
 import { Flame, X, ArrowRight, ThumbsUp, Scale } from 'lucide-react';
-import { briefForDate } from '../data/dailyBriefs';
+import { DAILY_BRIEFS } from '../data/dailyBriefs';
+import { selectWeightedIndex, recordEngagement, tunedLabel, DEBRIEF_LANE_MAP } from '../lib/bandit';
 import { safeGet, safeSet } from '../lib/safeStorage';
 import type { ViewId } from '../App';
 
@@ -62,6 +63,7 @@ export default function DailyBrief({ onGo }: { onGo: (v: ViewId) => void }) {
       persistDebrief(next);
       return next;
     });
+    for (const lane of DEBRIEF_LANE_MAP[id]) recordEngagement(lane, 0.5);
   };
   const tapFine = () => {
     setDebrief(prev => { const next: Debrief = { ...prev, fineLast: todayISO(), last: todayISO() }; persistDebrief(next); return next; });
@@ -76,15 +78,20 @@ export default function DailyBrief({ onGo }: { onGo: (v: ViewId) => void }) {
     safeSet(STREAK_KEY, JSON.stringify(next));
     return next;
   });
-  const brief = briefForDate(new Date());
+  /* Adaptive, deterministic-given-weights: same day + same taps = same brief. */
+  const briefCandidate = DAILY_BRIEFS[selectWeightedIndex(new Date(), DAILY_BRIEFS)];
+  const tuned = tunedLabel();
 
   if (hidden) return null;
+  if (briefCandidate === undefined) return null; /* defensive — rotation always lands in bounds */
+  const brief = briefCandidate;
   return (
     <div className="relative z-10 flex flex-col border-b border-[rgba(242,193,78,0.2)] bg-[rgba(242,193,78,0.05)] px-4 py-1.5" role="complementary" aria-label="The Daily Brief">
       <div className="flex items-center justify-center gap-3">
         <Flame size={12} className="text-[var(--gold)] shrink-0" aria-hidden />
         <p className="mono text-[9px] text-[var(--dim)] truncate"><span className="text-[var(--gold)] tracking-[0.2em]">DAY {Math.max(streak.total, 1)} · {brief.day} — </span>{brief.line}</p>
-        <button onClick={() => { onGo(brief.target); }} className="mono text-[8.5px] tracking-[0.15em] uppercase text-[var(--cyan)] hover:text-[var(--ink)] inline-flex items-center gap-1 shrink-0">{brief.action} <ArrowRight size={11} /></button>
+        <button onClick={() => { recordEngagement(brief.day); onGo(brief.target); }} className="mono text-[8.5px] tracking-[0.15em] uppercase text-[var(--cyan)] hover:text-[var(--ink)] inline-flex items-center gap-1 shrink-0">{brief.action} <ArrowRight size={11} /></button>
+      {tuned !== null && <span className="mono text-[7px] text-[var(--gold)] opacity-70 shrink-0 hidden md:inline">{tuned}</span>}
         <button onClick={() => { safeSet(HIDDEN_KEY, todayISO()); setHidden(true); }} aria-label="Hide today's brief" className="text-[var(--dim)] hover:text-[var(--ink)] shrink-0"><X size={12} /></button>
       </div>
       {/* “After breakfast, how was service?” — a two-second log that compounds into your service-quality ledger. Local only; nothing is surveyed out of you. */}

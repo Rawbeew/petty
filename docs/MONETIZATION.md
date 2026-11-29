@@ -20,7 +20,7 @@ Rule zero of this model: the free tier must never be crippled to force conversio
 ## The bands (flat, published, founding-locked; sign-off pending owner)
 - **FREE, forever** — law, letters, ladder, tracker (device), unlimited devices. Nothing gated.
 - **PREMIUM — $8.88/seat/mo · $88.80/yr** (1 seat; 2 months free annually) — unlimited Clockwatch, verified-claim activation. Wired in Stripe when links land.
-- **TEAM — 12 seats + the account owner (13 seats), $8.88/seat/mo → $115.44/mo · $1,154.40/yr** (2 months free) — tenant unions, legal-aid clinics, worker councils. Priority on audit refreshes (reply, not SLA). Same entitlement; 13 seats flat, unmetered.
+- **TEAM — 12 seats + the account owner (13 seats), $11.88/seat/mo (base $8.88 + $3 institutional) → $154.44/mo · $1,544.40/yr** (2 months free) — tenant unions, legal-aid clinics, worker councils. Priority on audit refreshes (reply, not SLA). Same entitlement; 13 seats flat, unmetered.
 - **ORG — 24 seats @ 3× seat rate ($26.64/seat) → $639.36/mo · $6,393.60/yr** (2 months free) *(owner-set multiplier, 2026-11-30)* — consumer offices, national councils, grant-funded bodies. Annual link-audit refresh commission (or separate flat fee — owner's call).
 - **ENTERPRISE — custom flat** — custom market ports (e.g. a US/GB state pack for a consumer office), co-branding, support channel. Via SECURITY.md contact path until a domain exists.
 - **Patronage** *(pending owner decision)* — one-time tip / lifetime “Founding Patron” badge on-device; never features.
@@ -28,7 +28,7 @@ Bands unlock the same verified-claim entitlement today; activation is exclusivel
 - **Org 25+ seats** — above the published Org band there is no public price: custom flat engagement scoped per deal (docs/B2B.md Lanes 4–6). “25+ seats — contact us” is a scoping conversation, not a discount tier.
 
 ### The seat maths, final (owner-set 2026-11-30)
-**$8.88 per seat per month** — Premium 1 seat $8.88/mo · $88.80/yr (2 months free); Team 13 seats $115.44/mo · $1,154.40/yr; Org = seats billed at **3× the seat rate** ($26.64/seat) → 24 × $26.64 = **$639.36/mo · $6,393.60/yr**. The ×3 multiplier is the owner's org-institutional premium. If the 25+ lane ever publishes (docs/B2B.md § 25+), tiers continue the same shape — never per-seat metering, always flat.
+**$8.88 per seat per month** — Premium 1 seat $8.88/mo · $88.80/yr (2 months free); Team 13 seats $154.44/mo · $1,544.40/yr; Org = seats billed at **3× the seat rate** ($26.64/seat) → 24 × $26.64 = **$639.36/mo · $6,393.60/yr**. The ×3 multiplier is the owner's org-institutional premium. If the 25+ lane ever publishes (docs/B2B.md § 25+), tiers continue the same shape — never per-seat metering, always flat.
 
 ## Revenue math at honesty scale (owner's real numbers required; examples illustrative)
 Infra: $12/yr domain + Supabase free (Pro $25/mo at 100+ users) + Stripe ~2.9%+30¢/charge + Actions minutes.
@@ -55,3 +55,18 @@ Neither number funds a salary — don't pretend otherwise in public copy; it's p
 4. Only when users say “we'd pay to embed this”: Org band launches with one named reference case (consent-first).
 5. **B2B services lane (2026-11-30)** — Petty’s moat services, documented in docs/B2B.md: registry audits, organizer training, deployment, market ports. Commissioned work is flat-fee, never outcome-triggered, never contingent on a filed complaint’s success.
 Tiering copy lives in Vault → Premium → “FLAT — never a percentage finder's fee”. Org 25+ note: docs/B2B.md carries the engagement lanes; nothing above the published 24 is quoted publicly.
+
+
+### TEAM economics — the +$3 decision (owner, 2026-11-30)
+Team now costs **$11.88/seat** — deliberately **$3 above** the per-seat floor. The honest arithmetic, printed:
+- 13 × Premium = 13 × $8.88 = **$115.44/mo** — the "13 accounts" path
+- 13 × Team seat = 13 × $11.88 = **$154.44/mo** — the Team plan
+- Team costs **$39/mo more than stacking 13 Premiums**. It is NOT a volume discount; it is an institutional convenience premium. That is coherent if – and only if – Team carries value stacked Premiums cannot buy: **priority audit-refresh replies (business-day)**, **consolidated annual invoice + W-9/VAT pack** (Stripe receipts), **org badge embed rights** (your letterhead above ours optional), **one shared ops-export of the matters desk as JSON** for caseworker workflows, **and one seat-pooled Q&A briefing per quarter** while under Lane 2. If an org doesn't need admin consolidation or priority reply, they should open seats as Premium — the honest advice is printed here, not hidden from the sales conversation.
+- If the owner prefers **volume inversion instead** (Team cheaper per seat than Premium to eliminate cannibalization), the one-line change is `teamMonthlyPrice: '$7.88'` → 13 × $7.88 = $102.44/mo · $1,024.40/yr. Pick this if adoption matters more than per-seat margin. Both are wired; nothing is set in silicon.
+
+### What each tier is "worth it" for — the sentence per rung
+- **FREE** — everything that teaches and remedies: statute engines, letters, ladder, tracker, Clockwatch (5-clock cap), Daily Brief + service debrief, THE DRILL, registry audit stamps. Worth it because it's the whole point; the paid tiers never sell law.
+- **PREMIUM ($8.88/mo)** — worth it the day the filing cabinet fills: unlimited clocks, dossier exports, verified claim + E2EE vault sync + daily digest (dates only), verified badge. Fund the registry staying alive; $8.88 is literally one value meal per month.
+- **TEAM ($11.88/seat)** — worth it when 12+ humans run one mission: consolidated billing, seat-facing admin, priority audit-reply, shared org materials, Lane 2 training discount. Otherwise, 13 Premiums are legal and we say so out loud.
+- **ORG ($639.36/mo, flat ×3)** — worth it when your desk is embedded in an institution: the above for 24 + one commissioned annual audit of YOUR URL estate (Lane 1, worth $1.5k), quarterly briefing, org co-brand packets, the name on the wall (attribution optional). Worth it for the algorithm, not the seats.
+- **25+** — worth it as a scoped engagement, not a discount; ops-fee honesty up front.

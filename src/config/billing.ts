@@ -1,5 +1,5 @@
 /* Petty — billing configuration. SEAT-ANCHORED, owner-set (2026-11-30): $8.88 per seat per month.
- * Team = 12 seats + the account owner (13) @ $8.88 = $115.44/mo · $1,154.40/yr (2 months free).
+ * Team = 12 seats + the account owner (13) @ $11.88 (base $8.88 + $3 institutional) = $154.44/mo · $1,544.40/yr (2 months free).
  * Org  = 24 seats @ 3× the seat rate ($26.64/seat) = $639.36/mo · $6,393.60/yr (2 months free).
  * Premium (1 seat) = $8.88/mo · $88.80/yr. Org 25+: contact-us, flat, scoped per deal (docs/B2B.md § 25+).
  * Entitlement activates ONLY via a server-verified claim: Stripe checkout → success redirect with session_id →
@@ -16,10 +16,11 @@ export const BILLING = {
   annualLink: '',    /* paste https://buy.stripe.com/… for $88.80/yr (premium-annual price = 2 months free) */
   portalLink: '',    /* paste Stripe Customer Portal login URL — one-tap manage/cancel */
   monthlyPrice: '$8.88', annualPrice: '$88.80', seats: 1,
+  /* TEAM carries a $3 institutional premium over the per-seat floor (owner, 2026-11-30). See docs/MONETIZATION.md § TEAM economics for the cannibalization math vs 13 Premium accounts. */
   /* Team = 12 seats + the account owner (13 humans) @ $8.88/seat */
-  teamMonthlyLink: '', teamAnnualLink: '', teamMonthlyPrice: '$8.88', teamAnnualPrice: '$1,154.40', teamSeats: 13,
-  teamMonthlyTotal: '$115.44',
-  teamSeatMath: '13 seats × $8.88/seat/mo = $115.44/mo · $1,154.40/yr (billed annually, 2 months free)',
+  teamMonthlyLink: '', teamAnnualLink: '', teamMonthlyPrice: '$11.88', teamAnnualPrice: '$1,544.40', teamSeats: 13,
+  teamMonthlyTotal: '$154.44',
+  teamSeatMath: '13 seats × $11.88/seat/mo = $154.44/mo · $1,544.40/yr (billed annually, 2 months free)',
   /* Org = 24 seats @ 3× seat rate ($26.64/seat) — institutional flat annual (2 months free) */
   orgAnnualLink: '', orgAnnualPrice: '$6,393.60', orgSeats: 24,
   orgSeatRate: '$26.64', orgMonthlyTotal: '$639.36',
