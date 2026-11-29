@@ -24,7 +24,7 @@ export default function Clockwatch() {
   return (
     <section className="panel p-5 space-y-4">
       <SectionHeader icon={AlarmClock} kicker="Clockwatch — on this device" title="Deadlines don't expire silently." right={list.length > 0 ? <span className="chip chip-gold">{list.filter(r => !r.done).length} OPEN</span> : undefined} />
-      {capped && <p className="mono text-[8.5px] text-[var(--gold)] border border-[rgba(242,193,78,0.35)] rounded-xl px-3 py-2">FREE CAP REACHED — {CLOCKWATCH_FREE_CAP} OPEN CLOCKS. THE LAW STAYS FREE; THE FILING CABINET UNLOCKS WITH THE PREMIUM PLAN ($20/MO · $200/YR — CHATGPT-ANCHORED, FLAT). COMPLETED CLOCKS DON’T COUNT — CLEAR THEM TO ADD MORE.</p>}
+      {capped && <p className="mono text-[8.5px] text-[var(--gold)] border border-[rgba(242,193,78,0.35)] rounded-xl px-3 py-2">FREE CAP REACHED — {CLOCKWATCH_FREE_CAP} OPEN CLOCKS. THE LAW STAYS FREE; THE FILING CABINET UNLOCKS WITH PREMIUM ($8.88/MO · $88.80/YR — $8.88 PER SEAT, FLAT). COMPLETED CLOCKS DON’T COUNT — CLEAR THEM TO ADD MORE.</p>}
       <div className="grid grid-cols-[1fr_auto_auto] gap-2.5 items-end">
         <input className="field" placeholder="e.g. Deposit — 14-day statutory return (NY)" value={title} onChange={e => { setTitle(e.target.value); }} aria-label="Reminder title" />
         <input className="field" type="date" value={date} onChange={e => { setDate(e.target.value); }} aria-label="Due date" />

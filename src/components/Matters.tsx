@@ -4,10 +4,11 @@
  * no one else's eyes on a dispute about money you are owed. */
 import { useState } from 'react';
 import {
-  NotebookPen, ChevronDown, Trash2, Send, ArrowUpRight, RotateCcw, FileDown, Banknote, Scale, ShieldCheck,
+  NotebookPen, ChevronDown, Trash2, Send, ArrowUpRight, RotateCcw, FileDown, Banknote, Scale, ShieldCheck, FileText,
 } from 'lucide-react';
 import { SectionHeader } from './ui/SectionHeader';
 import { cx, downloadText } from '../lib/ui';
+import { buildDossier } from '../lib/dossier';
 import {
   listMatters, getMatter, markFiled, markResolved, removeMatter, setStatus,
   tallyRecoveries, type Matter, type MatterStatus,
@@ -146,7 +147,8 @@ export default function Matters() {
             <span className="chip">{tally.resolved} RESOLVED</span>
             {tally.slices.map(s => <span key={s.currency} className="chip chip-green">RECOVERED {money(s.currency, s.amount)}</span>)}
             {tally.untracked > 0 && <span className="mono text-[8px] text-[var(--dim)]">+ {tally.untracked} resolved without a tracked amount</span>}
-            <button onClick={() => { downloadText('petty-matters.json', JSON.stringify(matters, null, 2)); }} className="mono text-[8px] tracking-[0.2em] uppercase text-[var(--dim)] hover:text-[var(--ink)] inline-flex items-center gap-1.5 ml-auto" title="Download every tracked matter (incl. timeline) as JSON"><FileDown size={11} />Export JSON</button>
+            <button onClick={() => { const first = matters.find(m => m.status !== 'resolved' && m.status !== 'closed') ?? matters[0]; if (first) downloadText(`petty-dossier-${first.id.slice(0, 8)}.txt`, buildDossier(first)); }} className="mono text-[8px] tracking-[0.2em] uppercase text-[var(--gold)] hover:text-[var(--ink)] inline-flex items-center gap-1.5 ml-auto" title="Advocate Dossier for your newest open matter — caption, timeline, clocks, doctrine footer"><FileText size={11} />Advocate Dossier</button>
+            <button onClick={() => { downloadText('petty-matters.json', JSON.stringify(matters, null, 2)); }} className="mono text-[8px] tracking-[0.2em] uppercase text-[var(--dim)] hover:text-[var(--ink)] inline-flex items-center gap-1.5" title="Download every tracked matter (incl. timeline) as JSON"><FileDown size={11} />Export JSON</button>
           </div>
           <div className="space-y-2.5">
             {matters.map(m => <MatterCard key={m.id} matter={m} onChange={refresh} />)}

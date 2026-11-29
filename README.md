@@ -2,7 +2,7 @@
 
 > Legal pettiness to the core. Petty is a free, static web app that helps ordinary people exercise small, statute-backed rights — baggage and fee refunds, tenant deposits, unpaid wages, unclaimed property, recalls — using **published, public, attributed sources only**.
 
-**Status:** v2.7.0 · worldwide compliant complaint desk live · repo is public · single-maintainer
+**Status:** v2.8.0 · worldwide compliant complaint desk live · repo is public · single-maintainer
 **Doctrine:** citation or silence · no LLM in the compliance path · flat fees or free · information, not legal advice · you always send the letter yourself · nothing public, ever (no reviews, no shaming)
 
 ## The honesty contract
@@ -61,7 +61,7 @@ src/
   data/              # registries: packets (statutes, settlements), states (50+DC AG portals, audited), packs
 scripts/             # tests (tsx, run in gate) + verify_links.py (registry audit) + ingest_recalls.py (cron)
 reports/             # paper trail: link-audit, settlements-audit, ag-audit (dated)
-docs/                # FIRST_PRINCIPLES.md (P1–P10, PV1–PV4), EDGE_CACHING.md
+docs/                # FIRST_PRINCIPLES.md (P1–P10, PV1–PV4), EDGE_CACHING.md, APP_TOUR.md (whole-app walkthrough), MOATS.md (honest moat map), B2B.md (§ Lanes 1–7)
 .github/workflows/   # ci.yml (gate on every push) + link-audit.yml (weekly, report-only)
 ```
 
@@ -86,14 +86,14 @@ AU recall & safety data has no machine-readable open dataset — AU is portal fr
 ## Telemetry — opt-in, content-free
 Petty ships with **zero telemetry by default**. The one exception is the owner-requested, inspectable counter module (`src/lib/telemetry.ts`, migration `0004_telemetry_counters.sql`): day + whitelisted event name + count, nothing else — never content, never ids, never URLs. It sends nothing anywhere until you flip the toggle in Vault → Privacy & Telemetry **and** a sink is configured (your own Supabase project, counts-only table). Richer analytics are out of doctrine; PRs that add ambient capture will be closed unread.
 
-## Billing — “Premium” (flat $20/mo · $200/yr · Team $25/seat · Org 24 seats flat)
+## Billing — “Premium” ($8.88/seat/mo · Team $115.44/mo · Org $6,393.60/yr · all flat)
 > Diversified revenue beyond household subscription (Cloudflare model — free = distribution, flat bands for teams/orgs, grants, patronage): `docs/MONETIZATION.md`.
 
 The free law stays free: statute engines never paywalled; statute-clock imports (deposit / complaint) never capped. Free manual Clockwatch = 5 open clocks; unlimited with the plan. Entitlement activates **only** after a server-verified claim (checkout → sign-in with the checkout email → Stripe confirms via claim-plan → this device caches it). Without accounts configured, no entitlement unlocks anywhere — there is no self-reported path. Law is never behind the sign-in door. This build ships with checkout **disabled** (honest “not charging yet” panel) until the Stripe links exist.
 
 To open billing (≈20 min, one time):
 
-1. Create a Stripe account → **Products**: “Petty Premium — Monthly” $20.00 USD recurring · “Petty Premium — Annual” $200.00 USD recurring (2 months free). Team (12 seats + owner, $25/seat/mo) and Org (24 seats, flat $6,000/yr) stay dormant until their links are pasted into `src/config/billing.ts`.
+1. Create a Stripe account → **Products**: “Petty Premium — Monthly” $8.88 USD recurring · “Petty Premium — Annual” $88.80 USD recurring (2 months free). Team (12 seats + owner @ $8.88/seat = $115.44/mo · $1,154.40/yr, 2 months free) and Org (24 seats @ $26.64 = $639.36/mo · $6,393.60/yr, 2 months free) stay dormant until their links are pasted into `src/config/billing.ts`.
 2. Create a **Payment Link** for each. Set each link’s post-payment redirect to `https://<your-domain>/?billing=household&session_id={CHECKOUT_SESSION_ID}` — the app then asks the `claim-plan` Edge Function to bind the paid session to the signed-in account (Stripe Checkout email must match the account email).
 3. Enable the **Customer Portal** (manage/cancel self-serve) and copy its login URL.
 4. Paste the three URLs into `src/config/billing.ts` (`monthlyLink`, `annualLink`, `portalLink`), commit, deploy.
@@ -113,7 +113,7 @@ Setup (≈45 min, $0 at launch):
 2. **Migrations**: run `supabase/migrations/0001_init.sql` **and `0002_matters.sql`** (matters = complaint-tracker envelopes; without it, sync skips matters with a clear error).
 3. **Resend**: create account → verify a domain (or use the test sender) → SMTP Settings in Supabase → paste Resend SMTP host/key; raise auth rate limit; sender must pass SPF/DKIM.
 3. **Stripe**: existing payment links from README § Billing — success URLs as above (with `session_id`). Deploy the two Edge Functions: `supabase functions deploy claim-plan stripe-webhook` · `supabase secrets set STRIPE_SECRET_KEY=… STRIPE_WEBHOOK_SECRET=… SUPABASE_SERVICE_ROLE_KEY=…`. Webhook keeps lifecycle honest: Developers → Webhooks → `https://<project>.supabase.co/functions/v1/stripe-webhook`, event `customer.subscription.*`, copy signing secret. First sign-in after checkout auto-claims; the webhook flips plan on renewal/cancel/downgrade.
-4. **Edge Functions** (Deno): `supabase functions deploy claim-plan stripe-webhook daily-digest` · `supabase secrets set STRIPE_SECRET_KEY=… STRIPE_WEBHOOK_SECRET=… RESEND_API_KEY=… DIGEST_FROM='Petty <hello@yourdomain>' APP_URL='https://<your-domain>/'` · Dashboard → Edge Functions → daily-digest schedule `0 7 * * *`. Migrations run in order: `0001_init.sql` → `0002_matters.sql` → `0003_digest_optout.sql` (digest respects `digest_opt_out`). Full runbook: `docs/EDGE_ARCHITECTURE.md`.
+4. **Edge Functions** (Deno): `supabase functions deploy claim-plan stripe-webhook daily-digest` · `supabase secrets set STRIPE_SECRET_KEY=… STRIPE_WEBHOOK_SECRET=… RESEND_API_KEY=… DIGEST_FROM='Petty <hello@yourdomain>' APP_URL='https://<your-domain>/'` · Dashboard → Edge Functions → daily-digest schedule `0 7 * * *`. Migrations run in order: `0001_init.sql` → `0002_matters.sql` → `0003_digest_optout.sql` (digest respects `digest_opt_out`) → `0004_telemetry_counters.sql` (opt-in counters only). Full runbook: `docs/EDGE_ARCHITECTURE.md`.
 5. **Env**: Cloudflare Pages (or Netlify) → `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`; redeploy.
 
 Honesty contract delta: email address + plan row + subscription metadata exist on Supabase/Stripe; encrypted envelopes + routing dates exist for synced collections; everything else stays on-device. Terms § Accounts states this verbatim in-app.

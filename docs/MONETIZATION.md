@@ -19,27 +19,23 @@ Rule zero of this model: the free tier must never be crippled to force conversio
 
 ## The bands (flat, published, founding-locked; sign-off pending owner)
 - **FREE, forever** — law, letters, ladder, tracker (device), unlimited devices. Nothing gated.
-- **PREMIUM — $20/mo · $200/yr** — ChatGPT-Plus anchor, 2 months free annually. Unlimited Clockwatch, verified badge option. Wired in Stripe when links land.
-- **TEAM — 12 seats + the account owner (13 seats), $25/seat/mo → $325/mo · $3,900/yr** *(ChatGPT-Team anchored; sign-off pending)* — tenant unions, legal-aid clinics, worker councils. Priority on audit refreshes (reply, not SLA). Same entitlement; 13 seats flat, unmetered.
-- **ORG — 24 seats, flat $6,000/yr** *(ChatGPT-anchored: 24 × $25 × 12 months with 2 months free; sign-off pending)* — consumer offices, national councils, grant-funded bodies. Annual link-audit refresh commission (or separate flat fee — owner's call).
+- **PREMIUM — $8.88/seat/mo · $88.80/yr** (1 seat; 2 months free annually) — unlimited Clockwatch, verified-claim activation. Wired in Stripe when links land.
+- **TEAM — 12 seats + the account owner (13 seats), $8.88/seat/mo → $115.44/mo · $1,154.40/yr** (2 months free) — tenant unions, legal-aid clinics, worker councils. Priority on audit refreshes (reply, not SLA). Same entitlement; 13 seats flat, unmetered.
+- **ORG — 24 seats @ 3× seat rate ($26.64/seat) → $639.36/mo · $6,393.60/yr** (2 months free) *(owner-set multiplier, 2026-11-30)* — consumer offices, national councils, grant-funded bodies. Annual link-audit refresh commission (or separate flat fee — owner's call).
 - **ENTERPRISE — custom flat** — custom market ports (e.g. a US/GB state pack for a consumer office), co-branding, support channel. Via SECURITY.md contact path until a domain exists.
 - **Patronage** *(pending owner decision)* — one-time tip / lifetime “Founding Patron” badge on-device; never features.
 Bands unlock the same verified-claim entitlement today; activation is exclusively server-verified (Stripe → claim-plan → cached on device) — no self-reported/honor path exists anywhere in the codebase. Seats are a licensing term, flat and unmetered; nothing tracks or caps seats — flat means flat.
 - **Org 25+ seats** — above the published Org band there is no public price: custom flat engagement scoped per deal (docs/B2B.md Lanes 4–6). “25+ seats — contact us” is a scoping conversation, not a discount tier.
 
-### On “8.8p per seat” — readings, computed
-The brief said “8.8p per seat”. Three honest readings, none silently chosen:
-1. **$8.80/seat/mo** → Team 13 × $8.80 = **$114.40/mo ≈ $1,373/yr**; Org 24 × $8.80 × 10 (2 free months) = **$2,112/yr**. Surprisingly generous.
-2. **£8.80/seat/mo** → identical in £; at 1.27 GBP→USD ≈ **$145/mo · $1,740/yr Team; Org ≈ $2,680/yr**.
-3. **The typo reading — “$8.80” as a typo of “≈$88” or of “8.8% of ChatGPT”** — not actionable; discarded.
-Given “or let’s just follow chatgpt pricing” authorized as the fallback, the shipped defaults follow ChatGPT: $20/mo Plus anchor → Premium $20/mo; Team anchor $25–30/seat → Team $25/seat; Org = 24-seat flat annual with 2 months free. **If the owner confirms $8.80 (reading 1 or 2), all three recompute in one pass — they live in `src/config/billing.ts` and the Vault panel.**
+### The seat maths, final (owner-set 2026-11-30)
+**$8.88 per seat per month** — Premium 1 seat $8.88/mo · $88.80/yr (2 months free); Team 13 seats $115.44/mo · $1,154.40/yr; Org = seats billed at **3× the seat rate** ($26.64/seat) → 24 × $26.64 = **$639.36/mo · $6,393.60/yr**. The ×3 multiplier is the owner's org-institutional premium. If the 25+ lane ever publishes (docs/B2B.md § 25+), tiers continue the same shape — never per-seat metering, always flat.
 
 ## Revenue math at honesty scale (owner's real numbers required; examples illustrative)
 Infra: $12/yr domain + Supabase free (Pro $25/mo at 100+ users) + Stripe ~2.9%+30¢/charge + Actions minutes.
 With **zero users**: revenue = $0; obligations = $0/mo (free tier, GitHub free). CTA: none exists yet — that's correct, not a bug.
-With **20 premium ($20 × 20 = $400/mo)**: covers Supabase Pro + Stripe fees + domain ~18×/yr; still not a salary.
-With **1 TEAM ($3,900/yr)**: ≈ 1 year of Pro + audit sweep travel, or a year of domain ×300.
-With **1 ORG ($6,000/yr)**: funds the next three registry verification sweeps outright.
+With **45 premium ($8.88 × 45 ≈ $400/mo)**: covers Supabase Pro + Stripe fees + domain; still not a salary.
+With **1 TEAM ($1,154/yr)**: domain + a third of Pro, or pays for one audit refresh.
+With **1 ORG ($6,394/yr)**: funds the next two registry verification sweeps outright.
 Neither number funds a salary — don't pretend otherwise in public copy; it's patronage-grade capital, and that's fine.
 
 ## Deliberately rejected (doctrine, not taste)

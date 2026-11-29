@@ -60,8 +60,8 @@ function RegistryTable({ pack }: { pack: CountryPack }) {
       <div className="px-5 py-3 border-t border-[var(--line)] flex flex-wrap gap-x-6 gap-y-1.5 mono text-[8px] text-[var(--dim)]">
         <span>◦ audit: 9 wired live (openFDA · CPSC · NWS · NYPD · FSA · Find Case Law · ECCC · police.uk ×2 · WHO)</span>
         <span>◦ portal = 200 OK, not embedded · bot-walled = 403 to scripts, fine in browsers · unverifiable = no route from build network</span>
-        <span>◦ dead links found + fixed 2026-11-26: weather.gov/cap · BOM warnings · bona-vacantia · uscourts UCF · treasuryhunt · BoC · CAA · police.uk stops</span>
-        <span>◦ full log: reports/link-audit-2026-11-26.md — re-run: scripts/verify_links.py</span>
+        <span>◦ 2026-11-29 re-audit (67 URLs): CAA — UK261 denied boarding now <span className="text-[#ff8a8a]">HTTP 502 · DEAD</span>; CTA APPR + TGA unreachable from build network (000) — flags raised, sources still valid in-browser</span>
+        <span>◦ full logs: reports/link-audit-2026-11-29.md (latest) · reports/link-audit-2026-11-26.md · re-run: scripts/verify_links.py</span>
       </div>
     </section>
   );
@@ -93,7 +93,7 @@ function Pricing() {
       <div className="flex items-end justify-between flex-wrap gap-2 mb-3">
         <div>
           <div className="mono text-[9px] tracking-[0.3em] text-[var(--dim)] flex items-center gap-2"><BadgeDollarSign size={11} />FLAT — NEVER A PERCENTAGE FINDER’S FEE</div>
-          <h3 className="font-display text-lg mt-1">{plan === 'household' ? 'Premium — verified on this device. Thank you.' : 'Premium — one flat price, ChatGPT-anchored'}</h3>
+          <h3 className="font-display text-lg mt-1">{plan === 'household' ? 'Premium — verified on this device. Thank you.' : 'Premium — one flat price, seat-anchored'}</h3>
         </div>
         <span className="mono text-[8px] text-[var(--dim)]">PRICED IN USD · FLAT{plan === 'household' ? ` · ${verified ? 'VERIFIED BY BILLING' : 'VERIFIED EARLIER · CACHED ON THIS DEVICE'}` : ''}</span>
       </div>
@@ -111,8 +111,8 @@ function Pricing() {
         </div>
         <div className="glow-card card-hover p-5 flex flex-col border-beam relative">
           <span className="absolute top-3 right-3 chip chip-gold"><Sparkles size={10} />FOUNDING PRICE</span>
-          <div className="mono text-[10px] tracking-[0.25em] text-[var(--gold)]">PREMIUM — $20/MO · $200/YR (2 MONTHS FREE)</div>
-          <div className="mt-2 flex items-end gap-2"><span className="font-display text-4xl text-[var(--ink)]">$20</span><span className="mono text-[10px] text-[var(--dim)] mb-1.5">/mo</span><span className="mono text-[9px] text-[var(--cyan)] mb-1.5">or $200/yr — 2 months free</span></div>
+          <div className="mono text-[10px] tracking-[0.25em] text-[var(--gold)]">PREMIUM — $8.88/MO · $88.80/YR (2 MONTHS FREE)</div>
+          <div className="mt-2 flex items-end gap-2"><span className="font-display text-4xl text-[var(--ink)]">$8.88</span><span className="mono text-[10px] text-[var(--dim)] mb-1.5">/seat/mo</span><span className="mono text-[9px] text-[var(--cyan)] mb-1.5">or $88.80/yr — 2 months free</span></div>
           <ul className="mt-3 space-y-1.5 text-[11.5px] text-[#c9cddb] flex-1">
             <li><span className="text-[var(--green)]">✓</span> Unlimited Clockwatch + the Docket streak stays yours</li>
             <li><span className="text-[var(--green)]">✓</span> Unlimited Clockwatch deadlines</li>
@@ -121,8 +121,8 @@ function Pricing() {
           </ul>
           {configured ? (
             <div className="mt-4 space-y-2">
-              <a href={BILLING.monthlyLink} target="_blank" rel="noreferrer" className="block w-full text-center rounded-xl bg-[var(--gold)] text-black font-bold py-2.5 mono text-[10px] tracking-[0.2em] uppercase hover:bg-[var(--gold2)] transition-colors">Subscribe — $20/mo</a>
-              <a href={BILLING.annualLink} target="_blank" rel="noreferrer" className="block w-full text-center rounded-xl border border-[var(--gold)] text-[var(--gold)] py-2 mono text-[9px] tracking-[0.2em] uppercase hover:bg-[rgba(242,193,78,0.1)] transition-colors">Subscribe — $200/yr</a>
+              <a href={BILLING.monthlyLink} target="_blank" rel="noreferrer" className="block w-full text-center rounded-xl bg-[var(--gold)] text-black font-bold py-2.5 mono text-[10px] tracking-[0.2em] uppercase hover:bg-[var(--gold2)] transition-colors">Subscribe — $8.88/mo</a>
+              <a href={BILLING.annualLink} target="_blank" rel="noreferrer" className="block w-full text-center rounded-xl border border-[var(--gold)] text-[var(--gold)] py-2 mono text-[9px] tracking-[0.2em] uppercase hover:bg-[rgba(242,193,78,0.1)] transition-colors">Subscribe — $88.80/yr</a>
               {BILLING.portalLink && <a href={BILLING.portalLink} target="_blank" rel="noreferrer" className="block text-center mono text-[8px] text-[var(--dim)] hover:text-[var(--ink)] underline underline-offset-2 transition-colors">Manage or cancel (Stripe portal)</a>}
             </div>
           ) : (
@@ -137,21 +137,21 @@ function Pricing() {
         <div className="mono text-[9px] tracking-[0.3em] text-[var(--dim)]">TEAMS & ORGANIZATIONS — THE MATHS, PRINTED</div>
         <div className="grid sm:grid-cols-2 gap-3 text-[11px] text-[#c9cddb]">
           <div className="rounded-lg border border-[var(--line)] p-3">
-            <div className="flex items-center justify-between gap-2"><span className="font-display text-[var(--ink)]">Team — 12 seats + owner (13)</span><span className="mono text-[9px] text-[var(--gold)]">{BILLING.teamMonthlyPrice}/SEAT/MO · {BILLING.teamAnnualPrice}/YR*</span></div>
+            <div className="flex items-center justify-between gap-2"><span className="font-display text-[var(--ink)]">Team — 12 seats + owner (13)</span><span className="mono text-[9px] text-[var(--gold)]">{BILLING.teamMonthlyTotal}/MO · {BILLING.teamAnnualPrice}/YR*</span></div>
             <p className="mono text-[8px] text-[var(--dim)] mt-1.5">Tenant unions · legal-aid clinics · worker councils. {BILLING.teamSeatMath}.</p>
             {isTeamConfigured()
-              ? <div className="mt-2 space-y-1.5">{BILLING.teamMonthlyLink && <a href={BILLING.teamMonthlyLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg bg-[var(--gold)] text-black font-bold py-1.5 mono text-[9px] tracking-[0.2em] uppercase">Team — $325/mo</a>}{BILLING.teamAnnualLink && <a href={BILLING.teamAnnualLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg border border-[var(--gold)] text-[var(--gold)] py-1.5 mono text-[9px] tracking-[0.2em] uppercase">Team — $3,900/yr</a>}</div>
+              ? <div className="mt-2 space-y-1.5">{BILLING.teamMonthlyLink && <a href={BILLING.teamMonthlyLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg bg-[var(--gold)] text-black font-bold py-1.5 mono text-[9px] tracking-[0.2em] uppercase">Team — {BILLING.teamMonthlyTotal}/mo</a>}{BILLING.teamAnnualLink && <a href={BILLING.teamAnnualLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg border border-[var(--gold)] text-[var(--gold)] py-1.5 mono text-[9px] tracking-[0.2em] uppercase">Team — {BILLING.teamAnnualPrice}/yr</a>}</div>
               : <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">NOT LIVE YET — placeholder price pending owner sign-off ({'*'}docs/MONETIZATION.md). Inquiries: {BILLING.orgContact}.</p>}
           </div>
           <div className="rounded-lg border border-[var(--line)] p-3">
-            <div className="flex items-center justify-between gap-2"><span className="font-display text-[var(--ink)]">Org — 24 seats, flat</span><span className="mono text-[9px] text-[var(--gold)]">{BILLING.orgAnnualPrice}/YR*</span></div>
+            <div className="flex items-center justify-between gap-2"><span className="font-display text-[var(--ink)]">Org — 24 seats, ×3 rate</span><span className="mono text-[9px] text-[var(--gold)]">{BILLING.orgMonthlyTotal}/MO · {BILLING.orgAnnualPrice}/YR*</span></div>
             <p className="mono text-[8px] text-[var(--dim)] mt-1.5">Consumer offices · national councils · grant-funded bodies. {BILLING.orgSeatMath}.</p>
             {isOrgConfigured()
               ? <a href={BILLING.orgAnnualLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg bg-[var(--gold)] text-black font-bold py-1.5 mono text-[9px] tracking-[0.2em] uppercase mt-2">Org — {BILLING.orgAnnualPrice}/yr</a>
               : <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">NOT LIVE YET — proposed founding band ({'*'}docs/MONETIZATION.md). Custom market ports = flat Enterprise. {BILLING.orgContact}.</p>}
           </div>
         </div>
-        <p className="mono text-[7.5px] text-[var(--dim)] opacity-80">One entitlement (Clockwatch unlimited) for the purchasing account — seats are flat and unmetered; there is no seat tracking anywhere in this codebase. Anchored to ChatGPT pricing; “8.8p” readings computed in docs/MONETIZATION.md. {BILLING.orgCustomNote}</p>
+        <p className="mono text-[7.5px] text-[var(--dim)] opacity-80">One entitlement (Clockwatch unlimited) for the purchasing account — seats are flat and unmetered; there is no seat tracking anywhere in this codebase. Seat-anchored at $8.88; org multiplier ×3 baked into docs/MONETIZATION.md. {BILLING.orgCustomNote}</p>
       </div>
 
       <details className="mt-4 rounded-xl border border-[var(--line2)] bg-[var(--panel)] group">
@@ -161,7 +161,7 @@ function Pricing() {
         </summary>
         <div className="px-4 pb-4 pt-1 border-t border-[var(--line)] text-[11px] text-[#c9cddb] leading-relaxed space-y-2">
           <ol className="space-y-2 list-none">
-            <li className="flex items-start gap-2"><CHECK ok={monthlyOk && annualOk} /><span><strong>1 — Stripe checkout.</strong> Products: “Petty Premium — Monthly” $20 + “Petty Premium — Annual” $200 (2 months free). Team/Org live only when their links are pasted. One <em>Payment Link</em> each; both links’ success redirect must be <code className="mono text-[9px] text-[var(--cyan)] break-all">https://&lt;your-domain&gt;/?billing=household&amp;session_id={'{CHECKOUT_SESSION_ID}'}</code>.</span></li>
+            <li className="flex items-start gap-2"><CHECK ok={monthlyOk && annualOk} /><span><strong>1 — Stripe checkout.</strong> Products: “Petty Premium — Monthly” $8.88 + “Petty Premium — Annual” $88.80 (2 months free). Team/Org live only when their links are pasted. One <em>Payment Link</em> each; both links’ success redirect must be <code className="mono text-[9px] text-[var(--cyan)] break-all">https://&lt;your-domain&gt;/?billing=household&amp;session_id={'{CHECKOUT_SESSION_ID}'}</code>.</span></li>
             <li className="flex items-start gap-2"><CHECK ok={portalOk} /><span><strong>2 — Self-serve cancel.</strong> Stripe Customer Portal enabled; paste its login URL into <code className="mono text-[9px] text-[var(--cyan)]">portalLink</code> so billing management needs no email to us.</span></li>
             <li className="flex items-start gap-2"><CHECK ok={configured} /><span><strong>3 — Paste into <code className="mono text-[9px] text-[var(--cyan)]">src/config/billing.ts</code>.</strong> monthlyLink / annualLink / portalLink. Until then: no charge, no dead buttons — this panel.</span></li>
             <li className="flex items-start gap-2"><CHECK ok={supaLive} /><span><strong>4 — Accounts (optional).</strong> Supabase project + <code className="mono text-[9px] text-[var(--cyan)]">VITE_SUPABASE_URL</code> / <code className="mono text-[9px] text-[var(--cyan)]">VITE_SUPABASE_ANON_KEY</code> in the host environment. Magic-link sign-in appears in the navbar only when live.</span></li>

@@ -56,3 +56,24 @@ APIs expose data; governments need *citizen-facing remedy that actually closes l
 
 ## The sentence to hold
 > "We will be copied on features. We won't be copied on the audit estate, the trust we're allied to, the record that follows the user's evidence, or the price model that incumbents can't adopt without suicide. There is no 'network effect' claim here and there never will be — there is compounding verification, generous distribution, and a price nobody can undercut: free for the law, flat for everything else, zero off anyone's outcome."
+
+## The X architecture, translated (thinking, not code)
+What X runs, honestly framed — and what Petty runs in its place:
+
+| X's stage | What it does | Petty's stage | What it does | Result we seek |
+|---|---|---|---|---|
+| Candidate sources (in/out-of-network) | gather anything consumable | Signal sources (agency APIs + your service debrief + litigation sweep) | gather everything that could evidence harm | recall of remedy opportunities |
+| Hydration | attach features to posts | Statute enrichment | attach rule/window/evidence to the situation | precision of match |
+| Heavy ranker | predict engagement | Eligibility + citation gate | predict *closure*: which letter truthfully fits which statute | correct claims, fewer dead ends |
+| Visibility filters | policy & safety | Safety rail | urgent medical > any complaint; irreversible on advice-of-a-doctor only | zero preventable harms |
+| Serving & logging | engagement writeback | Tracker + Clockwatch + DRILL (+ debrief) | file → follow → recover; learned literacy | matters resolved; users who outgrow the desk |
+
+**Logic:** find → empower → follow-through → graduate. Petty never optimizes for attention; it optimizes for the moment a citizen stops being a victim and starts being a party to the process. Every design decision after this table should be tested against: *does this shorten time-to-closed-remedy, or deepen trust?* If neither, cut it.
+
+**Results to be achieved (measurable without surveilling anyone):**
+1. **Matters filed → resolved** (device-local tally; consent-first case studies later).
+2. **The DRILL** — daily reps banked; literacy curve per cohort.
+3. **Service debrief cleared** — lanes reported → lanes followed through; "all fine" default growing (services improving or users graduating — both are wins).
+4. **Verified registry coverage** — % of cataloged regulators holding dated verification vs UNVERIFIED flags.
+5. **Self-sufficiency** — percentage of repeat users whose matters resolve without escalating rungs (the best legal advice is the one they didn't need twice).
+We are not building a media company, a feed, or a company that must keep users ignorant to sell to them. We are building the place whose success looks like someone never needing it again — and recommending it anyway.

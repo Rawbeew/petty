@@ -1,4 +1,7 @@
-/* Petty — billing configuration. Premium $20/mo · $200/yr (ChatGPT-Plus anchor) · Team $25/seat/mo (12 seats + owner) · Org 24 seats flat.
+/* Petty — billing configuration. SEAT-ANCHORED, owner-set (2026-11-30): $8.88 per seat per month.
+ * Team = 12 seats + the account owner (13) @ $8.88 = $115.44/mo · $1,154.40/yr (2 months free).
+ * Org  = 24 seats @ 3× the seat rate ($26.64/seat) = $639.36/mo · $6,393.60/yr (2 months free).
+ * Premium (1 seat) = $8.88/mo · $88.80/yr. Org 25+: contact-us, flat, scoped per deal (docs/B2B.md § 25+).
  * Entitlement activates ONLY via a server-verified claim: Stripe checkout → success redirect with session_id →
  * the app asks you to sign in with the checkout email → the claim-plan Edge Function verifies the session with Stripe →
  * profiles.plan is written → THIS DEVICE caches it. No accounts configured ⇒ no entitlement unlocks, ever.
@@ -9,16 +12,18 @@ import { safeGet, safeSet } from '../lib/safeStorage';
 export const BILLING = {
   /* Name anchored to the product brief (Premium), storage key stays 'household' */
   planName: 'Premium',
-  monthlyLink: '',   /* paste https://buy.stripe.com/… for $20/mo (premium-monthly price) */
-  annualLink: '',    /* paste https://buy.stripe.com/… for $200/yr (premium-annual price = 2 months free) */
+  monthlyLink: '',   /* paste https://buy.stripe.com/… for $8.88/mo (premium-monthly price) */
+  annualLink: '',    /* paste https://buy.stripe.com/… for $88.80/yr (premium-annual price = 2 months free) */
   portalLink: '',    /* paste Stripe Customer Portal login URL — one-tap manage/cancel */
-  monthlyPrice: '$20', annualPrice: '$200', seats: 1,
-  /* Team = 12 seats + the account owner (13 humans). ChatGPT-Team-anchored price. */
-  teamMonthlyLink: '', teamAnnualLink: '', teamMonthlyPrice: '$25', teamAnnualPrice: '$3,900', teamSeats: 13,
-  teamSeatMath: '13 seats × $25/seat/mo = $325/mo · $3,900/yr (billed annually)',
-  /* Org = 24 seats, flat annual (2 months free vs monthly) — institutional, no metering ever */
-  orgAnnualLink: '', orgAnnualPrice: '$6,000', orgSeats: 24,
-  orgSeatMath: '24 seats × $25/seat = $600/mo · flat $6,000/yr (2 months free)',
+  monthlyPrice: '$8.88', annualPrice: '$88.80', seats: 1,
+  /* Team = 12 seats + the account owner (13 humans) @ $8.88/seat */
+  teamMonthlyLink: '', teamAnnualLink: '', teamMonthlyPrice: '$8.88', teamAnnualPrice: '$1,154.40', teamSeats: 13,
+  teamMonthlyTotal: '$115.44',
+  teamSeatMath: '13 seats × $8.88/seat/mo = $115.44/mo · $1,154.40/yr (billed annually, 2 months free)',
+  /* Org = 24 seats @ 3× seat rate ($26.64/seat) — institutional flat annual (2 months free) */
+  orgAnnualLink: '', orgAnnualPrice: '$6,393.60', orgSeats: 24,
+  orgSeatRate: '$26.64', orgMonthlyTotal: '$639.36',
+  orgSeatMath: '24 seats × ($8.88 × 3 = $26.64/seat) = $639.36/mo · flat $6,393.60/yr (2 months free)',
   orgContact: 'GitHub issues, or the SECURITY.md contact path — no public domain yet',
   /* 25+ seats: above the published Org band there is no public price — it's a custom flat
      quoted per engagement (see docs/B2B.md Lane 5/4), never per-seat metering. */

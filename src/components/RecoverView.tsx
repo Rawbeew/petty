@@ -10,6 +10,7 @@ import DepositPacket from './DepositPacket';
 import WagePacket from './WagePacket';
 import SettlementWatchlist from './SettlementWatchlist';
 import RightsDesk from './RightsDesk';
+import Drill from './Drill';
 import Matters from './Matters';
 import Clockwatch from './Clockwatch';
 import TransportDesk from './TransportDesk';
@@ -203,6 +204,7 @@ export default function RecoverView({ pack }: { pack: CountryPack }) {
         <SettlementWatchlist />
         <RightsDesk />
         <Matters />
+        <Drill />
       </div>
     </div>
   );
