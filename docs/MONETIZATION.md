@@ -20,11 +20,12 @@ Rule zero of this model: the free tier must never be crippled to force conversio
 ## The bands (flat, published, founding-locked; sign-off pending owner)
 - **FREE, forever** — law, letters, ladder, tracker (device), unlimited devices. Nothing gated.
 - **PREMIUM — $20/mo · $200/yr** — ChatGPT-Plus anchor, 2 months free annually. Unlimited Clockwatch, verified badge option. Wired in Stripe when links land.
-- **TEAM — 12 seats + the account owner (13 seats), $25/seat/mo → $325/mo · $3,900/yr** *(ChatGPT-Team anchored; sign-off pending)* — tenant unions, legal-aid clinics, worker councils. Priority on audit refreshes (reply, not SLA). Same entitlement; 13 seats by honor (no metering).
+- **TEAM — 12 seats + the account owner (13 seats), $25/seat/mo → $325/mo · $3,900/yr** *(ChatGPT-Team anchored; sign-off pending)* — tenant unions, legal-aid clinics, worker councils. Priority on audit refreshes (reply, not SLA). Same entitlement; 13 seats flat, unmetered.
 - **ORG — 24 seats, flat $6,000/yr** *(ChatGPT-anchored: 24 × $25 × 12 months with 2 months free; sign-off pending)* — consumer offices, national councils, grant-funded bodies. Annual link-audit refresh commission (or separate flat fee — owner's call).
 - **ENTERPRISE — custom flat** — custom market ports (e.g. a US/GB state pack for a consumer office), co-branding, support channel. Via SECURITY.md contact path until a domain exists.
 - **Patronage** *(pending owner decision)* — one-time tip / lifetime “Founding Patron” badge on-device; never features.
-All bands unlock the same in-app entitlement today (`household`); seats are honor-system copy — no per-seat metering exists or is planned; flat means flat.
+Bands unlock the same verified-claim entitlement today; activation is exclusively server-verified (Stripe → claim-plan → cached on device) — no self-reported/honor path exists anywhere in the codebase. Seats are a licensing term, flat and unmetered; nothing tracks or caps seats — flat means flat.
+- **Org 25+ seats** — above the published Org band there is no public price: custom flat engagement scoped per deal (docs/B2B.md Lanes 4–6). “25+ seats — contact us” is a scoping conversation, not a discount tier.
 
 ### On “8.8p per seat” — readings, computed
 The brief said “8.8p per seat”. Three honest readings, none silently chosen:
@@ -57,4 +58,4 @@ Neither number funds a salary — don't pretend otherwise in public copy; it's p
 3. Newsletter/audit cadence (“Sunday audit”) — optional, low-cost, referrals-rich; no tracking pixels.
 4. Only when users say “we'd pay to embed this”: Org band launches with one named reference case (consent-first).
 5. **B2B services lane (2026-11-30)** — Petty’s moat services, documented in docs/B2B.md: registry audits, organizer training, deployment, market ports. Commissioned work is flat-fee, never outcome-triggered, never contingent on a filed complaint’s success.
-Tiering copy lives in Vault → Premium → “FLAT — never a percentage finder's fee”.
+Tiering copy lives in Vault → Premium → “FLAT — never a percentage finder's fee”. Org 25+ note: docs/B2B.md carries the engagement lanes; nothing above the published 24 is quoted publicly.

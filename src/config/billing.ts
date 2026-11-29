@@ -1,6 +1,9 @@
 /* Petty — billing configuration. Premium $20/mo · $200/yr (ChatGPT-Plus anchor) · Team $25/seat/mo (12 seats + owner) · Org 24 seats flat.
- * Entitlement is self-reported on-device (honor system) unless accounts+claim-plan verify it server-side —
- * law never sits behind the door. Metering, rev-share, success fees: never. Setup: README § Billing · doctrine: docs/MONETIZATION.md. */
+ * Entitlement activates ONLY via a server-verified claim: Stripe checkout → success redirect with session_id →
+ * the app asks you to sign in with the checkout email → the claim-plan Edge Function verifies the session with Stripe →
+ * profiles.plan is written → THIS DEVICE caches it. No accounts configured ⇒ no entitlement unlocks, ever.
+ * There is NO self-reported/honor unlock anywhere in this codebase — buyers without the backend get honest silence.
+ * Law never sits behind any of this. Metering, rev-share, success fees: never. Setup: README § Billing · doctrine: docs/MONETIZATION.md. */
 import { safeGet, safeSet } from '../lib/safeStorage';
 
 export const BILLING = {
@@ -17,6 +20,9 @@ export const BILLING = {
   orgAnnualLink: '', orgAnnualPrice: '$6,000', orgSeats: 24,
   orgSeatMath: '24 seats × $25/seat = $600/mo · flat $6,000/yr (2 months free)',
   orgContact: 'GitHub issues, or the SECURITY.md contact path — no public domain yet',
+  /* 25+ seats: above the published Org band there is no public price — it's a custom flat
+     quoted per engagement (see docs/B2B.md Lane 5/4), never per-seat metering. */
+  orgCustomNote: 'Org 25+ seats — contact us: custom flat engagement, scoped per deal. Published tiers pending owner sign-off (docs/B2B.md § 25+).',
 };
 export const isTeamConfigured = (): boolean =>
   BILLING.teamMonthlyLink.startsWith('https://buy.stripe.com/') || BILLING.teamAnnualLink.startsWith('https://buy.stripe.com/');
@@ -27,6 +33,9 @@ export const isBillingConfigured = (): boolean =>
   BILLING.monthlyLink.startsWith('https://buy.stripe.com/') && BILLING.annualLink.startsWith('https://buy.stripe.com/');
 
 export type Plan = 'free' | 'household';
+/* The cache in safeStorage is a receipt of a VERIFIED claim — never a grant. It is written
+   only by the claim-plan flow after Stripe confirms payment and email match. Anything else
+   calling setPlan is a doctrine violation; getPlan without a verified claim can only ever read 'free'. */
 export const getPlan = (): Plan => (safeGet('petty.plan') === 'household' ? 'household' : 'free');
 export const setPlan = (p: Plan): void => { safeSet('petty.plan', p); };
 

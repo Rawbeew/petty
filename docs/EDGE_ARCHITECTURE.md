@@ -46,7 +46,7 @@ Encryption: PBKDF2-250k (salt in `profiles.sync_salt`, not a secret) → AES-256
 ## Functions (all Deno, all verify before acting)
 | function | trigger | verifies | writes | idempotent | failure posture |
 |---|---|---|---|---|---|
-| `claim-plan` | Payment-Link success redirect → app POSTs with user JWT | JWT; Stripe session (`mode=subscription`, `status=complete`, `payment_status=paid`, **checkout email == account email**) | `profiles.plan='household'`, `stripe_customer_id`, best-effort `subscriptions` upsert | yes | non-paid/mismatch → 402/409, no writes; Stripe down → 502, honor-system stays, safe retry |
+| `claim-plan` | Payment-Link success redirect → app POSTs with user JWT | JWT; Stripe session (`mode=subscription`, `status=complete`, `payment_status=paid`, **checkout email == account email**) | `profiles.plan='household'`, `stripe_customer_id`, best-effort `subscriptions` upsert | yes | non-paid/mismatch → 402/409, no writes; Stripe down → 502, nothing activates, safe retry |
 | `stripe-webhook` | Stripe → endpoint, `customer.subscription.*` | `Stripe-Signature` HMAC-SHA256 + timing-safe compare | `profiles.plan` +02:00/-00:00 transitions; `subscriptions` upsert; orphan customers recorded with user_id NULL | yes | unknown customer never dropped; bad sig → 400 |
 | `daily-digest` | cron POST (07:00 UTC) | service role only | none (read-only) | yes (pure) | Resend failure logged in response; next cron retries; honors `digest_opt_out` (falls back cleanly if 0003 not yet run) |
 | (`claim_household_seat` is an RPC, not a function) | app sign-in | `auth.uid()` | binds invited email → household plan | yes | cap enforced by trigger |
@@ -77,12 +77,12 @@ Claim order matters: **claim-plan grants at checkout; the webhook keeps the trut
 
 ## Failure modes & what the user sees
 - **Resend down / domain unverified** → no digest email lands; app unaffected; magic-link delivery also degrades — keep the test sender until DNS verifies.
-- **Stripe API down during claim** → 502, plan stays honor-system, retry is safe (idempotent).
+- **Stripe API down during claim** → 502, no entitlement activates, retry is safe (idempotent).
 - **Wrong vault passphrase** → sync completes, wrong rows counted as skipped; local data never clobbered before remote success (sync throws before local writes if any remote read fails).
 - **RLS blocks a direct plan flip from the client** → by design; only functions/webhook touch `profiles.plan`.
 - **Supabase free tier pauses (~1 week idle)** → sign-in/sync/digest all pause; wake from dashboard; Pro ($25/mo) when real users arrive.
 - **Digest runs before 0003 lands** → falls back to `select('email')` and treats everyone as not-opted-out; never fails the whole run.
-- **Someone tries `?billing=household` without paying** → no session_id ⇒ honor-system only; with a foreign session_id ⇒ 409, no writes.
+- **Someone tries `?billing=household` without paying** → no session_id ⇒ nothing activates anywhere; with a foreign session_id ⇒ 409, no writes.
 
 ## Not here, by design
 No LLM · no complaint content on the edge · no photos (IndexedDB only) · no telemetry/analytics beacon · no open inbound API (functions are POST-only, keyed) · no public buckets · no rate-limit code inside functions (platform limits apply; cron is single-fire) · local deletes do not propagate (tombstones are v2).

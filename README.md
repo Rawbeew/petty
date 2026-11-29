@@ -53,7 +53,7 @@ Eligibility is never a function of prominence: a critical severity cannot outran
 
 ```
 src/
-  config/billing.ts   # flat-plan config — links, prices, honor-system entitlement
+  config/billing.ts   # flat-plan config — links, prices, verified-claim entitlement
   statutes.ts        # baggage engines — deterministic; SDR_VERIFIED_AT stamp
   lib/               # engines & infra: packets, complaints (router + letters), courtlistener,
                      # household (IndexedDB), reminders (Clockwatch), caseFile, safeStorage, print
@@ -89,7 +89,7 @@ Petty ships with **zero telemetry by default**. The one exception is the owner-r
 ## Billing — “Premium” (flat $20/mo · $200/yr · Team $25/seat · Org 24 seats flat)
 > Diversified revenue beyond household subscription (Cloudflare model — free = distribution, flat bands for teams/orgs, grants, patronage): `docs/MONETIZATION.md`.
 
-The free law stays free: statute engines never paywalled; statute-clock imports (deposit / complaint) never capped. Free manual Clockwatch = 5 open clocks; unlimited with the plan. Entitlement is **self-reported on-device**; the optional account (§ Accounts) mirrors plan state only. Law is never behind the sign-in door. This build ships with checkout **disabled** (honest “not charging yet” panel) until the Stripe links exist.
+The free law stays free: statute engines never paywalled; statute-clock imports (deposit / complaint) never capped. Free manual Clockwatch = 5 open clocks; unlimited with the plan. Entitlement activates **only** after a server-verified claim (checkout → sign-in with the checkout email → Stripe confirms via claim-plan → this device caches it). Without accounts configured, no entitlement unlocks anywhere — there is no self-reported path. Law is never behind the sign-in door. This build ships with checkout **disabled** (honest “not charging yet” panel) until the Stripe links exist.
 
 To open billing (≈20 min, one time):
 
@@ -105,7 +105,7 @@ Until then nothing charges and no dead checkout buttons render. Clearing browser
 
 Dormant unless configured: with no `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`, zero account code runs and no sign-in button renders. **The law never requires an account.**
 
-What an account is for: (1) verified Premium billing (Stripe webhook → `profiles.plan`), (2) Team/Org seats by honor system (no metering, ever), (3) optional **E2EE vault sync** of Clockwatch deadlines, pantry items and tracked complaints (matters) — AES-256-GCM envelopes, key derived from your passphrase via PBKDF2-250k, never transmitted, (4) optional daily digest email — content-free by design ("a deadline exists on <date>"; the server cannot read your titles).
+What an account is for: (1) verified Premium billing (Stripe webhook → `profiles.plan`), (2) Team/Org seats — flat, unmetered, no seat tracking (no quantity is ever enforced or tallied), (3) optional **E2EE vault sync** of Clockwatch deadlines, pantry items and tracked complaints (matters) — AES-256-GCM envelopes, key derived from your passphrase via PBKDF2-250k, never transmitted, (4) optional daily digest email — content-free by design ("a deadline exists on <date>"; the server cannot read your titles).
 
 Setup (≈45 min, $0 at launch):
 

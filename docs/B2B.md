@@ -34,7 +34,24 @@ Petty as the technical + evidence layer inside an access-to-justice grant: lette
 ## Lane 6 — Audit-to-fix: verification desk (continuous, optional retainer)
 For regulators/consumer bodies that want inbound error tolerance: a weekly “Monday audit” their webmaster forwards to; Petty responds with a verified diff (dead→fixed, license drifts flagged). Proposed **$750/mo**, capped at one jurisdiction, cancel anytime; public logs opt-out only for security endpoints.
 
-## What will never be in this file (doctrine cross-check)
+## Lane 7 — Government & public-interest partnerships (the “too big to ignore, too honest to capture” lane)
+Status: exploratory — nothing signed, no live endpoint. Governments and public-interest bodies combating what Petty solves can buy outcomes that APIs cannot produce:
+- **Agency audit as client** — the Lane 1 audit run *on the agency's own public URL estate* (intake forms, regulator portals, citizen PDFs): what's dead, what's license-gated, what's mislinked, what's unreachable for assistive tech. Deliverable: remediation diff + monitoring cadence. Flat, fee like Lane 1.
+- **Self-hosted embeds** — Petty's engines (letters, packets, ladder) embedded on the agency's domain, agency letterhead, agency data policy; zero pixels to Petty; 3 months support included. Flat $2,500–$8,000 by scope (Lane 3 shape).
+- **Caseworker pipelines** — Lane 2 training pointed at complaint-resolution units; plus process maps for triage by harm severity (not by sender status).
+- **Aggregate-only partner reporting** — a read-only console showing counts from opted-in, content-free counters (Lane 5 of telemetry; migration 0004) rolled up per jurisdiction/day. **Explicitly NOT in scope, ever:** per-person tracking, individual complaint bodies, location-level data, anything derived from the user's vault. If a partner requires per-person data, there is no deal — written into any term sheet.
+- **Dashboard implication:** government partners get a **separate, read-only, aggregate counts console** (or simply the monthly audit PDF, which is what Lane 1 already produces). **No PII, no content, no per-case views, no search.** It is not a vanity dashboard — it is a coverage proof: “this desk was used N times across M triage lanes.” Live build only when a partnership exists; speculative dashboards are how scope creep begins.
+- **Custom ports for the remit** — consumer, energy, labour, housing ladders in-country + in-language, verification-gated (Lane 4).
+- **What we take on for the public sector, taking nothing from citizens:** co-funding from access-to-justice grants via the agency; never procurement of user data; never exclusivity; agency name visible only with consent.
+
+### The “25+ seats, negotiable” question (owner, 2026-11-30) — UNSIGNED PROPOSAL, pick one
+Yes — sensible. Two coherent shapes; owner must choose before any of this is published:
+
+**Option A — published ceiling (recommended for stability):** Org = 24 flat $6,000/yr is the self-serve ceiling. Above it, *published* flat tiers, e.g. **25–49 seats ≈ $8,500/yr · 50–99 seats ≈ $12,500/yr · 100+ agency-wide = custom flat** written into a one-page term sheet. Plus: negotiation happens on **scope** (audit frequency, ports, languages, support SLA, refresh cadence), never on seat-count arithmetic; no logo-value discounts; no multi-year lock-ins with penalties; no per-seat metering anywhere. Stability = no inbound “how low can you go” negotiation; inbound chooses self-serve or custom.
+
+**Option B — contact-us only (owner’s stated shape, least to maintain):** Everything above 24 is “contact us”, flat and scoped per engagement, no public tiers. Cheapest to run; costs you the tire-kickers either way; requires the contact path (GitHub issues / SECURITY.md) to absorb the load and the discipline to say no to percent-discount requests.
+
+**Recommended default until a domain + partner exist: **Option B** (nothing public above the 24), switching to A once 2–3 Org-tier engagements teach us the real ask distribution. Nothing in either option meters seats. Numbers above are placeholders, not pricing — not live until owner signs off and, per doctrine, not quoted anywhere until published in `src/config/billing.ts`.
 - Outcome-contingent fees (no share of recoveries, no success fees)
 - Selling or licensing individual users’ tracked complaints — there is no such data to sell, by design
 - Sponsored “verified” placements for businesses or agencies — placement is never purchase

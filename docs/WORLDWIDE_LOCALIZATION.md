@@ -98,9 +98,9 @@ The old gap closed on-device: checkout returns to `/?billing=household&session_i
 `claimHouseholdPlan` calls the new `supabase/functions/claim-plan` Edge Function → it verifies the session
 against the Stripe API (mode=subscription, status complete, payment_status paid, **checkout email must match
 the signed-in account**) and flips `profiles.plan='household'` (+ `stripe_customer_id`, best-effort
-`subscriptions` upsert). Honor-system plan is set optimistically; a failed claim never strips paid state.
+`subscriptions` upsert). The plan unlocks only after this server-side verification; a failed claim unlocks nothing anywhere.
 The `stripe-webhook` remains the lifecycle source of truth (renewals/cancels). VaultView now shows plan
 SOURCE (honour vs verified) and a live-status activation checklist (Stripe links / portal / env / functions).
 Navbar shows a Household chip on enrolled devices (sm+). Terms § Accounts updated; README § Billing/Accounts
-now deploy `claim-plan` alongside `stripe-webhook`. Entitlement itself stays honor-system without accounts —
+now deploy `claim-plan` alongside `stripe-webhook`. Without accounts, no entitlement unlocks — there is no offline/self-reported path (removed 2026-11-30).
 as designed: law is never behind the sign-in door.

@@ -14,6 +14,7 @@ import VaultView from './components/VaultView';
 import ErrorBoundary from './components/ErrorBoundary';
 import { CaseProvider } from './components/CaseProvider';
 import { setPlan, BILLING } from './config/billing';
+import { safeGet, safeSet } from './lib/safeStorage';
 import { claimHouseholdPlan, isSupabaseConfigured } from './lib/supabase';
 import { track, flushTelemetry } from './lib/telemetry';
 import { COUNTRY_PACKS } from './data/packs';
@@ -24,28 +25,43 @@ export type ViewId = 'radar' | 'guard' | 'recover' | 'vault';
 const US_PACK: CountryPack = COUNTRY_PACKS.find(p => p.code === 'US') ?? {
   code: 'US', name: 'United States', tier: 'launch', flag: '🇺🇸', currency: 'USD', ppp: null, regulators: [],
 };
+const EU_MEMBERS = new Set(['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE']);
+/* Auto-load the right desk for the visitor's language on first visit; remembered after.
+   Native-language letters are a verification-gated roadmap lane (docs/MOATS.md) — EN is the
+   only complete letter corpus today and we never ship machine-translated statutes as verified. */
+const detectPackCode = (): string => {
+  const saved = safeGet('petty.pack');
+  if (saved !== null && COUNTRY_PACKS.some(p => p.code === saved)) return saved;
+  const lang = typeof navigator !== 'undefined' ? navigator.language : '';
+  const region = (lang.split('-')[1] ?? '').toUpperCase();
+  if (COUNTRY_PACKS.some(p => p.code === region)) return region;
+  if (EU_MEMBERS.has(region)) return 'EU';
+  return 'US';
+};
 
 export default function App() {
-  const [packCode, setPackCode] = useState('US');
-  /* Stripe Payment Link success URL lands as ?billing=household — captured in the
-     initializer (before first paint): self-reported, on-device, no server involved. */
-  /* Capture the checkout return before first paint; the claim runs after mount. */
-  const [billingReturn, setBillingReturn] = useState<{ sessionId: string | null } | null>(() => {
+  const [packCode, setPackCode] = useState(detectPackCode);
+  /* Stripe Payment Link success URL lands as ?billing=household&session_id=cs_… — captured in the
+     initializer (before first paint). NOTHING unlocks here or anywhere else without a server-verified
+     claim: the initializer only scrubs the URL and remembers the session id. */
+  const [billingReturn, setBillingReturn] = useState<{ sessionId: string | null; preset: string | null } | null>(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.get('billing') !== 'household') return null;
-    setPlan('household'); /* honor-system until (and unless) the server agrees */
     const sessionId = url.searchParams.get('session_id') ?? '';
     url.searchParams.delete('billing');
     url.searchParams.delete('session_id');
     window.history.replaceState(null, '', url.pathname + (url.searchParams.toString() ? `?${url.searchParams}` : ''));
-    return { sessionId: sessionId.startsWith('cs_') ? sessionId : null };
+    if (!sessionId.startsWith('cs_')) return { sessionId: null, preset: 'noref' };
+    if (!isSupabaseConfigured()) return { sessionId: null, preset: 'accounts-off' };
+    return { sessionId, preset: null };
   });
   const [justJoined, setJustJoined] = useState(billingReturn !== null);
-  const [claimNote, setClaimNote] = useState<string | null>(null);
+  /* Preset states (no checkout reference / accounts not configured) are known at capture time — set once here, never in an effect. */
+  const [claimNote, setClaimNote] = useState<string | null>(() => billingReturn?.preset ?? null);
   useEffect(() => {
     if (billingReturn === null) return;
     const { sessionId } = billingReturn;
-    if (sessionId === null || !isSupabaseConfigured()) return; /* honor-system banner stands */
+    if (sessionId === null) return; /* preset already shown via claimNote — nothing to verify */
     let cancelled = false;
     void claimHouseholdPlan(sessionId).then(r => {
       if (cancelled) return;
@@ -73,7 +89,7 @@ export default function App() {
 
       <a href="#main" className="skip-link">Skip to content</a>
 
-      <Navbar packs={COUNTRY_PACKS} active={pack} onPack={p => { setPackCode(p.code); }} view={view} onView={setView} />
+      <Navbar packs={COUNTRY_PACKS} active={pack} onPack={p => { setPackCode(p.code); safeSet('petty.pack', p.code); }} view={view} onView={setView} />
       <Ticker />
       <DailyBrief onGo={setView} />
       {justJoined && (

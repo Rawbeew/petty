@@ -85,7 +85,7 @@ function Pricing() {
     void getCurrentUser().then(u => {
       if (!u) return;
       void fetchServerPlan().then(p => { if (!cancelled && p === 'household') setVerified(true); });
-    }).catch(() => { /* stay honor-system */ });
+    }).catch(() => { /* cannot confirm — stay free */ });
     return () => { cancelled = true; };
   }, [supaLive]);
   return (
@@ -93,9 +93,9 @@ function Pricing() {
       <div className="flex items-end justify-between flex-wrap gap-2 mb-3">
         <div>
           <div className="mono text-[9px] tracking-[0.3em] text-[var(--dim)] flex items-center gap-2"><BadgeDollarSign size={11} />FLAT — NEVER A PERCENTAGE FINDER’S FEE</div>
-          <h3 className="font-display text-lg mt-1">{plan === 'household' ? 'Premium — you are on it. Thank you.' : 'Premium — one flat price, ChatGPT-anchored'}</h3>
+          <h3 className="font-display text-lg mt-1">{plan === 'household' ? 'Premium — verified on this device. Thank you.' : 'Premium — one flat price, ChatGPT-anchored'}</h3>
         </div>
-        <span className="mono text-[8px] text-[var(--dim)]">PRICED IN USD · FLAT{plan === 'household' ? ` · ${verified ? 'VERIFIED BY BILLING' : 'HONOUR SYSTEM (THIS DEVICE)'}` : ''}</span>
+        <span className="mono text-[8px] text-[var(--dim)]">PRICED IN USD · FLAT{plan === 'household' ? ` · ${verified ? 'VERIFIED BY BILLING' : 'VERIFIED EARLIER · CACHED ON THIS DEVICE'}` : ''}</span>
       </div>
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="glow-card p-5 flex flex-col">
@@ -128,7 +128,7 @@ function Pricing() {
           ) : (
             <p className="mono text-[8px] text-[var(--dim)] mt-4 border border-dashed border-[var(--line2)] rounded-xl px-3 py-2.5 leading-relaxed">NOT CHARGING YET — THIS BUILD HAS NO STRIPE LINKS. WHEN BILLING OPENS: one announcement, a 30-day free trial, cancel in one tap via the Stripe portal, and founding pricing locked forever. Watch the repo for the launch.</p>
           )}
-          <p className="mono text-[7.5px] text-[var(--dim)] mt-2 opacity-80">Entitlement is honor-system: this build records your subscription on-device by default. With the optional account (magic link) + billing links below, the plan is verified server-side after checkout — your vault contents, photos included, never leave as readable data.</p>
+          <p className="mono text-[7.5px] text-[var(--dim)] mt-2 opacity-80">Entitlement activates only when your account confirms checkout (magic link → claim-plan → Stripe). This build never self-activates: no link, no sign-in, no unlock — on any device. Your vault contents, photos included, never leave as readable data.</p>
         </div>
       </div>
 
@@ -151,7 +151,7 @@ function Pricing() {
               : <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">NOT LIVE YET — proposed founding band ({'*'}docs/MONETIZATION.md). Custom market ports = flat Enterprise. {BILLING.orgContact}.</p>}
           </div>
         </div>
-        <p className="mono text-[7.5px] text-[var(--dim)] opacity-80">One entitlement (Clockwatch unlimited on-device); seats are honor-system — no metering, ever. Anchored to ChatGPT pricing; “8.8p” readings computed in docs/MONETIZATION.md. The law is never gated. <span className="text-[var(--ink)]">Powered by Petty</span> attribution is voluntary and free.</p>
+        <p className="mono text-[7.5px] text-[var(--dim)] opacity-80">One entitlement (Clockwatch unlimited) for the purchasing account — seats are flat and unmetered; there is no seat tracking anywhere in this codebase. Anchored to ChatGPT pricing; “8.8p” readings computed in docs/MONETIZATION.md. {BILLING.orgCustomNote}</p>
       </div>
 
       <details className="mt-4 rounded-xl border border-[var(--line2)] bg-[var(--panel)] group">
