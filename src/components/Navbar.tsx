@@ -59,7 +59,7 @@ export default function Navbar({ packs, active, onPack, view, onView, onLocate, 
         <div className="relative flex items-center gap-2">
           {onLocate !== undefined && (
             <button onClick={onLocate} disabled={locating === true} aria-label="Set desk from your location — one time"
-              title="Set desk from your location (one time, opt-in). Coordinates are used for a single lookup, never stored, never sent anywhere else."
+              title="Set desk from your location (asks on first visit; one lookup, nothing stored). Coordinates are never sent anywhere else."
               className="flex h-[42px] w-[42px] items-center justify-center rounded-xl border border-[var(--line2)] text-[var(--dim)] hover:text-[var(--cyan)] hover:border-[rgba(89,213,240,0.45)] transition-colors disabled:opacity-50">
               {locating === true ? <Loader2 size={16} className="animate-spin" /> : <MapPin size={16} />}
             </button>

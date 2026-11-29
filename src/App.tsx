@@ -70,9 +70,25 @@ export default function App() {
     return () => { cancelled = true; };
   }, [billingReturn]);
   const [view, setView] = useState<ViewId>('radar');
-  /* One-shot geolocation desk detection — never automatic; only ever from the nav button. */
+  /* Geolocation desk detection — BY FORCE (owner, 2026-11-29): on first visit, we ask for the
+     device's location without waiting for a click. The browser can refuse (that's the platform's
+     veto — there is no forced read); denial flips the desk back to language-region, and we never
+     auto-ask again. Nav button remains for a manual re-detect. */
   const [locating, setLocating] = useState(false);
   const [locNote, setLocNote] = useState<string | null>(null);
+  useEffect(() => {
+    if (safeGet('petty.geo.asked') === '1' || !('geolocation' in navigator)) return;
+    safeSet('petty.geo.asked', '1'); /* ask once — never re-prompt, even on revisits */
+    void detectPackByGeolocation().then(r => {
+      if (r.ok) {
+        setPackCode(r.code);
+        safeSet('petty.pack', r.code);
+        setLocNote('Location gave us your desk — you can change it any time in the nav. Nothing is stored; the lookup already happened.');
+      } else if (r.reason.startsWith('Permission not granted')) {
+        setLocNote('No location for you — desk stays with your browser language. Ask for it again in the nav whenever you change your mind.');
+      }
+    });
+  }, []);
   const locateDesk = () => {
     if (locating) return;
     setLocating(true);

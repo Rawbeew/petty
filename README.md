@@ -2,7 +2,7 @@
 
 > Legal pettiness to the core. Petty is a free, static web app that helps ordinary people exercise small, statute-backed rights — baggage and fee refunds, tenant deposits, unpaid wages, unclaimed property, recalls — using **published, public, attributed sources only**.
 
-**Status:** v2.10.0 · worldwide compliant complaint desk live · repo is public · single-maintainer
+**Status:** v2.11.0 · worldwide compliant complaint desk live · repo is public · single-maintainer
 **Doctrine:** citation or silence · no LLM in the compliance path · flat fees or free · information, not legal advice · you always send the letter yourself · nothing public, ever (no reviews, no shaming)
 
 ## The honesty contract
@@ -81,7 +81,7 @@ Strategy & audits    # Moats, monetization, pricing doctrine, link/moat audits a
 
 ## Not built yet / honestly labeled
 
-AU recall & safety data has no machine-readable open dataset — AU is portal framing, honestly labeled; CA ships a weekly CI-built snapshot of Health Canada’s open data (verbatim, attributed, dated). One maintainer — the CI gate is a floor, not a guarantee. **True server-sent push ships when a push service is connected** (the service-worker handler is wired; pings today are composed on-device and are opt-in with a hard budget). **Geolocation is opt-in, one-shot, nav-button only** — coordinates transit to OpenStreetMap Nominatim for a single reverse lookup and are never stored; everything else stays language-region. Checkout opens only when Stripe links exist — until then the app says so rather than charging.
+AU recall & safety data has no machine-readable open dataset — AU is portal framing, honestly labeled; CA ships a weekly CI-built snapshot of Health Canada’s open data (verbatim, attributed, dated). One maintainer — the CI gate is a floor, not a guarantee. **True server-sent push ships when a push service is connected** (the service-worker handler is wired; pings today are composed on-device and are opt-in with a hard budget). **Geolocation is asked by force on first visit** (browser prompt, one ask — denial is honored forever and the desk falls back to language-region): one lookup, coordinates transit to OpenStreetMap Nominatim and are never stored; the nav button re-detects manually. There is no forced read — only the browser's permission prompt, and no way around it. Checkout opens only when Stripe links exist — until then the app says so rather than charging.
 
 ## Telemetry — opt-in, content-free
 Petty ships with **zero telemetry by default**. The one exception is the owner-requested, inspectable counter module (`src/lib/telemetry.ts`, migration `0004_telemetry_counters.sql`): day + whitelisted event name + count, nothing else — never content, never ids, never URLs. It sends nothing anywhere until you flip the toggle in Vault → Privacy & Telemetry **and** a sink is configured (your own Supabase project, counts-only table). Richer analytics are out of doctrine; PRs that add ambient capture will be closed unread.
