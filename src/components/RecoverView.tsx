@@ -5,6 +5,7 @@ import { assessLuggage, luggageLetter, namePermutations, addressPermutations, cl
 import { SectionHeader } from './ui/SectionHeader';
 import { PopVerdict } from './ui/Motion';
 import { cx, downloadText } from '../lib/ui';
+import { track } from '../lib/telemetry';
 import DepositPacket from './DepositPacket';
 import WagePacket from './WagePacket';
 import SettlementWatchlist from './SettlementWatchlist';
@@ -71,7 +72,7 @@ function Unclaimed({ pack }: { pack: CountryPack }) {
         ))}</ul>
       </div>
       <div className="flex gap-2">
-        <button onClick={() => { downloadText('petty-claim-pack.txt', packet()); }} className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-[var(--gold)] text-[var(--gold)] py-3 mono text-[10px] tracking-[0.2em] uppercase hover:bg-[rgba(242,193,78,0.1)]"><Download size={13} />Download claim pack (.txt)</button>
+        <button onClick={() => { downloadText('petty-claim-pack.txt', packet()); track('claim_pack_downloaded'); }} className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-[var(--gold)] text-[var(--gold)] py-3 mono text-[10px] tracking-[0.2em] uppercase hover:bg-[rgba(242,193,78,0.1)]"><Download size={13} />Download claim pack (.txt)</button>
         <button onClick={() => { printDocument('Petty — Unclaimed Property Search Pack', packet()); }} aria-label="Print or save as PDF" title="Print / save as PDF" className="w-12 flex items-center justify-center rounded-xl border border-[var(--line2)] text-[var(--dim)] hover:text-[var(--ink)] hover:border-[var(--gold)]"><Printer size={16} /></button>
       </div>
     </section>
@@ -109,7 +110,7 @@ function Luggage() {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => { setF(prev => ({ ...prev, [k]: e.target.type === 'checkbox' ? (e.target).checked : e.target.type === 'number' ? Number(e.target.value) : e.target.value })); };
 
   const a = useMemo(() => assessLuggage(f), [f]);
-  const letter = () => { downloadText('petty-baggage-demand.txt', luggageLetter(f)); };
+  const letter = () => { downloadText('petty-baggage-demand.txt', luggageLetter(f)); track('letter_downloaded'); };
 
   return (
     <section className="panel p-5 space-y-4">

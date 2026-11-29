@@ -2,14 +2,14 @@
 
 > Legal pettiness to the core. Petty is a free, static web app that helps ordinary people exercise small, statute-backed rights — baggage and fee refunds, tenant deposits, unpaid wages, unclaimed property, recalls — using **published, public, attributed sources only**.
 
-**Status:** v2.6.0 · worldwide compliant complaint desk live · repo is public · single-maintainer
+**Status:** v2.7.0 · worldwide compliant complaint desk live · repo is public · single-maintainer
 **Doctrine:** citation or silence · no LLM in the compliance path · flat fees or free · information, not legal advice · you always send the letter yourself · nothing public, ever (no reviews, no shaming)
 
 ## The honesty contract
 
 1. **Citation or silence.** Every figure, verdict and alert traces to a linked, dated, attributed public source or to a statute in this repo. If we can't link it, we don't show it.
 2. **Failure states are designed.** Loading · live · unreachable · empty — four states, all rendered with intent. Unreachable is *named*, never papered over.
-3. **The device is the vault.** Household ledger, evidence photos, case file, reminders — on-device IndexedDB/localStorage. Nothing leaves without your say-so: the only things that can leave are plan state and — if you opt in to vault sync — end-to-end-encrypted pantry/Clockwatch items. Photos never leave, by design. Clearing site data erases the vault.
+3. **The device is the vault.** Pantry ledger, evidence photos, case file, Clockwatch reminders — on-device IndexedDB/localStorage. Nothing leaves without your say-so: the only things that can leave are plan state and — if you opt in to vault sync — end-to-end-encrypted pantry/Clockwatch items. Photos never leave, by design. Clearing site data erases the vault.
 4. **Deterministic engines.** Statutes are pure functions (`src/statutes.ts`, `src/lib/packets.ts`) — no AI, no guessing, no “probably”. SDR rates and fee tables carry `verifiedAt` stamps; verify against the primary source before filing.
 5. **Not a lawyer.** Information, not advice; not affiliated with any agency; flat subscription or free; no success fees, ever.
 
@@ -83,14 +83,17 @@ docs/                # FIRST_PRINCIPLES.md (P1–P10, PV1–PV4), EDGE_CACHING.m
 
 AU recall & safety data has no machine-readable open dataset — AU is portal framing, honestly labeled; CA ships a weekly CI-built snapshot of Health Canada’s open data (verbatim, attributed, dated). One maintainer — the CI gate is a floor, not a guarantee.
 
-## Billing — “The Household” (flat $9/mo · $79/yr, 6 seats)
+## Telemetry — opt-in, content-free
+Petty ships with **zero telemetry by default**. The one exception is the owner-requested, inspectable counter module (`src/lib/telemetry.ts`, migration `0004_telemetry_counters.sql`): day + whitelisted event name + count, nothing else — never content, never ids, never URLs. It sends nothing anywhere until you flip the toggle in Vault → Privacy & Telemetry **and** a sink is configured (your own Supabase project, counts-only table). Richer analytics are out of doctrine; PRs that add ambient capture will be closed unread.
+
+## Billing — “Premium” (flat $20/mo · $200/yr · Team $25/seat · Org 24 seats flat)
 > Diversified revenue beyond household subscription (Cloudflare model — free = distribution, flat bands for teams/orgs, grants, patronage): `docs/MONETIZATION.md`.
 
 The free law stays free: statute engines never paywalled; statute-clock imports (deposit / complaint) never capped. Free manual Clockwatch = 5 open clocks; unlimited with the plan. Entitlement is **self-reported on-device**; the optional account (§ Accounts) mirrors plan state only. Law is never behind the sign-in door. This build ships with checkout **disabled** (honest “not charging yet” panel) until the Stripe links exist.
 
 To open billing (≈20 min, one time):
 
-1. Create a Stripe account → **Products**: “Petty Household — Monthly” $9.00 USD recurring · “Petty Household — Annual” $79.00 USD recurring.
+1. Create a Stripe account → **Products**: “Petty Premium — Monthly” $20.00 USD recurring · “Petty Premium — Annual” $200.00 USD recurring (2 months free). Team (12 seats + owner, $25/seat/mo) and Org (24 seats, flat $6,000/yr) stay dormant until their links are pasted into `src/config/billing.ts`.
 2. Create a **Payment Link** for each. Set each link’s post-payment redirect to `https://<your-domain>/?billing=household&session_id={CHECKOUT_SESSION_ID}` — the app then asks the `claim-plan` Edge Function to bind the paid session to the signed-in account (Stripe Checkout email must match the account email).
 3. Enable the **Customer Portal** (manage/cancel self-serve) and copy its login URL.
 4. Paste the three URLs into `src/config/billing.ts` (`monthlyLink`, `annualLink`, `portalLink`), commit, deploy.
@@ -102,7 +105,7 @@ Until then nothing charges and no dead checkout buttons render. Clearing browser
 
 Dormant unless configured: with no `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`, zero account code runs and no sign-in button renders. **The law never requires an account.**
 
-What an account is for: (1) verified Household billing (Stripe webhook → `profiles.plan`), (2) 6 real household seats, (3) optional **E2EE vault sync** of Clockwatch deadlines, pantry items and tracked complaints (matters) — AES-256-GCM envelopes, key derived from your passphrase via PBKDF2-250k, never transmitted, (4) optional daily digest email — content-free by design ("a deadline exists on <date>"; the server cannot read your titles).
+What an account is for: (1) verified Premium billing (Stripe webhook → `profiles.plan`), (2) Team/Org seats by honor system (no metering, ever), (3) optional **E2EE vault sync** of Clockwatch deadlines, pantry items and tracked complaints (matters) — AES-256-GCM envelopes, key derived from your passphrase via PBKDF2-250k, never transmitted, (4) optional daily digest email — content-free by design ("a deadline exists on <date>"; the server cannot read your titles).
 
 Setup (≈45 min, $0 at launch):
 

@@ -1,5 +1,5 @@
 # Petty — Edge architecture (Supabase)
-2026-11-29 · covers `supabase/` as shipped in v2.6.0 · single source of truth alongside README § Accounts/Billing
+2026-11-29 · covers `supabase/` as shipped in v2.7.0 · single source of truth alongside README § Accounts/Billing
 
 ## Posture, in one paragraph
 There is no app server you operate. The Petty *edge* is: **Postgres (Supabase) with row-level security on every table** + **4 Deno Edge Functions**. The service-role key is the ONLY writer of plan/salt fields and exists only inside those functions and the Stripe webhook. User traffic reaches the database either directly (PostgREST with the user's JWT; RLS scopes every row) or through a function (JWT or Stripe signature verified inside). No LLM call exists anywhere on the edge — ever. The server stores **no readable complaint content, no photos, no vault titles**: only AES-256-GCM envelopes, one routing date per synced item, and auth/billing rows (email, plan, Stripe customer id). If that sentence is false anywhere, treat it as a defect.

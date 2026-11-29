@@ -15,6 +15,7 @@ import PhotoEvidence from './PhotoEvidence';
 import { cx, downloadText } from '../lib/ui';
 import { useCaseFile, readStored } from '../lib/caseFile';
 import { createMatter } from '../lib/matters';
+import { track } from '../lib/telemetry';
 import { CheckCircle2 } from 'lucide-react';
 import { printDocument } from '../lib/print';
 import {
@@ -183,6 +184,7 @@ export default function RightsDesk() {
                 market, ...(division ? { division } : {}), issueId: selectedIssue.id, issueLabel: selectedIssue.label,
                 business: facts.business, date: facts.date, what: facts.what, amount: facts.amount ?? '',
               });
+              track('matter_started');
               setTrackedId(m.id);
               window.setTimeout(() => { document.getElementById('matters')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
             }}

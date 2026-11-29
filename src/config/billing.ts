@@ -1,19 +1,21 @@
-/* Petty — billing configuration. Flat HOUSEHOLD plan ($9/mo · $79/yr, 6 seats).
- * Entitlement is self-reported on-device (honor system). The optional account (src/components/AccountModal.tsx) mirrors plan state only — law never sits behind it.
- * Pretending otherwise would require servers, tracking and accounts — the three
- * things Petty is designed without. Setup: README § Billing. */
+/* Petty — billing configuration. Premium $20/mo · $200/yr (ChatGPT-Plus anchor) · Team $25/seat/mo (12 seats + owner) · Org 24 seats flat.
+ * Entitlement is self-reported on-device (honor system) unless accounts+claim-plan verify it server-side —
+ * law never sits behind the door. Metering, rev-share, success fees: never. Setup: README § Billing · doctrine: docs/MONETIZATION.md. */
 import { safeGet, safeSet } from '../lib/safeStorage';
 
 export const BILLING = {
-  planName: 'The Household',
-  monthlyLink: '',   /* paste https://buy.stripe.com/… for $9/mo (household-monthly price) */
-  annualLink: '',    /* paste https://buy.stripe.com/… for $79/yr (household-annual price) */
+  /* Name anchored to the product brief (Premium), storage key stays 'household' */
+  planName: 'Premium',
+  monthlyLink: '',   /* paste https://buy.stripe.com/… for $20/mo (premium-monthly price) */
+  annualLink: '',    /* paste https://buy.stripe.com/… for $200/yr (premium-annual price = 2 months free) */
   portalLink: '',    /* paste Stripe Customer Portal login URL — one-tap manage/cancel */
-  monthlyPrice: '$9', annualPrice: '$79', seats: 6,
-  /* Organization bands — Cloudflare model, flat forever, owner sign-off on prices pending.
-     PLACEHOLDER prices ($29/mo·$249/yr team; $299/yr org) — not live, not charged, no links wired. */
-  teamMonthlyLink: '', teamAnnualLink: '', teamMonthlyPrice: '$29', teamAnnualPrice: '$249', teamSeats: 24,
-  orgAnnualLink: '', orgAnnualPrice: '$299', orgSeats: 50,
+  monthlyPrice: '$20', annualPrice: '$200', seats: 1,
+  /* Team = 12 seats + the account owner (13 humans). ChatGPT-Team-anchored price. */
+  teamMonthlyLink: '', teamAnnualLink: '', teamMonthlyPrice: '$25', teamAnnualPrice: '$3,900', teamSeats: 13,
+  teamSeatMath: '13 seats × $25/seat/mo = $325/mo · $3,900/yr (billed annually)',
+  /* Org = 24 seats, flat annual (2 months free vs monthly) — institutional, no metering ever */
+  orgAnnualLink: '', orgAnnualPrice: '$6,000', orgSeats: 24,
+  orgSeatMath: '24 seats × $25/seat = $600/mo · flat $6,000/yr (2 months free)',
   orgContact: 'GitHub issues, or the SECURITY.md contact path — no public domain yet',
 };
 export const isTeamConfigured = (): boolean =>

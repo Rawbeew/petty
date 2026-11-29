@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 import { AlarmClock, Trash2, Plus, Check } from 'lucide-react';
 import { SectionHeader } from './ui/SectionHeader';
 import { cx } from '../lib/ui';
-import { loadReminders, addReminder, toggleReminder, removeReminder, clearDone, subscribeReminders, daysUntilDue, sortedByDue } from '../lib/reminders';
+import { loadReminders, addReminder, toggleReminder, removeReminder, subscribeReminders, daysUntilDue, sortedByDue, getClockStats } from '../lib/reminders';
 import { clockwatchCapHit, CLOCKWATCH_FREE_CAP } from '../config/billing';
+import { track } from '../lib/telemetry';
 
 export default function Clockwatch() {
   const [list, setList] = useState(() => loadReminders());
@@ -16,13 +17,14 @@ export default function Clockwatch() {
 
   const active = list.filter(r => !r.done).length;
   const capped = clockwatchCapHit(active);
-  const add = () => { if (capped || !title.trim() || !date) return; addReminder(title, date, 'manual'); setTitle(''); setDate(''); setList(sortedByDue(loadReminders())); };
+  const add = () => { if (capped || !title.trim() || !date) return; addReminder(title, date, 'manual'); track('clockwatch_add'); setTitle(''); setDate(''); setList(sortedByDue(loadReminders())); };
   const doneCount = list.filter(r => r.done).length;
+  const stats = getClockStats();
 
   return (
     <section className="panel p-5 space-y-4">
       <SectionHeader icon={AlarmClock} kicker="Clockwatch — on this device" title="Deadlines don't expire silently." right={list.length > 0 ? <span className="chip chip-gold">{list.filter(r => !r.done).length} OPEN</span> : undefined} />
-      {capped && <p className="mono text-[8.5px] text-[var(--gold)] border border-[rgba(242,193,78,0.35)] rounded-xl px-3 py-2">FREE CAP REACHED — {CLOCKWATCH_FREE_CAP} OPEN CLOCKS. THE LAW STAYS FREE; THE FILING CABINET UNLOCKS WITH THE HOUSEHOLD PLAN ($9/MO · $79/YR, 6 SEATS). COMPLETED CLOCKS DON’T COUNT — CLEAR THEM TO ADD MORE.</p>}
+      {capped && <p className="mono text-[8.5px] text-[var(--gold)] border border-[rgba(242,193,78,0.35)] rounded-xl px-3 py-2">FREE CAP REACHED — {CLOCKWATCH_FREE_CAP} OPEN CLOCKS. THE LAW STAYS FREE; THE FILING CABINET UNLOCKS WITH THE PREMIUM PLAN ($20/MO · $200/YR — CHATGPT-ANCHORED, FLAT). COMPLETED CLOCKS DON’T COUNT — CLEAR THEM TO ADD MORE.</p>}
       <div className="grid grid-cols-[1fr_auto_auto] gap-2.5 items-end">
         <input className="field" placeholder="e.g. Deposit — 14-day statutory return (NY)" value={title} onChange={e => { setTitle(e.target.value); }} aria-label="Reminder title" />
         <input className="field" type="date" value={date} onChange={e => { setDate(e.target.value); }} aria-label="Due date" />
@@ -46,7 +48,8 @@ export default function Clockwatch() {
         })}
         {list.length === 0 && <li className="mono text-[9px] text-[var(--dim)] text-center py-4">Nothing watched yet. Your deposit packet and complaint letters can add their own clocks — or type one above.</li>}
       </ul>
-      {doneCount > 0 && <button onClick={() => { setList(sortedByDue(clearDone())); }} className="mono text-[8px] text-[var(--dim)] hover:text-[var(--ink)] underline underline-offset-2">Clear {doneCount} completed</button>}
+      {doneCount > 0 && <p className="mono text-[8px] text-[var(--dim)]">{doneCount} completed clock{doneCount === 1 ? '' : 's'} kept in this list — the record of what you fought stays, by design. Delete any row yourself if you must; nothing is ever purged in bulk.</p>}
+      <p className="mono text-[8px] text-[var(--gold)] opacity-80">THE RECORD — {stats.watched} watched · {stats.beaten} beaten · {stats.deleted} deleted by hand. Kept on this device; only you can erase it.</p>
       <p className="mono text-[8px] text-[var(--dim)]">No notifications exist and none are coming — this is a list on this device, not a subscription. Check it the way the statute gets checked: before it lapses.</p>
     </section>
   );

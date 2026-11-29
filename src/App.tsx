@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { LazyMotion, domAnimation } from 'motion/react';
 import Navbar from './components/Navbar';
 import Ticker from './components/Ticker';
+import DailyBrief from './components/DailyBrief';
 import ComplianceStrip from './components/ComplianceStrip';
 import RadarView from './components/RadarView';
 import GuardView from './components/GuardView';
@@ -14,6 +15,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { CaseProvider } from './components/CaseProvider';
 import { setPlan, BILLING } from './config/billing';
 import { claimHouseholdPlan, isSupabaseConfigured } from './lib/supabase';
+import { track, flushTelemetry } from './lib/telemetry';
 import { COUNTRY_PACKS } from './data/packs';
 import type { CountryPack } from './data/packs';
 
@@ -56,6 +58,9 @@ export default function App() {
   }, [billingReturn]);
   const [view, setView] = useState<ViewId>('radar');
   const pack = COUNTRY_PACKS.find(p => p.code === packCode) ?? US_PACK;
+  /* Opt-in counters only — see src/lib/telemetry.ts. Default OFF; nothing leaves the device without the toggle. */
+  useEffect(() => { track('app_open'); void flushTelemetry(); }, []);
+  useEffect(() => { track(view === 'guard' ? 'view_guard' : view === 'recover' ? 'view_recover' : view === 'vault' ? 'view_vault' : 'view_radar'); }, [view]);
 
   return (
     <LazyMotion features={domAnimation} strict>
@@ -70,6 +75,7 @@ export default function App() {
 
       <Navbar packs={COUNTRY_PACKS} active={pack} onPack={p => { setPackCode(p.code); }} view={view} onView={setView} />
       <Ticker />
+      <DailyBrief onGo={setView} />
       {justJoined && (
         <div role="status" className="relative z-10 flex items-center justify-center gap-3 border-b border-[rgba(242,193,78,0.35)] bg-[rgba(242,193,78,0.12)] px-4 py-1.5 text-[11px] text-[var(--gold)]">
           <span>{claimNote === 'verified'

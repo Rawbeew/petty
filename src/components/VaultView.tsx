@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { BookLock, ExternalLink, ShieldCheck, BadgeDollarSign, Sparkles, Code2, CheckCircle2, Circle, ChevronDown } from 'lucide-react';
 import { COUNTRY_PACKS } from '../data/packs';
 import { BILLING, isBillingConfigured, isTeamConfigured, isOrgConfigured, getPlan } from '../config/billing';
+import { TELEMETRY_EVENTS, isTelemetryEnabled, setTelemetryEnabled, telemetryStatus, readCounters } from '../lib/telemetry';
 import { isSupabaseConfigured, getCurrentUser, fetchServerPlan } from '../lib/supabase';
 import type { CountryPack } from '../data/packs';
 import { cx } from '../lib/ui';
@@ -92,7 +93,7 @@ function Pricing() {
       <div className="flex items-end justify-between flex-wrap gap-2 mb-3">
         <div>
           <div className="mono text-[9px] tracking-[0.3em] text-[var(--dim)] flex items-center gap-2"><BadgeDollarSign size={11} />FLAT — NEVER A PERCENTAGE FINDER’S FEE</div>
-          <h3 className="font-display text-lg mt-1">{plan === 'household' ? 'The Household — you are on it. Thank you.' : 'The Household — one flat price, six seats'}</h3>
+          <h3 className="font-display text-lg mt-1">{plan === 'household' ? 'Premium — you are on it. Thank you.' : 'Premium — one flat price, ChatGPT-anchored'}</h3>
         </div>
         <span className="mono text-[8px] text-[var(--dim)]">PRICED IN USD · FLAT{plan === 'household' ? ` · ${verified ? 'VERIFIED BY BILLING' : 'HONOUR SYSTEM (THIS DEVICE)'}` : ''}</span>
       </div>
@@ -110,18 +111,18 @@ function Pricing() {
         </div>
         <div className="glow-card card-hover p-5 flex flex-col border-beam relative">
           <span className="absolute top-3 right-3 chip chip-gold"><Sparkles size={10} />FOUNDING PRICE</span>
-          <div className="mono text-[10px] tracking-[0.25em] text-[var(--gold)]">THE HOUSEHOLD — $9/MO · $79/YR</div>
-          <div className="mt-2 flex items-end gap-2"><span className="font-display text-4xl text-[var(--ink)]">$9</span><span className="mono text-[10px] text-[var(--dim)] mb-1.5">/mo</span><span className="mono text-[9px] text-[var(--cyan)] mb-1.5">or $79/yr (save $29)</span></div>
+          <div className="mono text-[10px] tracking-[0.25em] text-[var(--gold)]">PREMIUM — $20/MO · $200/YR (2 MONTHS FREE)</div>
+          <div className="mt-2 flex items-end gap-2"><span className="font-display text-4xl text-[var(--ink)]">$20</span><span className="mono text-[10px] text-[var(--dim)] mb-1.5">/mo</span><span className="mono text-[9px] text-[var(--cyan)] mb-1.5">or $200/yr — 2 months free</span></div>
           <ul className="mt-3 space-y-1.5 text-[11.5px] text-[#c9cddb] flex-1">
-            <li><span className="text-[var(--green)]">✓</span> 6 seats — your household on one flat plan</li>
+            <li><span className="text-[var(--green)]">✓</span> Unlimited Clockwatch + the Docket streak stays yours</li>
             <li><span className="text-[var(--green)]">✓</span> Unlimited Clockwatch deadlines</li>
             <li><span className="text-[var(--green)]">✓</span> Founding price locked for life</li>
             <li><span className="text-[var(--green)]">✓</span> Funds the free law part for everyone</li>
           </ul>
           {configured ? (
             <div className="mt-4 space-y-2">
-              <a href={BILLING.monthlyLink} target="_blank" rel="noreferrer" className="block w-full text-center rounded-xl bg-[var(--gold)] text-black font-bold py-2.5 mono text-[10px] tracking-[0.2em] uppercase hover:bg-[var(--gold2)] transition-colors">Subscribe — $9/mo</a>
-              <a href={BILLING.annualLink} target="_blank" rel="noreferrer" className="block w-full text-center rounded-xl border border-[var(--gold)] text-[var(--gold)] py-2 mono text-[9px] tracking-[0.2em] uppercase hover:bg-[rgba(242,193,78,0.1)] transition-colors">Subscribe — $79/yr</a>
+              <a href={BILLING.monthlyLink} target="_blank" rel="noreferrer" className="block w-full text-center rounded-xl bg-[var(--gold)] text-black font-bold py-2.5 mono text-[10px] tracking-[0.2em] uppercase hover:bg-[var(--gold2)] transition-colors">Subscribe — $20/mo</a>
+              <a href={BILLING.annualLink} target="_blank" rel="noreferrer" className="block w-full text-center rounded-xl border border-[var(--gold)] text-[var(--gold)] py-2 mono text-[9px] tracking-[0.2em] uppercase hover:bg-[rgba(242,193,78,0.1)] transition-colors">Subscribe — $200/yr</a>
               {BILLING.portalLink && <a href={BILLING.portalLink} target="_blank" rel="noreferrer" className="block text-center mono text-[8px] text-[var(--dim)] hover:text-[var(--ink)] underline underline-offset-2 transition-colors">Manage or cancel (Stripe portal)</a>}
             </div>
           ) : (
@@ -131,26 +132,26 @@ function Pricing() {
         </div>
       </div>
 
-      {/* Org bands — Cloudflare model: same flat math, more seats, for institutions. Dormant until owner supplies links + signs off on prices. */}
+      {/* Team & Org — seats done honestly: 12 seats + the owner; Org fixes 24. Flat, published, founding-locked. */}
       <div className="mt-4 rounded-xl border border-[var(--line2)] p-4 space-y-2">
-        <div className="mono text-[9px] tracking-[0.3em] text-[var(--dim)]">FOR ORGANIZATIONS — SAME FLAT MATH, MORE SEATS</div>
+        <div className="mono text-[9px] tracking-[0.3em] text-[var(--dim)]">TEAMS & ORGANIZATIONS — THE MATHS, PRINTED</div>
         <div className="grid sm:grid-cols-2 gap-3 text-[11px] text-[#c9cddb]">
           <div className="rounded-lg border border-[var(--line)] p-3">
-            <div className="flex items-center justify-between gap-2"><span className="font-display text-[var(--ink)]">Team — {BILLING.teamSeats} seats</span><span className="mono text-[9px] text-[var(--gold)]">{BILLING.teamMonthlyPrice}/MO · {BILLING.teamAnnualPrice}/YR*</span></div>
-            <p className="mono text-[8px] text-[var(--dim)] mt-1.5">Tenant unions · legal-aid clinics · unions · consumer councils. Priority replies on audit refreshes, no SLA.</p>
+            <div className="flex items-center justify-between gap-2"><span className="font-display text-[var(--ink)]">Team — 12 seats + owner (13)</span><span className="mono text-[9px] text-[var(--gold)]">{BILLING.teamMonthlyPrice}/SEAT/MO · {BILLING.teamAnnualPrice}/YR*</span></div>
+            <p className="mono text-[8px] text-[var(--dim)] mt-1.5">Tenant unions · legal-aid clinics · worker councils. {BILLING.teamSeatMath}.</p>
             {isTeamConfigured()
-              ? <div className="mt-2 space-y-1.5">{BILLING.teamMonthlyLink && <a href={BILLING.teamMonthlyLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg bg-[var(--gold)] text-black font-bold py-1.5 mono text-[9px] tracking-[0.2em] uppercase">Team — {BILLING.teamMonthlyPrice}/mo</a>}{BILLING.teamAnnualLink && <a href={BILLING.teamAnnualLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg border border-[var(--gold)] text-[var(--gold)] py-1.5 mono text-[9px] tracking-[0.2em] uppercase">Team — {BILLING.teamAnnualPrice}/yr</a>}</div>
-              : <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">NOT LIVE YET — price is a proposed founding band ({'*'}editable in src/config/billing.ts + docs/MONETIZATION.md). Inquiries below.</p>}
+              ? <div className="mt-2 space-y-1.5">{BILLING.teamMonthlyLink && <a href={BILLING.teamMonthlyLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg bg-[var(--gold)] text-black font-bold py-1.5 mono text-[9px] tracking-[0.2em] uppercase">Team — $325/mo</a>}{BILLING.teamAnnualLink && <a href={BILLING.teamAnnualLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg border border-[var(--gold)] text-[var(--gold)] py-1.5 mono text-[9px] tracking-[0.2em] uppercase">Team — $3,900/yr</a>}</div>
+              : <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">NOT LIVE YET — placeholder price pending owner sign-off ({'*'}docs/MONETIZATION.md). Inquiries: {BILLING.orgContact}.</p>}
           </div>
           <div className="rounded-lg border border-[var(--line)] p-3">
-            <div className="flex items-center justify-between gap-2"><span className="font-display text-[var(--ink)]">Org — {BILLING.orgSeats} seats</span><span className="mono text-[9px] text-[var(--gold)]">{BILLING.orgAnnualPrice}/YR, FLAT*</span></div>
-            <p className="mono text-[8px] text-[var(--dim)] mt-1.5">Consumer offices (state/province) · national councils · grant-funded bodies. Annual link-audit refresh commission can be included — owner's call.</p>
+            <div className="flex items-center justify-between gap-2"><span className="font-display text-[var(--ink)]">Org — 24 seats, flat</span><span className="mono text-[9px] text-[var(--gold)]">{BILLING.orgAnnualPrice}/YR*</span></div>
+            <p className="mono text-[8px] text-[var(--dim)] mt-1.5">Consumer offices · national councils · grant-funded bodies. {BILLING.orgSeatMath}.</p>
             {isOrgConfigured()
               ? <a href={BILLING.orgAnnualLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg bg-[var(--gold)] text-black font-bold py-1.5 mono text-[9px] tracking-[0.2em] uppercase mt-2">Org — {BILLING.orgAnnualPrice}/yr</a>
-              : <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">NOT LIVE YET — proposed founding band ({'*'}see docs/MONETIZATION.md). Custom ports (a market pack for your region) are flat Enterprise work — {BILLING.orgContact}.</p>}
+              : <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">NOT LIVE YET — proposed founding band ({'*'}docs/MONETIZATION.md). Custom market ports = flat Enterprise. {BILLING.orgContact}.</p>}
           </div>
         </div>
-        <p className="mono text-[7.5px] text-[var(--dim)] opacity-80">Same entitlement (Clockwatch unlimited on-device); seats are honor-system — no metering, ever. The law is never gated. <span className="text-[var(--ink)]">Powered by Petty</span> attribution (docs/MONETIZATION.md) is voluntary and free.</p>
+        <p className="mono text-[7.5px] text-[var(--dim)] opacity-80">One entitlement (Clockwatch unlimited on-device); seats are honor-system — no metering, ever. Anchored to ChatGPT pricing; “8.8p” readings computed in docs/MONETIZATION.md. The law is never gated. <span className="text-[var(--ink)]">Powered by Petty</span> attribution is voluntary and free.</p>
       </div>
 
       <details className="mt-4 rounded-xl border border-[var(--line2)] bg-[var(--panel)] group">
@@ -160,15 +161,56 @@ function Pricing() {
         </summary>
         <div className="px-4 pb-4 pt-1 border-t border-[var(--line)] text-[11px] text-[#c9cddb] leading-relaxed space-y-2">
           <ol className="space-y-2 list-none">
-            <li className="flex items-start gap-2"><CHECK ok={monthlyOk && annualOk} /><span><strong>1 — Stripe checkout.</strong> Two Products: “Petty Household — Monthly” $9 recurring and “Petty Household — Annual” $79 recurring. One <em>Payment Link</em> each; both links’ success redirect must be <code className="mono text-[9px] text-[var(--cyan)] break-all">https://&lt;your-domain&gt;/?billing=household&amp;session_id={'{CHECKOUT_SESSION_ID}'}</code>.</span></li>
+            <li className="flex items-start gap-2"><CHECK ok={monthlyOk && annualOk} /><span><strong>1 — Stripe checkout.</strong> Products: “Petty Premium — Monthly” $20 + “Petty Premium — Annual” $200 (2 months free). Team/Org live only when their links are pasted. One <em>Payment Link</em> each; both links’ success redirect must be <code className="mono text-[9px] text-[var(--cyan)] break-all">https://&lt;your-domain&gt;/?billing=household&amp;session_id={'{CHECKOUT_SESSION_ID}'}</code>.</span></li>
             <li className="flex items-start gap-2"><CHECK ok={portalOk} /><span><strong>2 — Self-serve cancel.</strong> Stripe Customer Portal enabled; paste its login URL into <code className="mono text-[9px] text-[var(--cyan)]">portalLink</code> so billing management needs no email to us.</span></li>
             <li className="flex items-start gap-2"><CHECK ok={configured} /><span><strong>3 — Paste into <code className="mono text-[9px] text-[var(--cyan)]">src/config/billing.ts</code>.</strong> monthlyLink / annualLink / portalLink. Until then: no charge, no dead buttons — this panel.</span></li>
             <li className="flex items-start gap-2"><CHECK ok={supaLive} /><span><strong>4 — Accounts (optional).</strong> Supabase project + <code className="mono text-[9px] text-[var(--cyan)]">VITE_SUPABASE_URL</code> / <code className="mono text-[9px] text-[var(--cyan)]">VITE_SUPABASE_ANON_KEY</code> in the host environment. Magic-link sign-in appears in the navbar only when live.</span></li>
             <li className="flex items-start gap-2"><CHECK ok={false} /><span><strong>5 — Verified plans.</strong> <code className="mono text-[9px] text-[var(--cyan)]">supabase functions deploy claim-plan stripe-webhook</code> · secrets: STRIPE_SECRET_KEY (claim-plan), STRIPE_WEBHOOK_SECRET (webhook), SUPABASE_SERVICE_ROLE_KEY for both · webhook URL in Stripe → Developers → Webhooks → <code className="mono text-[9px] text-[var(--cyan)]">…/stripe-webhook</code> with event <code className="mono text-[9px] text-[var(--cyan)]">customer.subscription.*</code>. After checkout, the app auto-claims the plan against the signed-in account — no support tickets.</span></li>
           </ol>
-          <p className="mono text-[8px] text-[var(--dim)] leading-relaxed">The law, the statute engines and the letters never sit behind any of this. Founding price ($9/$79) is honored by copy; the rate itself lives in Stripe.</p>
+          <p className="mono text-[8px] text-[var(--dim)] leading-relaxed">The law, the statute engines and the letters never sit behind any of this. The rate itself lives in Stripe; the copy tells the truth about what is charged.</p>
         </div>
       </details>
+    </section>
+  );
+}
+
+
+function PrivacyTelemetry() {
+  const [enabled, setEnabled] = useState(isTelemetryEnabled());
+  const [, force] = useState(0);
+  const status = telemetryStatus();
+  const pending = readCounters();
+  const totalPending = Object.values(pending.counters).reduce((a, b) => a + b, 0);
+  return (
+    <section className="rounded-xl border border-[var(--line2)] p-4 space-y-2">
+      <div className="mono text-[9px] tracking-[0.3em] text-[var(--dim)] flex items-center gap-2"><ShieldCheck size={11} className="text-[var(--green)]" />PRIVACY &amp; TELEMETRY — OWNER-REQUESTED, STILL YOUR CALL</div>
+      <p className="text-[11px] text-[#c9cddb] leading-relaxed">Petty ships with <strong>zero telemetry by default</strong>. This toggle exists because building better software needs some signal — here is exactly what it can ever send:</p>
+      <div className="grid sm:grid-cols-2 gap-2 text-[10px]">
+        <div className="rounded-lg border border-[var(--line)] p-2.5">
+          <div className="mono text-[8px] tracking-[0.25em] text-[var(--green)] mb-1">WHAT IT COUNTS (and all it can count)</div>
+          <ul className="list-disc pl-4 space-y-0.5 text-[var(--dim)]">
+            <li>Day + event name + count. That is the whole schema.</li>
+            <li>Whitelisted events: {TELEMETRY_EVENTS.join(' · ')}</li>
+            <li>Aggregated per day — never per user, never per device-id.</li>
+          </ul>
+        </div>
+        <div className="rounded-lg border border-[var(--line)] p-2.5">
+          <div className="mono text-[8px] tracking-[0.25em] text-[#ff8a8a] mb-1">WHAT IT NEVER COLLECTS</div>
+          <ul className="list-disc pl-4 space-y-0.5 text-[var(--dim)]">
+            <li>Titles, letters, photos, amounts, clock values, locations, keystrokes, emails, URLs.</li>
+            <li>No identity, no fingerprint, no cross-site anything.</li>
+            <li>Clearing site data erases the counters.</li>
+          </ul>
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <button role="switch" aria-checked={enabled} onClick={() => { const next = !enabled; setTelemetryEnabled(next); setEnabled(next); force(c => c + 1); }}
+          className={cx('rounded-full border px-4 py-1.5 mono text-[9px] tracking-[0.2em] uppercase transition-colors', enabled ? 'border-[var(--green)] text-[var(--green)]' : 'border-[var(--line2)] text-[var(--dim)] hover:text-[var(--ink)]')}>
+          {enabled ? 'On — counters counted locally, sent only to a sink you control' : 'Off — nothing leaves this device (default)'}
+        </button>
+        <span className="mono text-[8px] text-[var(--dim)]">{enabled ? (status.sinkConfigured ? (status.lastSent ? `last sent ${status.lastSent}` : 'sink configured — nothing sent yet') : 'no sink configured — counters stay on this device, full stop') : `${totalPending} count${totalPending === 1 ? '' : 's'} sitting on this device`}</span>
+      </div>
+      <p className="mono text-[7px] text-[var(--dim)] opacity-80">Where it goes when live: a counts-only table in your own Supabase project (migration 0004, no ids or content, service-role auditable). Ships behind this switch; the repo stays citation-or-silence and local-first. Richer analytics would violate Petty’s doctrine — we don’t do it.</p>
     </section>
   );
 }
@@ -180,6 +222,7 @@ export default function VaultView({ pack }: { pack: CountryPack }) {
         <RegistryTable pack={pack} />
         <TariffWatch />
         <Pricing />
+        <PrivacyTelemetry />
         <div className="flex flex-wrap gap-x-5 gap-y-1.5 mono text-[8px] text-[var(--dim)] border-t border-[var(--line)] pt-4">
           <span className="flex items-center gap-1"><ShieldCheck size={10} className="text-[var(--green)]" />citation-or-silence</span>
           <span>◦ K-anonymity ≥25 stops/cell</span>

@@ -11,7 +11,34 @@ export interface Reminder {
 }
 
 const KEY = 'petty.reminders.v1';
+const STATS_KEY = 'petty.clock.stats.v1';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/* Lifetime record — never decremented, never auto-cleared. This device remembers the fight:
+   how many clocks were watched, how many were beaten (marked done), how many the human
+   deleted by hand. No bulk path deletes completed clocks; clearing site data is the only erase. */
+export interface ClockStats { watched: number; beaten: number; deleted: number }
+const readStats = (): ClockStats => {
+  const raw = safeGet(STATS_KEY);
+  if (!raw) return { watched: 0, beaten: 0, deleted: 0 };
+  try {
+    const o = asRecord(JSON.parse(raw));
+    if (o === null) return { watched: 0, beaten: 0, deleted: 0 };
+    return { watched: Number(o['watched']) || 0, beaten: Number(o['beaten']) || 0, deleted: Number(o['deleted']) || 0 };
+  } catch { return { watched: 0, beaten: 0, deleted: 0 }; }
+};
+const asRecord = (v: unknown): Record<string, unknown> | null => {
+  if (typeof v !== 'object' || v === null) return null;
+  const out: Record<string, unknown> = {};
+  for (const [k, val] of Object.entries(v)) out[k] = val;
+  return out;
+};
+export const getClockStats = (): ClockStats => readStats();
+const bumpStats = (kind: keyof ClockStats): void => {
+  const s = readStats();
+  s[kind] += 1;
+  safeSet(STATS_KEY, JSON.stringify(s));
+};
 
 /* same-bundle listener registry — no DOM, no window, works in tests too */
 type Listener = () => void;
@@ -47,7 +74,9 @@ const persist = (list: Reminder[]): boolean => {
 export const addReminder = (title: string, dueAt: string, source: ReminderSource = 'manual'): Reminder | null => {
   if (!title.trim() || !ISO_DATE.test(dueAt)) return null;
   const r: Reminder = { id: newId(), title: title.trim(), dueAt, source, done: false, createdAt: new Date().toISOString() };
-  return persist([...loadReminders(), r]) ? r : null;
+  if (!persist([...loadReminders(), r])) return null;
+  bumpStats('watched');
+  return r;
 };
 /* Idempotent by id — used by account sync pulls; validates like addReminder. */
 export const upsertReminder = (r: Reminder): boolean => {
@@ -56,9 +85,10 @@ export const upsertReminder = (r: Reminder): boolean => {
   return persist([...rest, r]);
 };
 
-export const toggleReminder = (id: string): Reminder[] => { const next = loadReminders().map(r => (r.id === id ? { ...r, done: !r.done } : r)); persist(next); return next; };
-export const removeReminder = (id: string): Reminder[] => { const next = loadReminders().filter(r => r.id !== id); persist(next); return next; };
-export const clearDone = (): Reminder[] => { const next = loadReminders().filter(r => !r.done); persist(next); return next; };
+export const toggleReminder = (id: string): Reminder[] => { const cur = loadReminders(); const target = cur.find(r => r.id === id); const next = cur.map(r => (r.id === id ? { ...r, done: !r.done } : r)); persist(next); if (target && !target.done) bumpStats('beaten'); return next; };
+export const removeReminder = (id: string): Reminder[] => { const next = loadReminders().filter(r => r.id !== id); if (next.length !== loadReminders().length) bumpStats('deleted'); persist(next); return next; };
+/* No bulk "clear completed" exists on purpose — the record of what you filed, chased and beaten
+   is evidence of your advocacy. Completed clocks are kept, dimmed. Delete a row only by hand. */
 
 /* whole-day difference vs today (local midnight); negative = overdue */
 export const daysUntilDue = (dueAt: string, now: Date = new Date()): number => {
