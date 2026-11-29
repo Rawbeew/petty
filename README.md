@@ -97,6 +97,7 @@ To open billing (≈20 min, one time):
 Until then nothing charges and no dead checkout buttons render. Clearing browser data reverts the device to the free tier — users re-enter via the portal link; Stripe handles renewals, dunning and cancellation. Founding price is locked for members forever (by copy, not by code — the rate lives in Stripe).
 
 ## Accounts (optional) — magic link + E2EE sync
+> Canonical edge-side design: `docs/EDGE_ARCHITECTURE.md` (topology, RLS matrix, deploy order, failure modes, known gaps).
 
 Dormant unless configured: with no `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`, zero account code runs and no sign-in button renders. **The law never requires an account.**
 
@@ -104,11 +105,11 @@ What an account is for: (1) verified Household billing (Stripe webhook → `prof
 
 Setup (≈45 min, $0 at launch):
 
-1. **Supabase**: create project → SQL editor → run `supabase/migrations/0001_init.sql` then `0002_matters.sql` → Authentication → URL Config: add your domain + `http://localhost:5173`; disable "Confirm email" flow mismatch, enable email OTP.
+1. **Supabase**: create project → SQL editor → run `supabase/migrations/0001_init.sql` → `0002_matters.sql` → `0003_digest_optout.sql` → Authentication → URL Config: add your domain + `http://localhost:5173`; disable "Confirm email" flow mismatch, enable email OTP.
 2. **Migrations**: run `supabase/migrations/0001_init.sql` **and `0002_matters.sql`** (matters = complaint-tracker envelopes; without it, sync skips matters with a clear error).
 3. **Resend**: create account → verify a domain (or use the test sender) → SMTP Settings in Supabase → paste Resend SMTP host/key; raise auth rate limit; sender must pass SPF/DKIM.
 3. **Stripe**: existing payment links from README § Billing — success URLs as above (with `session_id`). Deploy the two Edge Functions: `supabase functions deploy claim-plan stripe-webhook` · `supabase secrets set STRIPE_SECRET_KEY=… STRIPE_WEBHOOK_SECRET=… SUPABASE_SERVICE_ROLE_KEY=…`. Webhook keeps lifecycle honest: Developers → Webhooks → `https://<project>.supabase.co/functions/v1/stripe-webhook`, event `customer.subscription.*`, copy signing secret. First sign-in after checkout auto-claims; the webhook flips plan on renewal/cancel/downgrade.
-4. **Edge Functions** (Deno): `supabase functions deploy stripe-webhook daily-digest` · `supabase secrets set STRIPE_WEBHOOK_SECRET=… SUPABASE_SERVICE_ROLE_KEY=… RESEND_API_KEY=… DIGEST_FROM='Petty <hello@yourdomain>'` · Dashboard → Edge Functions → daily-digest schedule `0 7 * * *`. (`claim-plan`, if desired: included in step 3.)
+4. **Edge Functions** (Deno): `supabase functions deploy claim-plan stripe-webhook daily-digest` · `supabase secrets set STRIPE_SECRET_KEY=… STRIPE_WEBHOOK_SECRET=… RESEND_API_KEY=… DIGEST_FROM='Petty <hello@yourdomain>' APP_URL='https://<your-domain>/'` · Dashboard → Edge Functions → daily-digest schedule `0 7 * * *`. Migrations run in order: `0001_init.sql` → `0002_matters.sql` → `0003_digest_optout.sql` (digest respects `digest_opt_out`). Full runbook: `docs/EDGE_ARCHITECTURE.md`.
 5. **Env**: Cloudflare Pages (or Netlify) → `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`; redeploy.
 
 Honesty contract delta: email address + plan row + subscription metadata exist on Supabase/Stripe; encrypted envelopes + routing dates exist for synced collections; everything else stays on-device. Terms § Accounts states this verbatim in-app.
