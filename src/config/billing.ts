@@ -10,7 +10,16 @@ export const BILLING = {
   annualLink: '',    /* paste https://buy.stripe.com/… for $79/yr (household-annual price) */
   portalLink: '',    /* paste Stripe Customer Portal login URL — one-tap manage/cancel */
   monthlyPrice: '$9', annualPrice: '$79', seats: 6,
+  /* Organization bands — Cloudflare model, flat forever, owner sign-off on prices pending.
+     PLACEHOLDER prices ($29/mo·$249/yr team; $299/yr org) — not live, not charged, no links wired. */
+  teamMonthlyLink: '', teamAnnualLink: '', teamMonthlyPrice: '$29', teamAnnualPrice: '$249', teamSeats: 24,
+  orgAnnualLink: '', orgAnnualPrice: '$299', orgSeats: 50,
+  orgContact: 'GitHub issues, or the SECURITY.md contact path — no public domain yet',
 };
+export const isTeamConfigured = (): boolean =>
+  BILLING.teamMonthlyLink.startsWith('https://buy.stripe.com/') || BILLING.teamAnnualLink.startsWith('https://buy.stripe.com/');
+export const isOrgConfigured = (): boolean =>
+  BILLING.orgAnnualLink.startsWith('https://buy.stripe.com/');
 
 export const isBillingConfigured = (): boolean =>
   BILLING.monthlyLink.startsWith('https://buy.stripe.com/') && BILLING.annualLink.startsWith('https://buy.stripe.com/');

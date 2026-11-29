@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { BookLock, ExternalLink, ShieldCheck, BadgeDollarSign, Sparkles, Code2, CheckCircle2, Circle, ChevronDown } from 'lucide-react';
 import { COUNTRY_PACKS } from '../data/packs';
-import { BILLING, isBillingConfigured, getPlan } from '../config/billing';
+import { BILLING, isBillingConfigured, isTeamConfigured, isOrgConfigured, getPlan } from '../config/billing';
 import { isSupabaseConfigured, getCurrentUser, fetchServerPlan } from '../lib/supabase';
 import type { CountryPack } from '../data/packs';
 import { cx } from '../lib/ui';
@@ -129,6 +129,28 @@ function Pricing() {
           )}
           <p className="mono text-[7.5px] text-[var(--dim)] mt-2 opacity-80">Entitlement is honor-system: this build records your subscription on-device by default. With the optional account (magic link) + billing links below, the plan is verified server-side after checkout — your vault contents, photos included, never leave as readable data.</p>
         </div>
+      </div>
+
+      {/* Org bands — Cloudflare model: same flat math, more seats, for institutions. Dormant until owner supplies links + signs off on prices. */}
+      <div className="mt-4 rounded-xl border border-[var(--line2)] p-4 space-y-2">
+        <div className="mono text-[9px] tracking-[0.3em] text-[var(--dim)]">FOR ORGANIZATIONS — SAME FLAT MATH, MORE SEATS</div>
+        <div className="grid sm:grid-cols-2 gap-3 text-[11px] text-[#c9cddb]">
+          <div className="rounded-lg border border-[var(--line)] p-3">
+            <div className="flex items-center justify-between gap-2"><span className="font-display text-[var(--ink)]">Team — {BILLING.teamSeats} seats</span><span className="mono text-[9px] text-[var(--gold)]">{BILLING.teamMonthlyPrice}/MO · {BILLING.teamAnnualPrice}/YR*</span></div>
+            <p className="mono text-[8px] text-[var(--dim)] mt-1.5">Tenant unions · legal-aid clinics · unions · consumer councils. Priority replies on audit refreshes, no SLA.</p>
+            {isTeamConfigured()
+              ? <div className="mt-2 space-y-1.5">{BILLING.teamMonthlyLink && <a href={BILLING.teamMonthlyLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg bg-[var(--gold)] text-black font-bold py-1.5 mono text-[9px] tracking-[0.2em] uppercase">Team — {BILLING.teamMonthlyPrice}/mo</a>}{BILLING.teamAnnualLink && <a href={BILLING.teamAnnualLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg border border-[var(--gold)] text-[var(--gold)] py-1.5 mono text-[9px] tracking-[0.2em] uppercase">Team — {BILLING.teamAnnualPrice}/yr</a>}</div>
+              : <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">NOT LIVE YET — price is a proposed founding band ({'*'}editable in src/config/billing.ts + docs/MONETIZATION.md). Inquiries below.</p>}
+          </div>
+          <div className="rounded-lg border border-[var(--line)] p-3">
+            <div className="flex items-center justify-between gap-2"><span className="font-display text-[var(--ink)]">Org — {BILLING.orgSeats} seats</span><span className="mono text-[9px] text-[var(--gold)]">{BILLING.orgAnnualPrice}/YR, FLAT*</span></div>
+            <p className="mono text-[8px] text-[var(--dim)] mt-1.5">Consumer offices (state/province) · national councils · grant-funded bodies. Annual link-audit refresh commission can be included — owner's call.</p>
+            {isOrgConfigured()
+              ? <a href={BILLING.orgAnnualLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg bg-[var(--gold)] text-black font-bold py-1.5 mono text-[9px] tracking-[0.2em] uppercase mt-2">Org — {BILLING.orgAnnualPrice}/yr</a>
+              : <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">NOT LIVE YET — proposed founding band ({'*'}see docs/MONETIZATION.md). Custom ports (a market pack for your region) are flat Enterprise work — {BILLING.orgContact}.</p>}
+          </div>
+        </div>
+        <p className="mono text-[7.5px] text-[var(--dim)] opacity-80">Same entitlement (Clockwatch unlimited on-device); seats are honor-system — no metering, ever. The law is never gated. <span className="text-[var(--ink)]">Powered by Petty</span> attribution (docs/MONETIZATION.md) is voluntary and free.</p>
       </div>
 
       <details className="mt-4 rounded-xl border border-[var(--line2)] bg-[var(--panel)] group">
