@@ -19,24 +19,21 @@ import { claimHouseholdPlan, isSupabaseConfigured } from './lib/supabase';
 import { track, flushTelemetry } from './lib/telemetry';
 import { COUNTRY_PACKS } from './data/packs';
 import type { CountryPack } from './data/packs';
+import { packCodeFromLanguage, detectPackByGeolocation } from './lib/geo';
+import { fireClockReminderIfDue } from './lib/notify';
 
 export type ViewId = 'radar' | 'guard' | 'recover' | 'vault';
 
 const US_PACK: CountryPack = COUNTRY_PACKS.find(p => p.code === 'US') ?? {
   code: 'US', name: 'United States', tier: 'launch', flag: '🇺🇸', currency: 'USD', ppp: null, regulators: [],
 };
-const EU_MEMBERS = new Set(['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE']);
 /* Auto-load the right desk for the visitor's language on first visit; remembered after.
-   Native-language letters are a verification-gated roadmap lane (docs/MOATS.md) — EN is the
+   Native-language letters are a verification-gated roadmap lane — EN is the
    only complete letter corpus today and we never ship machine-translated statutes as verified. */
 const detectPackCode = (): string => {
   const saved = safeGet('petty.pack');
   if (saved !== null && COUNTRY_PACKS.some(p => p.code === saved)) return saved;
-  const lang = typeof navigator !== 'undefined' ? navigator.language : '';
-  const region = (lang.split('-')[1] ?? '').toUpperCase();
-  if (COUNTRY_PACKS.some(p => p.code === region)) return region;
-  if (EU_MEMBERS.has(region)) return 'EU';
-  return 'US';
+  return typeof navigator !== 'undefined' ? packCodeFromLanguage(navigator.language) : 'US';
 };
 
 export default function App() {
@@ -73,6 +70,33 @@ export default function App() {
     return () => { cancelled = true; };
   }, [billingReturn]);
   const [view, setView] = useState<ViewId>('radar');
+  /* One-shot geolocation desk detection — never automatic; only ever from the nav button. */
+  const [locating, setLocating] = useState(false);
+  const [locNote, setLocNote] = useState<string | null>(null);
+  const locateDesk = () => {
+    if (locating) return;
+    setLocating(true);
+    void detectPackByGeolocation().then(r => {
+      if (r.ok) { setPackCode(r.code); safeSet('petty.pack', r.code); setLocNote(`Desk set from a one-time location lookup — nothing stored, nothing sent beyond the answer. Change it any time in the nav.`); }
+      else setLocNote(r.reason);
+      setLocating(false);
+    });
+  };
+  /* Support-any-view bus: components dispatch 'petty:go-view' (e.g. the win-moment Premium nudge jumps to the Black Book pricing panel). */
+  useEffect(() => {
+    const onGo = (e: Event) => {
+      const detail: unknown = e instanceof CustomEvent ? (e as CustomEvent<unknown>).detail : undefined;
+      if (detail === 'radar' || detail === 'guard' || detail === 'recover' || detail === 'vault') setView(detail);
+    };
+    window.addEventListener('petty:go-view', onGo);
+    return () => { window.removeEventListener('petty:go-view', onGo); };
+  }, []);
+  /* Quiet pings: fire at most one earned clock reminder on open (device-local, budgeted in lib/notify), then hourly. */
+  useEffect(() => {
+    void fireClockReminderIfDue();
+    const t = window.setInterval(() => { void fireClockReminderIfDue(); }, 60 * 60 * 1000);
+    return () => { window.clearInterval(t); };
+  }, []);
   const pack = COUNTRY_PACKS.find(p => p.code === packCode) ?? US_PACK;
   /* Opt-in counters only — see src/lib/telemetry.ts. Default OFF; nothing leaves the device without the toggle. */
   useEffect(() => { track('app_open'); void flushTelemetry(); }, []);
@@ -89,7 +113,13 @@ export default function App() {
 
       <a href="#main" className="skip-link">Skip to content</a>
 
-      <Navbar packs={COUNTRY_PACKS} active={pack} onPack={p => { setPackCode(p.code); safeSet('petty.pack', p.code); }} view={view} onView={setView} />
+      <Navbar packs={COUNTRY_PACKS} active={pack} onPack={p => { setPackCode(p.code); safeSet('petty.pack', p.code); }} view={view} onView={setView} onLocate={locateDesk} locating={locating} />
+      {locNote !== null && (
+        <div role="status" className="relative z-10 flex items-center justify-center gap-3 border-b border-[rgba(89,213,240,0.35)] bg-[rgba(89,213,240,0.08)] px-4 py-1.5 text-[11px] text-[var(--cyan)]">
+          <span>{locNote}</span>
+          <button onClick={() => { setLocNote(null); }} className="mono text-[9px] underline underline-offset-2 hover:text-[var(--ink)]" aria-label="Dismiss">Dismiss</button>
+        </div>
+      )}
       <Ticker />
       <DailyBrief onGo={setView} />
       {justJoined && (

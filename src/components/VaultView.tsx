@@ -7,6 +7,8 @@ import { isSupabaseConfigured, getCurrentUser, fetchServerPlan } from '../lib/su
 import type { CountryPack } from '../data/packs';
 import { cx } from '../lib/ui';
 import TariffWatch from './TariffWatch';
+import QuietPings from './QuietPings';
+import { getUsdFx, fxAsOf } from '../lib/fx';
 
 const LICENSE_STYLE: Record<string, { label: string; cls: string }> = {
   public_domain: { label: 'PUBLIC DOMAIN', cls: 'chip-green' },
@@ -79,6 +81,12 @@ function Pricing({ pack }: { pack: CountryPack }) {
   const annualOk = BILLING.annualLink.startsWith('https://buy.stripe.com/');
   const portalOk = BILLING.portalLink.startsWith('https://');
   const [verified, setVerified] = useState(false);
+  const [ngnFx, setNgnFx] = useState<{ rate: number; fetchedAt: number } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void getUsdFx('NGN').then(fx => { if (!cancelled && fx !== null) setNgnFx({ rate: fx.rate, fetchedAt: fx.fetchedAt }); });
+    return () => { cancelled = true; };
+  }, []);
   useEffect(() => {
     if (!supaLive) return;
     let cancelled = false;
@@ -114,8 +122,15 @@ function Pricing({ pack }: { pack: CountryPack }) {
           <div className="mono text-[10px] tracking-[0.25em] text-[var(--gold)]">PREMIUM — $8.88/MO · $88.80/YR (2 MONTHS FREE)</div>
           <div className="mt-2 flex items-end gap-2"><span className="font-display text-4xl text-[var(--ink)]">$8.88</span><span className="mono text-[10px] text-[var(--dim)] mb-1.5">/seat/mo</span><span className="mono text-[9px] text-[var(--cyan)] mb-1.5">or $88.80/yr — 2 months free</span></div>
           {pack.ppp !== null && (
-            <p className="mono text-[8px] text-[var(--cyan)] mt-1.5 leading-relaxed">≈ {new Intl.NumberFormat(typeof navigator !== 'undefined' ? navigator.language : 'en-US', { style: 'currency', currency: pack.currency, maximumFractionDigits: pack.ppp < 10 ? 2 : 0 }).format(8.88 * pack.ppp)}/mo · {new Intl.NumberFormat(typeof navigator !== 'undefined' ? navigator.language : 'en-US', { style: 'currency', currency: pack.currency, maximumFractionDigits: pack.ppp < 10 ? 2 : 0 }).format(88.80 * pack.ppp)}/yr at purchasing-power parity (World Bank ICP; US = 1.000) — what this feels like to a local wage. Actual charge = whatever the Stripe page shows, settled in your bank’s currency. No VPN detector exists here or anywhere honest — docs/PPP_PRICING.md.</p>
+            <p className="mono text-[8px] text-[var(--cyan)] mt-1.5 leading-relaxed">≈ {new Intl.NumberFormat(typeof navigator !== 'undefined' ? navigator.language : 'en-US', { style: 'currency', currency: pack.currency, maximumFractionDigits: pack.ppp < 10 ? 2 : 0 }).format(8.88 * pack.ppp)}/mo · {new Intl.NumberFormat(typeof navigator !== 'undefined' ? navigator.language : 'en-US', { style: 'currency', currency: pack.currency, maximumFractionDigits: pack.ppp < 10 ? 2 : 0 }).format(88.80 * pack.ppp)}/yr at purchasing-power parity (World Bank ICP; US = 1.000) — what this feels like to a local wage. Actual charge = whatever the Stripe page shows, settled in your bank’s currency. No VPN detector exists here or anywhere honest — the reference line is informational only.</p>
           )}
+          <p className="mono text-[7.5px] text-[var(--dim)] mt-1 leading-relaxed">
+            USD-pegged — the naira does not move our prices. Reference market · Nigeria, as of 2026-11-29: NFEM ₦1,367.45/USD (Fri 27 Nov close; NFEM closed Sunday) · parallel ≈ ₦1,445–1,460 · mid-market ≈ ₦1,356.86 · 52-week range ₦1,317.12–1,461.04.{' '}
+            {ngnFx !== null
+              ? <>Refreshed mid-market ({fxAsOf(ngnFx.fetchedAt)}): 1 USD = ₦{ngnFx.rate.toLocaleString('en-NG', { maximumFractionDigits: 2 })} → $8.88 ≈ ₦{(8.88 * ngnFx.rate).toLocaleString('en-NG', { maximumFractionDigits: 0 })}/mo · $88.80 ≈ ₦{(88.80 * ngnFx.rate).toLocaleString('en-NG', { maximumFractionDigits: 0 })}/yr — mid-market, not the NFEM fix.</>
+              : <>Live refresh unavailable (offline?) — dated figures above only; re-check before you file: the naira moves.</>}{' '}
+            Source: open.er-api.com (daily). Your bank settles at its own rate — whatever the Stripe checkout shows governs.
+          </p>
           <ul className="mt-3 space-y-1.5 text-[11.5px] text-[#c9cddb] flex-1">
             <li><span className="text-[var(--green)]">✓</span> Unlimited Clockwatch + the Docket streak stays yours</li>
             <li><span className="text-[var(--green)]">✓</span> Unlimited Clockwatch deadlines</li>
@@ -144,17 +159,17 @@ function Pricing({ pack }: { pack: CountryPack }) {
             <p className="mono text-[8px] text-[var(--dim)] mt-1.5">Tenant unions · legal-aid clinics · worker councils. {BILLING.teamSeatMath}.</p>
             {isTeamConfigured()
               ? <div className="mt-2 space-y-1.5">{BILLING.teamMonthlyLink && <a href={BILLING.teamMonthlyLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg bg-[var(--gold)] text-black font-bold py-1.5 mono text-[9px] tracking-[0.2em] uppercase">Team — {BILLING.teamMonthlyTotal}/mo</a>}{BILLING.teamAnnualLink && <a href={BILLING.teamAnnualLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg border border-[var(--gold)] text-[var(--gold)] py-1.5 mono text-[9px] tracking-[0.2em] uppercase">Team — {BILLING.teamAnnualPrice}/yr</a>}</div>
-              : <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">NOT LIVE YET — placeholder price pending owner sign-off ({'*'}docs/MONETIZATION.md). Inquiries: {BILLING.orgContact}.</p>}
+              : <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">NOT LIVE YET — placeholder price pending owner sign-off — flat band, contact us. Inquiries: {BILLING.orgContact}.</p>}
           </div>
           <div className="rounded-lg border border-[var(--line)] p-3">
             <div className="flex items-center justify-between gap-2"><span className="font-display text-[var(--ink)]">Org — 24 seats, ×3 rate</span><span className="mono text-[9px] text-[var(--gold)]">{BILLING.orgMonthlyTotal}/MO · {BILLING.orgAnnualPrice}/YR*</span></div>
             <p className="mono text-[8px] text-[var(--dim)] mt-1.5">Consumer offices · national councils · grant-funded bodies. {BILLING.orgSeatMath}.</p>
             {isOrgConfigured()
               ? <a href={BILLING.orgAnnualLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg bg-[var(--gold)] text-black font-bold py-1.5 mono text-[9px] tracking-[0.2em] uppercase mt-2">Org — {BILLING.orgAnnualPrice}/yr</a>
-              : <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">NOT LIVE YET — proposed founding band ({'*'}docs/MONETIZATION.md). Custom market ports = flat Enterprise. {BILLING.orgContact}.</p>}
+              : <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">NOT LIVE YET — proposed founding band. Custom market ports = flat Enterprise. {BILLING.orgContact}.</p>}
           </div>
         </div>
-        <p className="mono text-[7.5px] text-[var(--dim)] opacity-80">One entitlement (Clockwatch unlimited) for the purchasing account — seats are flat and unmetered; there is no seat tracking anywhere in this codebase. Seat-anchored at $8.88; org multiplier ×3 baked into docs/MONETIZATION.md. {BILLING.orgCustomNote}</p>
+        <p className="mono text-[7.5px] text-[var(--dim)] opacity-80">One entitlement (Clockwatch unlimited) for the purchasing account — seats are flat and unmetered; there is no seat tracking anywhere in this codebase. Seat-anchored at $8.88; org multiplier ×3 (internal doctrine). {BILLING.orgCustomNote}</p>
       </div>
 
       <details className="mt-4 rounded-xl border border-[var(--line2)] bg-[var(--panel)] group">
@@ -219,6 +234,37 @@ function PrivacyTelemetry() {
   );
 }
 
+function PassItOn() {
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const go = () => {
+    const url = typeof window !== 'undefined' ? window.location.origin : '';
+    const text = `Petty — the complaint desk that answers to the citizen, not the counter. Free to use: ${url}`;
+    const done = (ok: boolean) => { setState(ok ? 'copied' : 'failed'); window.setTimeout(() => { setState('idle'); }, 2400); };
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      navigator.share({ title: 'Petty', text, url }).then(() => { done(true); }, () => { void copyFallback(text, done); });
+      return;
+    }
+    void copyFallback(text, done);
+  };
+  const copyFallback = async (text: string, done: (ok: boolean) => void) => {
+    try { await navigator.clipboard.writeText(text); done(true); } catch { done(false); }
+  };
+  return (
+    <section className="panel p-5">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <div className="mono text-[9px] tracking-[0.3em] text-[var(--dim)] flex items-center gap-2">PASS IT ON</div>
+          <h2 className="font-display text-base mt-0.5">The whole flywheel is one forwarded link.</h2>
+        </div>
+        <button onClick={go} className="rounded-xl border border-[var(--gold)] text-[var(--gold)] px-4 py-2 mono text-[9px] tracking-[0.2em] uppercase hover:bg-[rgba(242,193,78,0.08)]">
+          {state === 'copied' ? 'Link copied' : state === 'failed' ? 'Copy blocked — try again' : 'Share this desk'}
+        </button>
+      </div>
+      <p className="mono text-[8px] text-[var(--dim)] mt-2 leading-relaxed">No referral currency, no tracking code, no kickback for us. If Petty got you paid, hand it to one person who needs it — that is the entire growth engine, grown out loud.</p>
+    </section>
+  );
+}
+
 export default function VaultView({ pack }: { pack: CountryPack }) {
   return (
     <div className="h-full overflow-y-auto pb-20 md:pb-6">
@@ -226,6 +272,8 @@ export default function VaultView({ pack }: { pack: CountryPack }) {
         <RegistryTable pack={pack} />
         <TariffWatch />
         <Pricing pack={pack} />
+        <QuietPings />
+        <PassItOn />
         <PrivacyTelemetry />
         <div className="flex flex-wrap gap-x-5 gap-y-1.5 mono text-[8px] text-[var(--dim)] border-t border-[var(--line)] pt-4">
           <span className="flex items-center gap-1"><ShieldCheck size={10} className="text-[var(--green)]" />citation-or-silence</span>

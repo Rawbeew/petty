@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Eye, Receipt, Gavel, BookLock, Check, UserRound } from 'lucide-react';
+import { ChevronDown, Eye, Receipt, Gavel, BookLock, Check, UserRound, MapPin, Loader2 } from 'lucide-react';
 import type { CountryPack } from '../data/packs';
 import type { ViewId } from '../App';
 import { cx } from '../lib/ui';
@@ -34,8 +34,10 @@ function Wordmark() {
   );
 }
 
-export default function Navbar({ packs, active, onPack, view, onView }: {
+export default function Navbar({ packs, active, onPack, view, onView, onLocate, locating }: {
   packs: CountryPack[]; active: CountryPack; onPack: (p: CountryPack) => void; view: ViewId; onView: (v: ViewId) => void;
+  /** One-shot opt-in location for the desk. Absent → button hidden. */
+  onLocate?: () => void; locating?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -54,7 +56,15 @@ export default function Navbar({ packs, active, onPack, view, onView }: {
         <Wordmark />
 
         {/* Country-pack selector */}
-        <div className="relative" ref={ref}>
+        <div className="relative flex items-center gap-2">
+          {onLocate !== undefined && (
+            <button onClick={onLocate} disabled={locating === true} aria-label="Set desk from your location — one time"
+              title="Set desk from your location (one time, opt-in). Coordinates are used for a single lookup, never stored, never sent anywhere else."
+              className="flex h-[42px] w-[42px] items-center justify-center rounded-xl border border-[var(--line2)] text-[var(--dim)] hover:text-[var(--cyan)] hover:border-[rgba(89,213,240,0.45)] transition-colors disabled:opacity-50">
+              {locating === true ? <Loader2 size={16} className="animate-spin" /> : <MapPin size={16} />}
+            </button>
+          )}
+          <div className="relative" ref={ref}>
           <button onClick={() => { setOpen(o => !o); }} aria-haspopup="listbox" aria-expanded={open}
             className="flex items-center gap-2.5 rounded-xl border border-[var(--line2)] bg-[var(--panel)] hover:border-[rgba(242,193,78,0.45)] transition-colors pl-3 pr-2.5 py-2">
             <span className="text-lg leading-none">{active.flag}</span>
@@ -79,6 +89,7 @@ export default function Navbar({ packs, active, onPack, view, onView }: {
               ))}
             </div>
           )}
+          </div>
         </div>
 
         {/* Desktop view nav */}

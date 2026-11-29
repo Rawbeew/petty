@@ -2,7 +2,7 @@
 
 > Legal pettiness to the core. Petty is a free, static web app that helps ordinary people exercise small, statute-backed rights — baggage and fee refunds, tenant deposits, unpaid wages, unclaimed property, recalls — using **published, public, attributed sources only**.
 
-**Status:** v2.9.0 · worldwide compliant complaint desk live · repo is public · single-maintainer
+**Status:** v2.10.0 · worldwide compliant complaint desk live · repo is public · single-maintainer
 **Doctrine:** citation or silence · no LLM in the compliance path · flat fees or free · information, not legal advice · you always send the letter yourself · nothing public, ever (no reviews, no shaming)
 
 ## The honesty contract
@@ -28,8 +28,8 @@ npm run build     # production build (static SPA, no server needed)
 |---|---|
 | **Side-Eye** (Radar) | Live agency signals — recalls, weather hazards, public data. Every merged signal passes the **eligibility gate** (`src/lib/pipeline.ts`): no https source, parseable date and known confidence class → dropped and counted, never rendered |
 | **Receipts** (Guard) | Recall scanner (openFDA + FSA) · docket watchdog (CourtListener, token or deep-link) · **The Pantry** (household goods ledger, on-device — with optional best-by/expiry watch wired to the Clockwatch) · Label Lies (food fraud) |
-| **Comeuppance** (Recover) | Deterministic engines: EU261/DOT/Montreal/APPR baggage · **Delay & Disruption desk** (EU rail/coach/ferry fixed compensation — Reg. (EU) 2021/782 & 181/2011 & 1177/2010 Art. 19 · UK Delay Repay — NRCoT scheme, not statute · US/CA/AU honest gap cards e.g. ACL ss. 60/62/267(4)) — demand letters + NEB/Ombudsman routing · tenant deposit (NY/CA/TX/FL/IL) · unpaid wages (FLSA § 216(b) + NY/CA layers) · US settlement watchlist · **Clockwatch** (on-device deadline reminders) · **Complaint Desk** (9 lanes, 50 states + DC AG routing, audited) |
-| **The Black Book** (Vault) | 46-row regulator registry with audited statuses (WIRED/PORTAL/BOT-WALLED/UNVERIFIABLE) + tariff docket watch (importers only) |
+| **Comeuppance** (Recover) | Deterministic engines: EU261/DOT/Montreal/APPR baggage · **Delay & Disruption desk** (EU rail/coach/ferry fixed compensation — Reg. (EU) 2021/782 & 181/2011 & 1177/2010 Art. 19 · UK Delay Repay — NRCoT scheme, not statute · US/CA/AU honest gap cards e.g. ACL ss. 60/62/267(4)) — demand letters + NEB/Ombudsman routing · tenant deposit (NY/CA/TX/FL/IL) · unpaid wages (FLSA § 216(b) + NY/CA layers) · US settlement watchlist · **Clockwatch** (on-device deadline reminders) · **Complaint Desk** (9 lanes, 50 states + DC AG routing, audited) · **quiet pings** opt-in (≤2/week, quiet hours, default OFF) · win-moment upsell (shown once, dismissible, suppresses itself) |
+| **The Black Book** (Vault) | 46-row regulator registry with audited statuses (WIRED/PORTAL/BOT-WALLED/UNVERIFIABLE) + tariff docket watch (importers only) · Premium panel with USD-peg reference FX (open.er-api.com, 24h cache, dated static fallback — never invented) + Nigeria NFEM line · QuietPings panel · Pass-it-on (no referral currency — one forwarded link is the flywheel) |
 
 The chain is the product: **Scanner → Pantry → case file → Complaint Desk** — one tap apart, one on-device narrative, zero network hops.
 
@@ -61,7 +61,7 @@ src/
   data/              # registries: packets (statutes, settlements), states (50+DC AG portals, audited), packs
 scripts/             # tests (tsx, run in gate) + verify_links.py (registry audit) + ingest_recalls.py (cron)
 reports/             # paper trail: link-audit, settlements-audit, ag-audit (dated)
-docs/                # FIRST_PRINCIPLES.md · EDGE_CACHING.md · APP_TOUR.md (whole-app walkthrough) · MOATS.md · B2B.md (Lanes 1–7) · PPP_PRICING.md · API_WIREUP.md (gov-source API shortlist)
+Strategy & audits    # Moats, monetization, pricing doctrine, link/moat audits and internal walkthroughs are owner notes — intentionally not in this repository.
 .github/workflows/   # ci.yml (gate on every push) + link-audit.yml (weekly, report-only)
 ```
 
@@ -81,13 +81,13 @@ docs/                # FIRST_PRINCIPLES.md · EDGE_CACHING.md · APP_TOUR.md (wh
 
 ## Not built yet / honestly labeled
 
-AU recall & safety data has no machine-readable open dataset — AU is portal framing, honestly labeled; CA ships a weekly CI-built snapshot of Health Canada’s open data (verbatim, attributed, dated). One maintainer — the CI gate is a floor, not a guarantee.
+AU recall & safety data has no machine-readable open dataset — AU is portal framing, honestly labeled; CA ships a weekly CI-built snapshot of Health Canada’s open data (verbatim, attributed, dated). One maintainer — the CI gate is a floor, not a guarantee. **True server-sent push ships when a push service is connected** (the service-worker handler is wired; pings today are composed on-device and are opt-in with a hard budget). **Geolocation is opt-in, one-shot, nav-button only** — coordinates transit to OpenStreetMap Nominatim for a single reverse lookup and are never stored; everything else stays language-region. Checkout opens only when Stripe links exist — until then the app says so rather than charging.
 
 ## Telemetry — opt-in, content-free
 Petty ships with **zero telemetry by default**. The one exception is the owner-requested, inspectable counter module (`src/lib/telemetry.ts`, migration `0004_telemetry_counters.sql`): day + whitelisted event name + count, nothing else — never content, never ids, never URLs. It sends nothing anywhere until you flip the toggle in Vault → Privacy & Telemetry **and** a sink is configured (your own Supabase project, counts-only table). Richer analytics are out of doctrine; PRs that add ambient capture will be closed unread.
 
 ## Billing — “Premium” ($8.88/seat/mo · Team $154.44/mo · Org $6,393.60/yr · all flat)
-> Diversified revenue beyond household subscription (Cloudflare model — free = distribution, flat bands for teams/orgs, grants, patronage): `docs/MONETIZATION.md`.
+> Diversified revenue beyond household subscription (Cloudflare model — free = distribution, flat bands for teams/orgs, grants, patronage) — strategy is owner-internal, not published here.
 
 The free law stays free: statute engines never paywalled; statute-clock imports (deposit / complaint) never capped. Free manual Clockwatch = 5 open clocks; unlimited with the plan. Entitlement activates **only** after a server-verified claim (checkout → sign-in with the checkout email → Stripe confirms via claim-plan → this device caches it). Without accounts configured, no entitlement unlocks anywhere — there is no self-reported path. Law is never behind the sign-in door. This build ships with checkout **disabled** (honest “not charging yet” panel) until the Stripe links exist.
 
@@ -101,7 +101,7 @@ To open billing (≈20 min, one time):
 Until then nothing charges and no dead checkout buttons render. Clearing browser data reverts the device to the free tier — users re-enter via the portal link; Stripe handles renewals, dunning and cancellation. Founding price is locked for members forever (by copy, not by code — the rate lives in Stripe).
 
 ## Accounts (optional) — magic link + E2EE sync
-> Canonical edge-side design: `docs/EDGE_ARCHITECTURE.md` (topology, RLS matrix, deploy order, failure modes, known gaps).
+> Edge-side design (topology, RLS matrix, deploy order, failure modes) is owner-internal; the security-relevant facts live beside the functions in `supabase/`.
 
 Dormant unless configured: with no `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`, zero account code runs and no sign-in button renders. **The law never requires an account.**
 
@@ -113,7 +113,7 @@ Setup (≈45 min, $0 at launch):
 2. **Migrations**: run `supabase/migrations/0001_init.sql` **and `0002_matters.sql`** (matters = complaint-tracker envelopes; without it, sync skips matters with a clear error).
 3. **Resend**: create account → verify a domain (or use the test sender) → SMTP Settings in Supabase → paste Resend SMTP host/key; raise auth rate limit; sender must pass SPF/DKIM.
 3. **Stripe**: existing payment links from README § Billing — success URLs as above (with `session_id`). Deploy the two Edge Functions: `supabase functions deploy claim-plan stripe-webhook` · `supabase secrets set STRIPE_SECRET_KEY=… STRIPE_WEBHOOK_SECRET=… SUPABASE_SERVICE_ROLE_KEY=…`. Webhook keeps lifecycle honest: Developers → Webhooks → `https://<project>.supabase.co/functions/v1/stripe-webhook`, event `customer.subscription.*`, copy signing secret. First sign-in after checkout auto-claims; the webhook flips plan on renewal/cancel/downgrade.
-4. **Edge Functions** (Deno): `supabase functions deploy claim-plan stripe-webhook daily-digest` · `supabase secrets set STRIPE_SECRET_KEY=… STRIPE_WEBHOOK_SECRET=… RESEND_API_KEY=… DIGEST_FROM='Petty <hello@yourdomain>' APP_URL='https://<your-domain>/'` · Dashboard → Edge Functions → daily-digest schedule `0 7 * * *`. Migrations run in order: `0001_init.sql` → `0002_matters.sql` → `0003_digest_optout.sql` (digest respects `digest_opt_out`) → `0004_telemetry_counters.sql` (opt-in counters only). Full runbook: `docs/EDGE_ARCHITECTURE.md`.
+4. **Edge Functions** (Deno): `supabase functions deploy claim-plan stripe-webhook daily-digest` · `supabase secrets set STRIPE_SECRET_KEY=… STRIPE_WEBHOOK_SECRET=… RESEND_API_KEY=… DIGEST_FROM='Petty <hello@yourdomain>' APP_URL='https://<your-domain>/'` · Dashboard → Edge Functions → daily-digest schedule `0 7 * * *`. Migrations run in order: `0001_init.sql` → `0002_matters.sql` → `0003_digest_optout.sql` (digest respects `digest_opt_out`) → `0004_telemetry_counters.sql` (opt-in counters only). The deploy/RLS runbook is owner-internal.
 5. **Env**: Cloudflare Pages (or Netlify) → `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`; redeploy.
 
 Honesty contract delta: email address + plan row + subscription metadata exist on Supabase/Stripe; encrypted envelopes + routing dates exist for synced collections; everything else stays on-device. Terms § Accounts states this verbatim in-app.

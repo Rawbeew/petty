@@ -11,7 +11,7 @@
  * A listed, scaffold country is NOT covered — it is a named commitment to be verified.
  * Never flip a status to 'documented' without: (1) legal basis read from a primary source,
  * (2) regulator identified at the correct level of government, (3) complaint channel verified
- * reachable, (4) verifiedAt dated. See docs/WORLDWIDE_LOCALIZATION.md.
+ * reachable, (4) verifiedAt dated. See the internal localization protocol.
  */
 
 export type WorldContinent = 'Africa' | 'Americas' | 'Europe' | 'Asia' | 'Oceania';

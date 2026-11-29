@@ -3,6 +3,8 @@
  * with ONLY the follow-up date in plaintext (disclosed in Terms). No server, no LLM,
  * no one else's eyes on a dispute about money you are owed. */
 import { useState } from 'react';
+import { getPlan } from '../config/billing';
+import { safeGet, safeSet } from '../lib/safeStorage';
 import {
   NotebookPen, ChevronDown, Trash2, Send, ArrowUpRight, RotateCcw, FileDown, Banknote, Scale, ShieldCheck, FileText,
 } from 'lucide-react';
@@ -34,7 +36,7 @@ const money = (currency: string, amount: number): string => {
   catch { return `${currency} ${amount.toLocaleString()}`; }
 };
 
-function MatterCard({ matter, onChange }: { matter: Matter; onChange: () => void }) {
+function MatterCard({ matter, onChange, onWin }: { matter: Matter; onChange: () => void; onWin: () => void }) {
   const [open, setOpen] = useState(false);
   const [refNo, setRefNo] = useState(matter.referenceNo ?? '');
   const [expected, setExpected] = useState(matter.expectedResponseAt ?? '');
@@ -91,7 +93,7 @@ function MatterCard({ matter, onChange }: { matter: Matter; onChange: () => void
             <input className="field" placeholder="What you recovered — e.g. ₦150,000 / $1,200.50 / £340" value={recovery} onChange={e => { setRecovery(e.target.value); }} aria-label="Recovery amount" />
             <textarea className="field min-h-[64px]" placeholder="How it ended — rebill, refund, voucher, apology, dropped fees…" value={outcome} onChange={e => { setOutcome(e.target.value); }} aria-label="Outcome" />
             <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => { markResolved(current.id, recovery, outcome); onChange(); }} className="rounded-xl border border-[var(--green)] text-[var(--green)] py-2 mono text-[9px] tracking-[0.15em] uppercase hover:bg-[rgba(61,220,151,0.08)]">Resolved — log recovery</button>
+              <button onClick={() => { markResolved(current.id, recovery, outcome); onChange(); onWin(); }} className="rounded-xl border border-[var(--green)] text-[var(--green)] py-2 mono text-[9px] tracking-[0.15em] uppercase hover:bg-[rgba(61,220,151,0.08)]">Resolved — log recovery</button>
               <button onClick={() => { setStatus(current.id, 'escalated', { ...(outcome.trim() ? { outcome: outcome.trim() } : {}) }, 'Escalated to next rung/court'); onChange(); }} className="rounded-xl border border-[#ff8a8a] text-[#ff8a8a] py-2 mono text-[9px] tracking-[0.15em] uppercase hover:bg-[rgba(255,138,138,0.08)] inline-flex items-center justify-center gap-1.5"><ArrowUpRight size={12} />Escalate</button>
             </div>
             {matter.status === 'resolved' && (
@@ -122,7 +124,12 @@ function MatterCard({ matter, onChange }: { matter: Matter; onChange: () => void
 
 export default function Matters() {
   const [matters, setMatters] = useState<Matter[]>(() => listMatters());
+  const [winNudge, setWinNudge] = useState(false);
   const refresh = () => { setMatters(listMatters()); };
+  const nudgeCount = Number(safeGet('petty.win-nudge.v1') ?? '0');
+  const showNudge = winNudge && getPlan() !== 'household' && Number.isFinite(nudgeCount) && nudgeCount < 3;
+  const bumpNudge = () => { safeSet('petty.win-nudge.v1', String(nudgeCount + 1)); setWinNudge(false); };
+  const seeBlackBook = () => { bumpNudge(); window.dispatchEvent(new CustomEvent('petty:go-view', { detail: 'vault' })); };
   const tally = tallyRecoveries(matters);
   const openCount = matters.filter(m => m.status !== 'resolved' && m.status !== 'closed').length;
 
@@ -134,6 +141,18 @@ export default function Matters() {
         title="Every complaint, followed to resolution"
         right={<span className="chip chip-cyan"><ShieldCheck size={10} />ON THIS DEVICE</span>}
       />
+      {showNudge && (
+        <div role="status" className="rounded-2xl border border-[rgba(242,193,78,0.4)] bg-[rgba(242,193,78,0.07)] px-4 py-3 flex items-start gap-3">
+          <Banknote size={18} className="text-[var(--gold)] shrink-0 mt-0.5" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <p className="text-[11.5px] text-[var(--ink)] leading-snug"><strong>That was earned.</strong> The law stays free — but Petty Premium is the filing cabinet behind wins like this: unlimited clocks, advocate dossiers, audit-refresh priority. <span className="text-[var(--gold)]">$8.88/mo or $88.80/yr</span>, flat, cancel anytime.</p>
+            <div className="mt-2 flex items-center gap-3">
+              <button onClick={seeBlackBook} className="mono text-[8px] tracking-[0.2em] uppercase rounded-lg bg-[var(--gold)] text-black font-bold px-3 py-1.5 hover:bg-[var(--gold2)]">See the Black Book</button>
+              <button onClick={bumpNudge} className="mono text-[8px] tracking-[0.2em] uppercase text-[var(--dim)] hover:text-[var(--ink)]">Not today</button>
+            </div>
+          </div>
+        </div>
+      )}
       {matters.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[var(--line2)] p-6 text-center space-y-2">
           <Scale size={22} className="mx-auto text-[var(--gold)]" aria-hidden />
@@ -151,7 +170,7 @@ export default function Matters() {
             <button onClick={() => { downloadText('petty-matters.json', JSON.stringify(matters, null, 2)); }} className="mono text-[8px] tracking-[0.2em] uppercase text-[var(--dim)] hover:text-[var(--ink)] inline-flex items-center gap-1.5" title="Download every tracked matter (incl. timeline) as JSON"><FileDown size={11} />Export JSON</button>
           </div>
           <div className="space-y-2.5">
-            {matters.map(m => <MatterCard key={m.id} matter={m} onChange={refresh} />)}
+            {matters.map(m => <MatterCard key={m.id} matter={m} onChange={refresh} onWin={() => { setWinNudge(true); }} />)}
           </div>
         </>
       )}

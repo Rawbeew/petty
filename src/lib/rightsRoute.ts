@@ -311,7 +311,7 @@ const scaffoldSteps = (_issue: Issue, market: string, startOrder: number): Route
   name: 'Petty is verifying this jurisdiction',
   how: `No channels printable for ${market} yet — written complaint to the business stays universal; use the generic portal guide for any regulator you find, and tell us what you hit.`,
   status: 'unverified', strategy: 'researching', guideId: 'global-generic',
-  note: 'Scaffold status — see docs/WORLDWIDE_LOCALIZATION.md for the promotion protocol.',
+  note: 'Scaffold status — see the internal promotion protocol.',
 }];
 
 export function buildRightsPlan(market: string, issueId: string, division: string | null): RightsPlan | null {
