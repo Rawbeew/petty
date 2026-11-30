@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { BookLock, ExternalLink, ShieldCheck, BadgeDollarSign, Sparkles, Code2, CheckCircle2, Circle, ChevronDown } from 'lucide-react';
 import { COUNTRY_PACKS } from '../data/packs';
-import { BILLING, isBillingConfigured, isTeamConfigured, isOrgConfigured, getPlan } from '../config/billing';
+import { BILLING, isBillingConfigured, isTeamConfigured, getPlan } from '../config/billing';
 import { TELEMETRY_EVENTS, isTelemetryEnabled, setTelemetryEnabled, telemetryStatus, readCounters } from '../lib/telemetry';
 import { isSupabaseConfigured, getCurrentUser, fetchServerPlan } from '../lib/supabase';
 import type { CountryPack } from '../data/packs';
@@ -152,7 +152,7 @@ function Pricing({ pack }: { pack: CountryPack }) {
         </div>
       </div>
 
-      {/* Team & Org — seats done honestly: 12 seats + the owner; Org fixes 24. Flat, published, founding-locked. */}
+      {/* Team & Org — seats done honestly: Team published; Org held (owner, 2026-11-30: contact-only, no public price). */}
       <div className="mt-4 rounded-xl border border-[var(--line2)] p-4 space-y-2">
         <div className="mono text-[9px] tracking-[0.3em] text-[var(--dim)]">TEAMS & ORGANIZATIONS — THE MATHS, PRINTED</div>
         <div className="grid sm:grid-cols-2 gap-3 text-[11px] text-[#c9cddb]">
@@ -164,14 +164,12 @@ function Pricing({ pack }: { pack: CountryPack }) {
               : <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">NOT LIVE YET — placeholder price pending owner sign-off — flat band, contact us. Inquiries: {BILLING.orgContact}.</p>}
           </div>
           <div className="rounded-lg border border-[var(--line)] p-3">
-            <div className="flex items-center justify-between gap-2"><span className="font-display text-[var(--ink)]">Org — 24 seats, ×3 rate</span><span className="mono text-[9px] text-[var(--gold)]">{BILLING.orgMonthlyTotal}/MO · {BILLING.orgAnnualPrice}/YR*</span></div>
-            <p className="mono text-[8px] text-[var(--dim)] mt-1.5">Consumer offices · national councils · grant-funded bodies. {BILLING.orgSeatMath}.</p>
-            {isOrgConfigured()
-              ? <a href={BILLING.orgAnnualLink} target="_blank" rel="noreferrer" className="block text-center rounded-lg bg-[var(--gold)] text-black font-bold py-1.5 mono text-[9px] tracking-[0.2em] uppercase mt-2">Org — {BILLING.orgAnnualPrice}/yr</a>
-              : <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">NOT LIVE YET — proposed founding band. Custom market ports = flat Enterprise. {BILLING.orgContact}.</p>}
+            <div className="flex items-center justify-between gap-2"><span className="font-display text-[var(--ink)]">Org — custom engagement</span><span className="mono text-[9px] text-[var(--dim)]">NO PUBLIC PRICE</span></div>
+            <p className="mono text-[8px] text-[var(--dim)] mt-1.5">Consumer offices · national councils · grant-funded bodies · bespoke markets. One custom flat engagement, scoped per deal — never per-seat metering.</p>
+            <p className="mono text-[8px] text-[var(--dim)] mt-2 border border-dashed border-[var(--line2)] rounded-lg px-2 py-1.5">CONTACT-ONLY, by design. {BILLING.orgCustomNote} Inquiries: {BILLING.orgContact}.</p>
           </div>
         </div>
-        <p className="mono text-[7.5px] text-[var(--dim)] opacity-80">One entitlement (Clockwatch unlimited) for the purchasing account — seats are flat and unmetered; there is no seat tracking anywhere in this codebase. Seat-anchored at $8.88; org multiplier ×3 (internal doctrine). {BILLING.orgCustomNote}</p>
+        <p className="mono text-[7.5px] text-[var(--dim)] opacity-80">One entitlement (Clockwatch unlimited) for the purchasing account — seats are flat and unmetered; there is no seat tracking anywhere in this codebase. Seat-anchored at $8.88. {BILLING.orgCustomNote}</p>
       </div>
 
       <details className="mt-4 rounded-xl border border-[var(--line2)] bg-[var(--panel)] group">

@@ -86,14 +86,14 @@ AU recall & safety data has no machine-readable open dataset — AU is portal fr
 ## Telemetry — opt-in, content-free
 Petty ships with **zero telemetry by default**. The one exception is the owner-requested, inspectable counter module (`src/lib/telemetry.ts`, migration `0004_telemetry_counters.sql`): day + whitelisted event name + count, nothing else — never content, never ids, never URLs. It sends nothing anywhere until you flip the toggle in Vault → Privacy & Telemetry **and** a sink is configured (your own Supabase project, counts-only table). Richer analytics are out of doctrine; PRs that add ambient capture will be closed unread.
 
-## Billing — “Premium” ($8.88/seat/mo · Team $102.44/mo · Org $6,393.60/yr · all flat)
+## Billing — “Premium” ($8.88/seat/mo · Team $102.44/mo · Org: contact-only, no public price)
 > Diversified revenue beyond household subscription (Cloudflare model — free = distribution, flat bands for teams/orgs, grants, patronage) — strategy is owner-internal, not published here.
 
 The free law stays free: statute engines never paywalled; statute-clock imports (deposit / complaint) never capped. Free manual Clockwatch = 5 open clocks; unlimited with the plan. Entitlement activates **only** after a server-verified claim (checkout → sign-in with the checkout email → Stripe confirms via claim-plan → this device caches it). Without accounts configured, no entitlement unlocks anywhere — there is no self-reported path. Law is never behind the sign-in door. This build ships with checkout **disabled** (honest “not charging yet” panel) until the Stripe links exist.
 
 To open billing (≈20 min, one time):
 
-1. Create a Stripe account → **Products**: “Petty Premium — Monthly” $8.88 USD recurring · “Petty Premium — Annual” $88.80 USD recurring (2 months free). Team (12 seats + owner @ $7.88/seat = $102.44/mo · $1,024.40/yr, 2 months free · pricing inversion — cheaper than 13 Premium accounts by design) and Org (24 seats @ $26.64 = $639.36/mo · $6,393.60/yr, 2 months free) stay dormant until their links are pasted into `src/config/billing.ts`.
+1. Create a Stripe account → **Products**: “Petty Premium — Monthly” $8.88 USD recurring · “Petty Premium — Annual” $88.80 USD recurring (2 months free). Team (12 seats + owner @ $7.88/seat = $102.44/mo · $1,024.40/yr, 2 months free · pricing inversion — cheaper than 13 Premium accounts by design) Org has **no published price** (owner, 2026-11-30: held — custom flat engagement, contact-only lane; never per-seat metering). Team stays dormant until its links are pasted into `src/config/billing.ts`.
 2. Create a **Payment Link** for each. Set each link’s post-payment redirect to `https://<your-domain>/?billing=household&session_id={CHECKOUT_SESSION_ID}` — the app then asks the `claim-plan` Edge Function to bind the paid session to the signed-in account (Stripe Checkout email must match the account email).
 3. Enable the **Customer Portal** (manage/cancel self-serve) and copy its login URL.
 4. Paste the three URLs into `src/config/billing.ts` (`monthlyLink`, `annualLink`, `portalLink`), commit, deploy.
@@ -111,7 +111,7 @@ Until then nothing charges and no dead checkout buttons render. Clearing browser
 
 Dormant unless configured: with no `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`, zero account code runs and no sign-in button renders. **The law never requires an account.**
 
-What an account is for: (1) verified Premium billing (Stripe webhook → `profiles.plan`), (2) Team/Org seats — flat, unmetered, no seat tracking (no quantity is ever enforced or tallied), (3) optional **E2EE vault sync** of Clockwatch deadlines, pantry items and tracked complaints (matters) — AES-256-GCM envelopes, key derived from your passphrase via PBKDF2-250k, never transmitted, (4) optional daily digest email — content-free by design ("a deadline exists on <date>"; the server cannot read your titles).
+What an account is for: (1) verified Premium billing (Stripe webhook → `profiles.plan`), (2) Team seats — flat, unmetered, no seat tracking (no quantity is ever enforced or tallied); Org — a custom flat engagement per deal (contact-only), (3) optional **E2EE vault sync** of Clockwatch deadlines, pantry items and tracked complaints (matters) — AES-256-GCM envelopes, key derived from your passphrase via PBKDF2-250k, never transmitted, (4) optional daily digest email — content-free by design ("a deadline exists on <date>"; the server cannot read your titles).
 
 Setup (≈45 min, $0 at launch):
 

@@ -1,8 +1,8 @@
 /* Petty — billing configuration. SEAT-ANCHORED, owner-set (2026-11-30): $8.88 per seat per month.
  * Team = 12 seats + the account owner (13) @ $7.88/seat — PRICING INVERSION (owner, 2026-11-29): cheaper than
  * stacking 13 Premiums ($115.44) by design — captures the cluster before it leaks into 13 individual accounts.
- * Org  = 24 seats @ 3× the seat rate ($26.64/seat) = $639.36/mo · $6,393.60/yr (2 months free).
- * Premium (1 seat) = $8.88/mo · $88.80/yr. Org 25+: contact-us, flat, scoped per deal (owner-internal engagement lane).
+ * Org  = NO PUBLISHED PRICE (owner, 2026-11-30: held — contact-only, custom flat engagement scoped per deal).
+ * Premium (1 seat) = $8.88/mo · $88.80/yr. 25+ or bespoke markets: same lane — flat, never per-seat metering.
  * NO APP STORE rails (owner, 2026-11-29): Petty ships as web + installable PWA direct from this repo — no App Store / Play
  * distribution, no in-app purchase, no commission. Stripe Payment Links only.
  * Entitlement activates ONLY via a server-verified claim: Stripe checkout → success redirect with session_id →
@@ -24,23 +24,15 @@ export const BILLING = {
   teamMonthlyLink: '', teamAnnualLink: '', teamMonthlyPrice: '$7.88', teamAnnualPrice: '$1,024.40', teamSeats: 13,
   teamMonthlyTotal: '$102.44',
   teamSeatMath: '13 seats × $7.88/seat/mo = $102.44/mo · $1,024.40/yr (billed annually, 2 months free)',
-  /* Org = 24 seats @ 3× seat rate ($26.64/seat) — institutional flat annual (2 months free) */
-  orgAnnualLink: '', orgAnnualPrice: '$6,393.60', orgSeats: 24,
-  orgSeatRate: '$26.64', orgMonthlyTotal: '$639.36',
-  orgSeatMath: '24 seats × ($8.88 × 3 = $26.64/seat) = $639.36/mo · flat $6,393.60/yr (2 months free)',
+  /* Org — HELD (owner, 2026-11-30): NO PUBLIC PRICE. Custom flat engagement, scoped per deal. */
   orgContact: 'GitHub issues, or the SECURITY.md contact path — no public domain yet',
   /* One-time support — optional, $8.88 flat, offered only at the win moment (Resolved → recovery logged).
      Empty ⇒ the surface never renders (verified-only doctrine). Never solicited twice in one sitting; capped client-side. */
   supportOnceLink: '',
-  /* 25+ seats: above the published Org band there is no public price — it's a custom flat
-     quoted per engagement (see owner-internal engagement lanes), never per-seat metering. */
-  orgCustomNote: 'Org 25+ seats — contact us: custom flat engagement, scoped per deal. Published tiers pending owner sign-off (owner-internal engagement lane).',
+  orgCustomNote: 'Org (24+ seats, national councils, grant-funded bodies, bespoke markets) — one custom flat engagement, scoped per deal. No public price, deliberately. Inquire via the contact path; no Org checkout link, never a per-seat meter.',
 };
 export const isTeamConfigured = (): boolean =>
   BILLING.teamMonthlyLink.startsWith('https://buy.stripe.com/') || BILLING.teamAnnualLink.startsWith('https://buy.stripe.com/');
-export const isOrgConfigured = (): boolean =>
-  BILLING.orgAnnualLink.startsWith('https://buy.stripe.com/');
-
 export const isSupportConfigured = (): boolean =>
   BILLING.supportOnceLink.startsWith('https://buy.stripe.com/');
 
