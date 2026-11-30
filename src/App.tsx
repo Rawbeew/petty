@@ -224,6 +224,7 @@ export default function App() {
       )}
 
       <main id="main" className="relative flex-1 min-h-0" tabIndex={-1}>
+        <h1 className="sr-only">Petty — the worldwide complaint desk. Lawful revenge, delivered.</h1>
         <ErrorBoundary key={view} label={view === 'guard' ? 'Receipts' : view === 'recover' ? 'Comeuppance' : view === 'vault' ? 'The Black Book' : 'Side-Eye'}>
           <Suspense fallback={<div className="p-6 mono text-[10px] tracking-[0.25em] text-[var(--dim)]" role="status">OPENING THE DESK…</div>}>
             {view === 'radar' && <RadarView pack={pack} />}

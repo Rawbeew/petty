@@ -14,7 +14,7 @@ const TICKER_FACTS = [
 export default function Ticker() {
   const [paused, setPaused] = useState(false);
   return (
-    <div className="relative z-10 border-b border-[var(--line)] bg-[#080a10] h-8 overflow-hidden flex items-center marquee-wrap" aria-label="Statutory facts ticker">
+    <div role="region" className="relative z-10 border-b border-[var(--line)] bg-[#080a10] h-8 overflow-hidden flex items-center marquee-wrap" aria-label="Statutory facts ticker">
       <div className="marquee mono text-[9px] tracking-[0.12em] text-[#a9b0c8] pl-4" style={paused ? { animationPlayState: 'paused' } : undefined}>
         <span>{TICKER_FACTS}&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;</span>
         <span aria-hidden="true">{TICKER_FACTS}&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;</span>

@@ -75,7 +75,7 @@ export default function Navbar({ packs, active, onPack, view, onView, onLocate, 
             <ChevronDown size={14} className={cx('text-[var(--dim)] transition-transform', open && 'rotate-180')} />
           </button>
           {open && (
-            <div role="listbox" className="absolute right-0 sm:left-0 sm:right-auto top-[calc(100%+8px)] w-[300px] panel-flat shadow-2xl shadow-black/60 p-1.5 max-h-[70vh] overflow-auto">
+            <div role="listbox" aria-label="Choose your desk" className="absolute right-0 sm:left-0 sm:right-auto top-[calc(100%+8px)] w-[300px] panel-flat shadow-2xl shadow-black/60 p-1.5 max-h-[70vh] overflow-auto">
               <div className="px-2.5 pt-2 pb-1 mono text-[9px] tracking-[0.25em] text-[var(--dim)]">MARKETS — 197, ALL CONTINENTS</div>
               {packs.map(p => (
                 <button key={p.code} role="option" aria-selected={p.code === active.code} onClick={() => { onPack(p); setOpen(false); }}

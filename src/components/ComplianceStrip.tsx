@@ -10,7 +10,7 @@ export default function ComplianceStrip() {
   const plan = getPlan(); /* render-time read: localStorage, no effect */
   return (
     <>
-      <footer className="relative z-10 flex h-auto min-h-7 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 sm:px-5 border-t border-[var(--line)] bg-[#070910] text-[8px] mono text-[#5b6280] py-1">
+      <footer className="relative z-10 flex h-auto min-h-7 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 sm:px-5 border-t border-[var(--line)] bg-[#070910] text-[8px] mono text-[#a8aec9] py-1">
         <span className="flex items-center gap-1.5 min-w-0"><ShieldCheck size={9} className="text-[var(--green)]" aria-hidden /><span className="truncate">INFORMATION, NOT ADVICE · VERIFY AT THE LINKED SOURCE · NOT AFFILIATED WITH ANY AGENCY</span></span>
         <span className="flex items-center gap-3 shrink-0">
           {plan === 'household' && <span className="chip chip-gold !text-[7px]">PREMIUM</span>}

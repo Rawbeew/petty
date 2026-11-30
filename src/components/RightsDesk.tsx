@@ -163,11 +163,11 @@ export default function RightsDesk() {
         <div className="border-t border-[var(--line2)] pt-4 space-y-3">
           {/* facts feeding letters */}
           <div className="grid sm:grid-cols-3 gap-2">
-            <input className="field" placeholder="Business / trader / provider" value={facts.business} onChange={e => { setF({ business: e.target.value }); }} />
-            <input className="field" placeholder="Date(s)" value={facts.date} onChange={e => { setF({ date: e.target.value }); }} />
-            <input className="field" placeholder="Amount / loss (₦, $, £, €…)" value={facts.amount} onChange={e => { setF({ amount: e.target.value }); }} />
-            <input className="field sm:col-span-2" placeholder="What happened — one line is fine" value={facts.what} onChange={e => { setF({ what: e.target.value }); }} />
-            <input className="field" placeholder="What you want done" value={facts.outcome} onChange={e => { setF({ outcome: e.target.value }); }} />
+            <input className="field" aria-label="Business, trader or provider" placeholder="Business / trader / provider" value={facts.business} onChange={e => { setF({ business: e.target.value }); }} />
+            <input className="field" aria-label="Date or dates of the incident" placeholder="Date(s)" value={facts.date} onChange={e => { setF({ date: e.target.value }); }} />
+            <input className="field" aria-label="Amount or loss" placeholder="Amount / loss (₦, $, £, €…)" value={facts.amount} onChange={e => { setF({ amount: e.target.value }); }} />
+            <input className="field sm:col-span-2" aria-label="What happened — one line is fine" placeholder="What happened — one line is fine" value={facts.what} onChange={e => { setF({ what: e.target.value }); }} />
+            <input className="field" aria-label="What you want done" placeholder="What you want done" value={facts.outcome} onChange={e => { setF({ outcome: e.target.value }); }} />
           </div>
           <label className="flex items-center gap-2 text-[11px] text-[var(--dim)]"><input type="checkbox" checked={caseFile.ill} onChange={e => { setCaseFile('ill', e.target.checked); }} className="accent-[#F2C14E] h-4 w-4" />Someone was made ill or hurt — keep medical records and any retained sample</label>
           <div className="rounded-2xl border border-[var(--line2)] p-4 space-y-2">
