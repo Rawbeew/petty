@@ -8,15 +8,15 @@ produces exactly the "checkout works but the plan never activates" failure the d
 Internal docs are not in this repo; this file documents only what the public repo needs to run.
 
 ## 0. What exists already (public repo)
-- `supabase/migrations/0001_init.sql` … `0006_entitlement_referrals.sql` — schema, RLS, verified-only writes.
+- `supabase/migrations/0001_init.sql` … `0007_profiles_insert.sql` — schema, RLS, verified-only writes.
 - `supabase/functions/` — `claim-plan` (Stripe→profile entitlement + referral credit), `claim-gift` (gift claims), `stripe-webhook`, `daily-digest`.
 - Client caches (`petty.plan`, gift trial, entitlement tier) are receipts written ONLY after server verification.
 
 ## 1. Supabase project
 1. Create a Supabase project (free tier is fine to start).
 2. Apply migrations **in order** with the SQL editor or `supabase db push`:
-   `0001_init → 0002_matters → 0003_digest_optout → 0004_telemetry_counters → 0005_gifts → 0006_entitlement_referrals`.
-   **0006 before `claim-plan` deploys or the plan grant 500s** (`profiles.plan_tier` is written there).
+   `0001_init → 0002_matters → 0003_digest_optout → 0004_telemetry_counters → 0005_gifts → 0006_entitlement_referrals → 0007_profiles_insert`.
+   **0006 before `claim-plan` deploys or the plan grant 500s** (`profiles.plan_tier` is written there). **0007 fixes a launch-blocking defect found in dry-run**: no INSERT policy on `profiles` — vault sync could never bootstrap free accounts.
 3. Verify RLS is on for `gifts`, `referral_codes`, `referral_claims`, `profiles` (own-row select/update; service-role only writes to claims).
 
 ## 2. Secrets (Supabase → Edge Functions → Secrets) — names only, never values in the repo

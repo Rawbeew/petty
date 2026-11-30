@@ -11,6 +11,7 @@
 // to the REFERRER's Stripe customer balance, only if referrer is a paying Premium customer, never self, ≤6 per rolling 12mo).
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { decideReferral, REFERRAL_CAP, REFERRAL_REWARD_USD } from '../_shared/referral-core.ts';
 
 const STRIPE_KEY = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
 const SUPA_URL = Deno.env.get('SUPABASE_URL') ?? '';
@@ -18,8 +19,6 @@ const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const PRICE_TIERS: Record<string, string> = (() => {
   try { const raw = Deno.env.get('PETTY_PRICE_TIERS'); if (!raw) return {}; const v = JSON.parse(raw) as unknown; if (typeof v !== 'object' || v === null) return {}; const out: Record<string, string> = {}; for (const [k, val] of Object.entries(v)) { if (typeof val === 'string' && ['premium', 'team', 'org'].includes(val)) out[k] = val; } return out; } catch { return {}; }
 })();
-const REF_REWARD_USD = '8.88';
-const REFERRAL_CAP = 6;
 
 const json = (code: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status: code, headers: { 'content-type': 'application/json' } });
@@ -97,36 +96,38 @@ serve(async req => {
     try {
       const { data: codeRow } = await sb.from('referral_codes').select('referrer').eq('code', ref).maybeSingle();
       const referrerId = typeof codeRow?.referrer === 'string' ? codeRow.referrer : null;
-      if (referrerId === null) referral = { status: 'unknown-code' };
-      else if (referrerId === user.id) referral = { status: 'self' }; /* never */
-      else {
-        /* Referrer must be a paying customer; read their profile for customer id + tier. */
+      /* Referrer facts (best effort): only query when the ids differ — a self-checkout never needs profile data. */
+      let refCustomer: string | null = null;
+      let rollingRewarded = 0;
+      if (referrerId !== null && referrerId !== user.id) {
         const { data: refProfile } = await sb.from('profiles').select('stripe_customer_id, plan').eq('id', referrerId).maybeSingle();
-        const refCustomer = typeof refProfile?.stripe_customer_id === 'string' ? refProfile.stripe_customer_id : null;
-        if (refCustomer === null) referral = { status: 'referrer-not-paying' };
-        else {
+        refCustomer = typeof refProfile?.stripe_customer_id === 'string' ? refProfile.stripe_customer_id : null;
+        if (refCustomer !== null) {
           const oneYearAgo = new Date(Date.now() - 365 * 86_400_000).toISOString();
           const { count } = await sb.from('referral_claims').select('id', { count: 'exact', head: true }).eq('referrer', referrerId).eq('rewarded', true).gt('rewarded_at', oneYearAgo);
-          if ((count ?? 0) >= REFERRAL_CAP) {
-            referral = { status: 'cap-reached' };
+          rollingRewarded = count ?? 0;
+        }
+      }
+      const verdict = decideReferral({ referrerId, referredId: user.id, referrerStripeCustomerId: refCustomer, rewardedRolling12mo: rollingRewarded });
+      if (verdict !== 'claimable') {
+        referral = { status: verdict };
+      } else {
+        const { data: inserted, error: insCl } = await sb.from('referral_claims').insert({ code: ref, referrer: referrerId, referred: user.id, rewarded: false, reward_usd: REFERRAL_REWARD_USD }).select('id').single();
+        if (insCl !== null) {
+          referral = { status: 'claim-recorded', error: 'record-failed' };
+        } else {
+          /* Apply the credit — best effort; entitlement already granted above, never blocks. */
+          const credit = await fetch('https://api.stripe.com/v1/invoiceitems', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${STRIPE_KEY}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ customer: refCustomer, amount: '-888', currency: 'usd', description: 'Petty referral credit — thank you for bringing a believer' }).toString(),
+          });
+          if (credit.ok) {
+            await sb.from('referral_claims').update({ rewarded: true, rewarded_at: new Date().toISOString() }).eq('id', (inserted as { id: string }).id);
+            referral = { status: 'rewarded', credit_usd: 8.88 };
           } else {
-            const { data: inserted, error: insCl } = await sb.from('referral_claims').insert({ code: ref, referrer: referrerId, referred: user.id, rewarded: false, reward_usd: REF_REWARD_USD }).select('id').single();
-            if (insCl !== null) referral = { status: 'claim-recorded', error: 'record-failed' };
-            else {
-              /* Apply the credit — best effort; entitlement already granted above, never blocks. */
-              const credit = await fetch('https://api.stripe.com/v1/invoiceitems', {
-                method: 'POST',
-                headers: { Authorization: `Bearer ${STRIPE_KEY}`, 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({ customer: refCustomer, amount: '-888', currency: 'usd', description: 'Petty referral credit — thank you for bringing a believer' }).toString(),
-              });
-              if (credit.ok) {
-                await sb.from('referral_claims').update({ rewarded: true, rewarded_at: new Date().toISOString() }).eq('id', (inserted as { id: string }).id);
-                referral = { status: 'rewarded', credit_usd: 8.88 };
-              } else {
-                const { data: c2 } = await credit.json().catch(() => ({})) as { error?: { message?: string } };
-                referral = { status: 'credit-pending', stripe: typeof c2?.error?.message === 'string' ? 'invoiceitem failed' : 'invoiceitem failed' };
-              }
-            }
+            const { data: c2 } = await credit.json().catch(() => ({})) as { error?: { message?: string } };
+            referral = { status: 'credit-pending', stripe: typeof c2?.error?.message === 'string' ? c2.error.message : 'invoiceitem failed' };
           }
         }
       }

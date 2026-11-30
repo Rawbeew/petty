@@ -1,6 +1,6 @@
-// Petty — claim-gift: bind a minted gift token to the signed-in account for exactly 7 days.
+// Petty — claim-gift: bind a minted gift token to the signed-in account.
 // The app posts { token } plus its Supabase JWT; we verify the token against the gifts table
-// (service role), reject self-gifts, and set profiles.plan_trial_until = now() + 7 days.
+// (service role), reject self-gifts, and set profiles.plan_trial_until = now() + days (minter-picked, 1–180d).
 // Secrets (same as claim-plan): SUPABASE_SERVICE_ROLE_KEY, SUPABASE_URL. Idempotent-safe to retry.
 // Errors map honestly: 401 not signed in · 400 bad token · 403 self-gift · 404 not found · 409 already claimed.
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
