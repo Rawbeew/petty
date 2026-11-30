@@ -4,6 +4,7 @@ import { SectionHeader } from './ui/SectionHeader';
 import { PopVerdict } from './ui/Motion';
 import { cx, downloadText } from '../lib/ui';
 import { coachBrief, COACH_VERIFIED_AT, type CoachFacts } from '../lib/coach';
+import { edgeCoachEnabled, edgeRetell } from '../lib/aiEdge';
 import { printDocument } from '../lib/print';
 import {
   euRailComp, euCoachComp, euFerryComp, ukDelayRepay, gapCard, transportRouting, transportDemandLetter, fmtAmount, TRANSPORT_VERIFIED_AT,
@@ -65,19 +66,19 @@ export default function TransportDesk() {
   }, [f]);
   const routing = useMemo(() => transportRouting(f.mode), [f.mode]);
   /* Tier 0 coach — deterministic, cited, zero-network. Composes FROM the engine output. */
-  const coach = useMemo(() => {
-    const facts: CoachFacts = {
-      mode: f.mode,
-      delayMinutes: f.delayMinutes,
-      pct: v.engine === 'rail' ? v.r.pct : v.engine === 'coach' ? v.r.pct : v.engine === 'ferry' ? v.r.pct : v.engine === 'ukrail' ? v.r.pct : null,
-      amount: v.engine === 'rail' || v.engine === 'coach' || v.engine === 'ferry' || v.engine === 'ukrail' ? v.r.amount : null,
-      choiceOffered: f.choiceOffered,
-      distanceKm: f.distanceKm,
-      scheduledJourneyHours: f.scheduledJourneyHours,
-      delayRepay15: f.delayRepay15,
-    };
-    return coachBrief(facts);
-  }, [v, f]);
+  const coachFacts = useMemo<CoachFacts>(() => ({
+    mode: f.mode,
+    delayMinutes: f.delayMinutes,
+    pct: v.engine === 'rail' ? v.r.pct : v.engine === 'coach' ? v.r.pct : v.engine === 'ferry' ? v.r.pct : v.engine === 'ukrail' ? v.r.pct : null,
+    amount: v.engine === 'rail' || v.engine === 'coach' || v.engine === 'ferry' || v.engine === 'ukrail' ? v.r.amount : null,
+    choiceOffered: f.choiceOffered,
+    distanceKm: f.distanceKm,
+    scheduledJourneyHours: f.scheduledJourneyHours,
+    delayRepay15: f.delayRepay15,
+  }), [v, f]);
+  const coach = useMemo(() => coachBrief(coachFacts), [coachFacts]);
+  const [retelling, setRetelling] = useState(false);
+  const [retell, setRetell] = useState<string | null>(null);
   const money = fmtAmount(0, ccyOf(f.mode)).replace(/0\.00$/, '');
 
   let headline: string;
@@ -209,6 +210,16 @@ export default function TransportDesk() {
               <li key={i} className="flex items-start gap-1.5 text-[10px] text-[#c9a24e]"><TriangleAlert size={10} className="mt-0.5 shrink-0" aria-hidden />{w}</li>
             ))}</ul>
             <p className="mono text-[7.5px] text-[var(--dim)]">Composed on this device from the cited record · verified {COACH_VERIFIED_AT} · no AI in the verdict — ever · the law stays free</p>
+            {/* Optional edge lane — renders ONLY when built with VITE_COACH_EDGE=1 AND workers/coach is deployed. Off ⇒ nothing here. */}
+            {edgeCoachEnabled() && (
+              <div className="pt-1">
+                <button onClick={() => { setRetelling(true); void edgeRetell(coachFacts).then(r => { setRetelling(false); setRetell(r?.text ?? 'The edge lane is resting — the statute record above stands on its own.'); }); }} disabled={retelling}
+                  className="mono text-[8.5px] uppercase tracking-[0.15em] border border-[rgba(89,213,240,0.4)] text-[var(--cyan)] rounded-lg px-2.5 py-1.5 hover:bg-[rgba(89,213,240,0.08)] disabled:opacity-50 transition-colors">
+                  {retelling ? 'Softening the words…' : 'Re-tell in softer words (edge · free tier)'}
+                </button>
+                {retell !== null && <p className="text-[10.5px] text-[#c3d6dd] leading-relaxed mt-1.5 border-l-2 border-[rgba(89,213,240,0.35)] pl-2">{retell}<span className="block mono text-[7px] text-[var(--dim)] mt-1">Same numbers, softer words — the statute record governs · nothing was stored</span></p>}
+              </div>
+            )}
           </div>
         </details>
       </PopVerdict>

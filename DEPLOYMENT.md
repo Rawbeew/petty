@@ -53,3 +53,22 @@ Set Payment Links back to `''` (surfaces disappear; free law unaffected) → pro
 
 ## 7. What never changes
 The free law stays free. Entitlement is account-based, server-verified, and revocable only by verified Stripe events. No metering, no success fees, no app-store rails, no telemetry beyond the documented opt-in counters.
+
+## 8. Optional: the edge coach lane (free tier, off by default)
+
+Petty ships a deterministic Tier 0 coach ("Why this answer — 20 seconds"). An OPTIONAL opt-in lane re-tells
+it in softer words via Cloudflare Workers AI's free allocation. It is invisible until ALL of the following are true:
+
+1. `wrangler kv namespace create COACH_CACHE` → paste the id into `workers/coach/wrangler.toml`.
+2. `npx wrangler deploy -c workers/coach/wrangler.toml` (owner's Cloudflare account; never an agent's).
+   OR: copy `workers/coach/index.ts` to a Pages project as `/functions/api/coach.ts` for same-origin `/api/coach` (recommended — no CORS, CSP `'self'` already covers it).
+3. Build with `VITE_COACH_EDGE=1` (Pages → Settings → Environment variables, or `.env` at build time).
+
+Until step 3, no button renders and no request is made — verified-only doctrine, same as billing.
+Privacy: only the engine's structured fields (mode/delay/band/amount/distance) ever leave the device. No free text,
+no identifiers. Failures (quota, outage) degrade to the Tier 0 coach automatically; nothing is stored beyond the
+generic generation cache (`gen:*` keys) and per-IP daily counters (`ip:*` keys), both TTL'd in KV.
+
+Limits & cost: Workers AI's free daily allocation (verify current figures at deploy); beyond it the lane
+returns Tier 0 fallback. The only contemplated paid spend is Workers Paid (~$5/mo) lifting limits — nothing else.
+GitHub Actions (public repo) runs unlimited CI minutes for the nightly corpus validator and Pages deploy.
