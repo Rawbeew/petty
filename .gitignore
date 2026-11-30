@@ -15,3 +15,4 @@ shots/
 
 # Internal strategy & audit notes — kept by the owner, never in this repo
 internal/
+artifacts/

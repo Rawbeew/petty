@@ -77,3 +77,22 @@ generic generation cache (`gen:*` keys) and per-IP daily counters (`ip:*` keys),
 - **Free text over the wire is possible but OFF**: enabling it requires (a) explicit per-session consent copy, (b) a redaction pass, (c) a label in the UI ("this text goes to the edge — not private like the rest of Petty") and (d) owner sign-off. Never enable it silently; the on-device lane (Tier 2) is the privacy-correct way to free text.
 - **Cost curve**: free tier ($0) → Workers Paid (~$5/mo, limits largely lift) → per-request fractions of a cent beyond that, with KV cache absorbing repeats. There is no scale cliff.
 - GitHub Actions (public repo): unlimited CI minutes (push/PR gate + nightly corpus validation + Pages deploy), free Dependabot, free CodeQL security scanning.
+
+
+## §9 — Nightly artifact freshness cron (the Firecrawl pattern, on the Altare box)
+`scripts/refresh_briefings.py` re-fetches the authoritative public pages in
+`scripts/briefings-sources.json` (7 keyless-live today; 8 more auto-enable when `FIRECRAWL_API_KEY` is set —
+EUR-Lex/DOT/MoneySmart-class pages sit behind JS/anti-bot challenges and are pinned only via Firecrawl).
+It never writes legal prose: output is a freshness manifest + 2,800-char excerpts + sha256 pins
+(`scripts/briefings.sha256.json`, committed) for downstream brief refreshes with human sign-off.
+
+Suggested crontab on the Altare server (creates alert only on drift):
+```
+23 5 * * *  cd /home/petty/app && FIRECRAWL_API_KEY=<key> python3 scripts/refresh_briefings.py --write >> /var/log/petty-briefings.log 2>&1; rc=$?; [ $rc -ge 2 ] && echo "petty briefings drift/gap (rc=$rc)" | mail -s "Petty briefing drift" ops@yourdomain || true
+```
+Optional upload: `rclone copy artifacts/ai-briefings.json r2:petty-artifacts/ --checksum` after each run.
+
+Known behavior: several registry pages churn bytes nightly (timestamps/tokens). Expect an occasional
+human-glance alert; if a page is pure churn, pin it to the Firecrawl path or move its hash interval from
+nightly to weekly. All drift verdicts require a human before statute text or brief prose changes — that is
+LawFree doctrine, not an inconvenience. With no key set, those 8 sources are SKIPped cleanly (not pinned, never silent).

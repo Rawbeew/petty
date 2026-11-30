@@ -1,0 +1,103 @@
+{
+  "$comment": "Public, authoritative pages Petty leans on. Fetched nightly by scripts/refresh_briefings.py (Firecrawl pattern). Drift = human review + pin bump. NO legal prose is generated here.",
+  "sources": [
+    {
+      "id": "eu261",
+      "regime": "eu_aviation",
+      "role": "statute",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32004R0261",
+      "needs_firecrawl": true
+    },
+    {
+      "id": "eu_rail_1371",
+      "regime": "eu_rail",
+      "role": "statute",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32007R1371",
+      "needs_firecrawl": true
+    },
+    {
+      "id": "eu_coach_181",
+      "regime": "eu_coach",
+      "role": "statute",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32011R0181",
+      "needs_firecrawl": true
+    },
+    {
+      "id": "eu_ferry_1177",
+      "regime": "eu_ferry",
+      "role": "statute",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32010R1177",
+      "needs_firecrawl": true
+    },
+    {
+      "id": "us_dot_airconsumer",
+      "regime": "us_aviation",
+      "role": "agency",
+      "url": "https://www.transportation.gov/airconsumer",
+      "needs_firecrawl": true
+    },
+    {
+      "id": "govuk_cpa_authority",
+      "regime": "uk_aviation",
+      "role": "agency",
+      "url": "https://www.caa.co.uk/passengers/"
+    },
+    {
+      "id": "uk_nationalrail_delayrepay",
+      "regime": "uk_rail",
+      "role": "industry-guidance",
+      "url": "https://www.nationalrail.co.uk/help-and-assistance/compensation-and-refunds/"
+    },
+    {
+      "id": "ng_nerc",
+      "regime": "ng_energy",
+      "role": "regulator",
+      "url": "https://nerc.gov.ng/"
+    },
+    {
+      "id": "ng_fccpc",
+      "regime": "ng_consumer",
+      "role": "regulator",
+      "url": "https://complaints.fccpc.gov.ng/"
+    },
+    {
+      "id": "ng_ncc",
+      "regime": "ng_telecom",
+      "role": "regulator",
+      "url": "https://consumer.ncc.gov.ng/"
+    },
+    {
+      "id": "us_missingmoney",
+      "regime": "us_unclaimed",
+      "role": "registry",
+      "url": "https://www.missingmoney.com",
+      "needs_firecrawl": true
+    },
+    {
+      "id": "uk_mylostaccount",
+      "regime": "uk_unclaimed",
+      "role": "registry",
+      "url": "https://www.mylostaccount.org.uk"
+    },
+    {
+      "id": "ca_bank_unclaimed",
+      "regime": "ca_unclaimed",
+      "role": "registry",
+      "url": "https://www.unclaimedproperties.bankofcanada.ca/",
+      "needs_firecrawl": true
+    },
+    {
+      "id": "au_moneysmart_unclaimed",
+      "regime": "au_unclaimed",
+      "role": "registry",
+      "url": "https://moneysmart.gov.au/find-unclaimed-money",
+      "needs_firecrawl": true
+    },
+    {
+      "id": "uk_railombudsman",
+      "regime": "uk_rail",
+      "role": "ombudsman",
+      "url": "https://www.railombudsman.org"
+    }
+  ]
+}
