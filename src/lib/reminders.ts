@@ -3,6 +3,7 @@
  * Text only (localStorage via safeStorage). Honestly labeled: this list does not notify;
  * it is checked by the human it belongs to. */
 import { safeGet, safeSet } from './safeStorage';
+import { asRecord } from './json';
 
 export type ReminderSource = 'deposit' | 'complaint' | 'manual';
 export interface Reminder {
@@ -26,12 +27,6 @@ const readStats = (): ClockStats => {
     if (o === null) return { watched: 0, beaten: 0, deleted: 0 };
     return { watched: Number(o['watched']) || 0, beaten: Number(o['beaten']) || 0, deleted: Number(o['deleted']) || 0 };
   } catch { return { watched: 0, beaten: 0, deleted: 0 }; }
-};
-const asRecord = (v: unknown): Record<string, unknown> | null => {
-  if (typeof v !== 'object' || v === null) return null;
-  const out: Record<string, unknown> = {};
-  for (const [k, val] of Object.entries(v)) out[k] = val;
-  return out;
 };
 export const getClockStats = (): ClockStats => readStats();
 const bumpStats = (kind: keyof ClockStats): void => {

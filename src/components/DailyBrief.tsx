@@ -7,6 +7,7 @@ import { DAILY_BRIEFS } from '../data/dailyBriefs';
 import { selectWeightedIndex, recordEngagement, tunedLabel, DEBRIEF_LANE_MAP } from '../lib/bandit';
 import { safeGet, safeSet } from '../lib/safeStorage';
 import type { ViewId } from '../App';
+import { asRecord } from '../lib/json';
 
 const STREAK_KEY = 'petty.brief.v1';
 const HIDDEN_KEY = 'petty.brief.hidden';
@@ -37,12 +38,6 @@ interface Streak { total: number; run: number; last: string }
 const todayISO = (): string => new Date().toISOString().slice(0, 10);
 const yesterdayISO = (): string => { const d = new Date(); d.setDate(d.getDate() - 1); return d.toISOString().slice(0, 10); };
 
-const asRecord = (v: unknown): Record<string, unknown> | null => {
-  if (typeof v !== 'object' || v === null) return null;
-  const out: Record<string, unknown> = {};
-  for (const [k, val] of Object.entries(v)) out[k] = val;
-  return out;
-};
 const readStreak = (): Streak => {
   const raw = safeGet(STREAK_KEY);
   if (!raw) return { total: 0, run: 0, last: '' };

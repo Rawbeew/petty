@@ -10,6 +10,7 @@
  * inspectable exception the owner asked for — improvement loops need a signal, ours is counts. */
 import { safeGet, safeSet } from './safeStorage';
 import { isSupabaseConfigured, supabase } from './supabase';
+import { asRecord } from './json';
 
 export const TELEMETRY_EVENTS = [
   'app_open', 'view_radar', 'view_guard', 'view_recover', 'view_vault',
@@ -24,12 +25,6 @@ const LAST_SENT_KEY = 'petty.telemetry.lastSent';
 export const isTelemetryEnabled = (): boolean => safeGet(OPTIN_KEY) === '1';
 export const setTelemetryEnabled = (on: boolean): void => { safeSet(OPTIN_KEY, on ? '1' : '0'); };
 
-const asRecord = (v: unknown): Record<string, unknown> | null => {
-  if (typeof v !== 'object' || v === null) return null;
-  const out: Record<string, unknown> = {};
-  for (const [k, val] of Object.entries(v)) out[k] = val;
-  return out;
-};
 
 export interface TelemetrySnapshot { day: string; counters: Record<string, number> }
 const todayBucket = (): { day: string } => ({ day: new Date().toISOString().slice(0, 10) });

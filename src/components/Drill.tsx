@@ -7,13 +7,8 @@ import { SectionHeader } from './ui/SectionHeader';
 import { cx } from '../lib/ui';
 import { DRILL, preferredLevel, daySeed } from '../data/drill';
 import { safeGet, safeSet } from '../lib/safeStorage';
+import { asRecord } from '../lib/json';
 
-const asRecord = (v: unknown): Record<string, unknown> | null => {
-  if (typeof v !== 'object' || v === null) return null;
-  const out: Record<string, unknown> = {};
-  for (const [k, val] of Object.entries(v)) out[k] = val;
-  return out;
-};
 const KEY = 'petty.drill.v1';
 interface DrillStats { total: number; correct: number; run: number; bestRun: number; recent: number[] }
 const readStats = (): DrillStats => {

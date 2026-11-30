@@ -4,18 +4,13 @@
  * Weights cap at 12 (never lock anyone into a lane); everything is erased by clearing site data.
  * Deterministic per day given the same weights — you can predict tomorrow's brief from today's taps. */
 import { safeGet, safeSet } from './safeStorage';
+import { asRecord } from './json';
 
 const KEY = 'petty.bandit.v1';
 const CAP = 12;
 interface Bandit { weights: Record<string, number>; engaged: number }
 const empty = (): Bandit => ({ weights: {}, engaged: 0 });
 
-const asRecord = (v: unknown): Record<string, unknown> | null => {
-  if (typeof v !== 'object' || v === null) return null;
-  const out: Record<string, unknown> = {};
-  for (const [k, val] of Object.entries(v)) out[k] = val;
-  return out;
-};
 
 export const readBandit = (): Bandit => {
   const raw = safeGet(KEY);
