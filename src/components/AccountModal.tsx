@@ -6,6 +6,12 @@ import { isSupabaseConfigured, sendMagicLink, signOut, getCurrentUser, onAuthCha
 import { syncNow, claimSeat, getLastSyncAt, type SyncResult } from '../lib/sync';
 
 export default function AccountModal({ onClose }: { onClose: () => void }) {
+  /* Escape closes — same contract as TermsModal, RadarView drawer and the Navbar dropdown. */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); };
+  }, [onClose]);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true); /* async bootstrap only */
   const [email, setEmail] = useState('');
