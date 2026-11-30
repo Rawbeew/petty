@@ -79,6 +79,8 @@ generic generation cache (`gen:*` keys) and per-IP daily counters (`ip:*` keys),
 - GitHub Actions (public repo): unlimited CI minutes (push/PR gate + nightly corpus validation + Pages deploy), free Dependabot, free CodeQL security scanning.
 
 
+Related analyst tool: `scripts/webcrawl.py` — robots-respecting search+fetch → markdown/JSON (Google CSE / Brave keys, keyless Wikipedia full-text fallback). Discovery only.
+
 ## §9 — Nightly artifact freshness cron (the Firecrawl pattern, on the Altare box)
 `scripts/refresh_briefings.py` re-fetches the authoritative public pages in
 `scripts/briefings-sources.json` (7 keyless-live today; 8 more auto-enable when `FIRECRAWL_API_KEY` is set —
