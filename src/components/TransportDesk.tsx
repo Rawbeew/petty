@@ -3,6 +3,7 @@ import { Train, Bus, Ship, TriangleAlert, FileText, Printer, ListChecks, ShieldA
 import { SectionHeader } from './ui/SectionHeader';
 import { PopVerdict } from './ui/Motion';
 import { cx, downloadText } from '../lib/ui';
+import { coachBrief, COACH_VERIFIED_AT, type CoachFacts } from '../lib/coach';
 import { printDocument } from '../lib/print';
 import {
   euRailComp, euCoachComp, euFerryComp, ukDelayRepay, gapCard, transportRouting, transportDemandLetter, fmtAmount, TRANSPORT_VERIFIED_AT,
@@ -63,6 +64,20 @@ export default function TransportDesk() {
     }
   }, [f]);
   const routing = useMemo(() => transportRouting(f.mode), [f.mode]);
+  /* Tier 0 coach — deterministic, cited, zero-network. Composes FROM the engine output. */
+  const coach = useMemo(() => {
+    const facts: CoachFacts = {
+      mode: f.mode,
+      delayMinutes: f.delayMinutes,
+      pct: v.engine === 'rail' ? v.r.pct : v.engine === 'coach' ? v.r.pct : v.engine === 'ferry' ? v.r.pct : v.engine === 'ukrail' ? v.r.pct : null,
+      amount: v.engine === 'rail' || v.engine === 'coach' || v.engine === 'ferry' || v.engine === 'ukrail' ? v.r.amount : null,
+      choiceOffered: f.choiceOffered,
+      distanceKm: f.distanceKm,
+      scheduledJourneyHours: f.scheduledJourneyHours,
+      delayRepay15: f.delayRepay15,
+    };
+    return coachBrief(facts);
+  }, [v, f]);
   const money = fmtAmount(0, ccyOf(f.mode)).replace(/0\.00$/, '');
 
   let headline: string;
@@ -184,6 +199,18 @@ export default function TransportDesk() {
         <ul className="mt-3 space-y-1.5">{checklist.map((c, i) => (
           <li key={i} className="flex items-start gap-2 text-[11px] text-[#c9cddb]"><ListChecks size={11} className="text-[var(--cyan)] mt-0.5 shrink-0" aria-hidden />{c}</li>
         ))}</ul>
+        {/* Tier 0 coach — "why in 20 seconds": plain words, same statute, provenance printed. Never a model verdict. */}
+        <details className="mt-3 rounded-xl border border-[rgba(89,213,240,0.25)] bg-[rgba(89,213,240,0.04)] group">
+          <summary className="cursor-pointer list-none px-3 py-2 flex items-center justify-between gap-3 text-[10px] mono tracking-[0.2em] uppercase text-[var(--cyan)]">Why this answer — 20 seconds<span className="text-[var(--dim)] text-[9px]">cited, on-device</span></summary>
+          <div className="px-3 pb-3 space-y-1.5 border-t border-[rgba(89,213,240,0.15)] pt-2">
+            <p className="font-display text-[13px] text-[#d8ecf4]">{coach.headline}</p>
+            <p className="text-[10.5px] text-[#b9c4d6] leading-relaxed">{coach.why}</p>
+            <ul className="space-y-1">{coach.watch.map((w, i) => (
+              <li key={i} className="flex items-start gap-1.5 text-[10px] text-[#c9a24e]"><TriangleAlert size={10} className="mt-0.5 shrink-0" aria-hidden />{w}</li>
+            ))}</ul>
+            <p className="mono text-[7.5px] text-[var(--dim)]">Composed on this device from the cited record · verified {COACH_VERIFIED_AT} · no AI in the verdict — ever · the law stays free</p>
+          </div>
+        </details>
       </PopVerdict>
 
       {/* where the complaint goes if they ignore you */}
