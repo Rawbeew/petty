@@ -84,6 +84,7 @@ generic generation cache (`gen:*` keys) and per-IP daily counters (`ip:*` keys),
 `scripts/briefings-sources.json` (7 keyless-live today; 8 more auto-enable when `FIRECRAWL_API_KEY` is set —
 EUR-Lex/DOT/MoneySmart-class pages sit behind JS/anti-bot challenges and are pinned only via Firecrawl).
 It never writes legal prose: output is a freshness manifest + 2,800-char excerpts + sha256 pins
+(pin scope: first 8 KiB of normalized text — registry pages churn their tails nightly)
 (`scripts/briefings.sha256.json`, committed) for downstream brief refreshes with human sign-off.
 
 Suggested crontab on the Altare server (creates alert only on drift):
@@ -92,7 +93,8 @@ Suggested crontab on the Altare server (creates alert only on drift):
 ```
 Optional upload: `rclone copy artifacts/ai-briefings.json r2:petty-artifacts/ --checksum` after each run.
 
-Known behavior: several registry pages churn bytes nightly (timestamps/tokens). Expect an occasional
-human-glance alert; if a page is pure churn, pin it to the Firecrawl path or move its hash interval from
-nightly to weekly. All drift verdicts require a human before statute text or brief prose changes — that is
+Known behavior: several registry pages churn bytes nightly (verified empirically, 2026-11-30:
+mylostaccount/nationalrail/railombudsman full-page hashes changed between same-day fetches; head-8KiB pins were
+stable 3/4). `ng_ncc` is flagged `volatile` — its drift prints WARN and can never trip exit 2 by itself. Any page
+found flapping head-pins belongs in the Firecrawl path or gets its own `volatile` flag. All drift verdicts require a human before statute text or brief prose changes — that is
 LawFree doctrine, not an inconvenience. With no key set, those 8 sources are SKIPped cleanly (not pinned, never silent).

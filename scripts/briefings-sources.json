@@ -64,7 +64,8 @@
       "id": "ng_ncc",
       "regime": "ng_telecom",
       "role": "regulator",
-      "url": "https://consumer.ncc.gov.ng/"
+      "url": "https://consumer.ncc.gov.ng/",
+      "volatile": true
     },
     {
       "id": "us_missingmoney",

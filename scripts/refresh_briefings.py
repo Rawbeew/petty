@@ -58,14 +58,15 @@ def main() -> int:
             failed += 1
             continue
         text = normalize(raw)
-        h = sha(text)
+        h = sha(text[:8192])  # pin the stable 8 KiB skeleton — dynamic bytes live in the tail
         old = pins.get(src['id'])
-        state = 'STABLE' if old == h else ('NEW  ' if old is None else 'DRIFT')
-        if old is not None and old != h:
+        vol = bool(src.get('volatile'))
+        state = 'STABLE' if old == h else ('NEW  ' if old is None else ('WARN ' if vol else 'DRIFT'))
+        if old is not None and old != h and not vol:
             drift += 1
-        print(f"{state} {src['id']:28} sha256={h[:12]} bytes={len(text)}")
+        print(f"{state} {src['id']:28} sha256={h[:12]} bytes={len(text)}{' (volatile — WARN only)' if vol else ''}")
         results.append({'id': src['id'], 'url': src['url'], 'role': src['role'], 'regime': src['regime'],
-                        'sha256': h, 'bytes': len(text), 'excerpt': text[:2800]})
+                        'sha256': h, 'pin_scope': 'first_8kib_normalized', 'volatile': bool(src.get('volatile')), 'bytes': len(text), 'excerpt': text[:2800]})
     if write:
         os.makedirs(ARTIFACT_DIR, exist_ok=True)
         new_pins = {r['id']: r['sha256'] for r in results}
