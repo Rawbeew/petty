@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Gift, Link2, Copy, Check, Crown } from 'lucide-react';
 import { getPlan, giftTrialStatus } from '../config/billing';
 import { isSupabaseConfigured } from '../lib/supabase';
-import { GIFT_DAYS, GIFT_TIERS, mintGiftToken, recordMintedGift, listMintedGifts, registerMint, giftLink, type MintedGift, type GiftDays, type GiftTier } from '../lib/gift';
+import { GIFT_DAYS, GIFT_TIERS, tierMintable, entitledTier, mintGiftToken, recordMintedGift, listMintedGifts, registerMint, giftLink, cachedTrialTier, type MintedGift, type GiftDays, type GiftTier } from '../lib/gift';
 
 export default function GiftPanel() {
   const plan = getPlan();
@@ -15,7 +15,10 @@ export default function GiftPanel() {
   const [minted, setMinted] = useState<MintedGift[]>(() => listMintedGifts());
   const [copied, setCopied] = useState(false);
   const [shareNote, setShareNote] = useState<string | null>(null);
+  const held = plan === 'household' ? (entitledTier() ?? 'premium') : null; /* paid but tier untracked → premium default */
+  const mintable = tierMintable(held);
   const [tier, setTier] = useState<GiftTier>('premium');
+  const giftTierNow = cachedTrialTier();
   const [days, setDays] = useState<GiftDays>(() => {
     try {
       const n = Number(window.localStorage.getItem('petty.gift.days'));
@@ -60,7 +63,7 @@ export default function GiftPanel() {
             <h2 className="font-display text-base mt-0.5">Their week, their month, their recovery — you pick how long. One link.</h2>
           </div>
         </div>
-        {trialActive && <span className="chip chip-gold"><Crown size={10} />GIFT ACTIVE</span>}
+        {trialActive && <span className="chip chip-gold"><Crown size={10} />GIFT · {giftTierNow?.toUpperCase() ?? 'PREMIUM'} ACTIVE</span>}
       </div>
 
       {plan === 'household' ? (
@@ -68,16 +71,16 @@ export default function GiftPanel() {
           <p className="text-[11px] text-[var(--dim)] mt-3 leading-relaxed">You verified Premium on this account. Pick how long the gift lasts, mint one link, and hand it to a household member — their account, their sign-in. One claim per link, binding their account server-side for exactly the days you chose; self-gifts don’t bind. Clearing site data on their device changes nothing — the grant lives on the account now.</p>
           <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Subscription tier to gift">
             {GIFT_TIERS.map(t => {
-              const live = t === 'premium';
+              const live = mintable.includes(t);
               return (
                 <button key={t} onClick={() => { if (live) setTier(t); }} disabled={!live} aria-pressed={tier === t}
-                  title={live ? 'Premium gift — live today' : 'Team/Org gifting unlocks when subscription-tier entitlement is server-tracked (accounts first)'}
+                  title={live ? `You hold ${held} — minting ${t} gifts` : t === 'premium' ? '' : `Holds ${t.toUpperCase()} to mint ${t.toUpperCase()} gifts — upgrade your plan first`}
                   className={`rounded-lg border px-3 py-1.5 mono text-[9px] tracking-[0.15em] uppercase transition-colors ${!live ? 'border-[var(--line)] text-[var(--faint)] opacity-60 cursor-not-allowed' : tier === t ? 'border-[var(--gold)] bg-[rgba(242,193,78,0.12)] text-[var(--gold)]' : 'border-[var(--line2)] text-[var(--dim)] hover:text-[var(--ink)]'}`}>
-                  {t}{!live && <span className="block text-[6.5px] tracking-[0.1em]">soon</span>}
+                  {t}
                 </button>
               );
             })}
-            <span className="mono text-[7px] text-[var(--faint)] ml-1">tier wired · team/org light up with billing</span>
+            <span className="mono text-[7px] text-[var(--faint)] ml-1">minting follows the plan you hold{giftTierNow !== null ? ` · your gifted tier: ${giftTierNow}` : ''}</span>
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Gift duration in days">
             {GIFT_DAYS.map(d => (

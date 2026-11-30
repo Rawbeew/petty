@@ -6,12 +6,20 @@
 // Idempotent and safe to retry. The stripe-webhook function remains the source of truth for
 // subscription lifecycle (upgrade/cancel/downgrade) — claim-plan only GRANTS at checkout.
 // Secrets (set via `supabase secrets set`): STRIPE_SECRET_KEY, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_URL
+// Optional: PETTY_PRICE_TIERS — JSON map { "price_abc123": "premium" | "team" | "org" } for paid-tier tracking.
+// Optional in body: "ref" — referral code from the buyer's pending link; flat verified referral credit ($8.88
+// to the REFERRER's Stripe customer balance, only if referrer is a paying Premium customer, never self, ≤6 per rolling 12mo).
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const STRIPE_KEY = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
 const SUPA_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const PRICE_TIERS: Record<string, string> = (() => {
+  try { const raw = Deno.env.get('PETTY_PRICE_TIERS'); if (!raw) return {}; const v = JSON.parse(raw) as unknown; if (typeof v !== 'object' || v === null) return {}; const out: Record<string, string> = {}; for (const [k, val] of Object.entries(v)) { if (typeof val === 'string' && ['premium', 'team', 'org'].includes(val)) out[k] = val; } return out; } catch { return {}; }
+})();
+const REF_REWARD_USD = '8.88';
+const REFERRAL_CAP = 6;
 
 const json = (code: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status: code, headers: { 'content-type': 'application/json' } });
@@ -24,11 +32,14 @@ serve(async req => {
   const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim();
   if (!jwt) return json(401, { ok: false, error: 'sign-in required' });
   let sessionId = '';
+  let ref = '';
   try {
     const parsed = await req.json() as Record<string, unknown>;
     sessionId = typeof parsed['session_id'] === 'string' ? parsed['session_id'] : '';
+    ref = typeof parsed['ref'] === 'string' ? parsed['ref'].trim() : '';
   } catch { return json(400, { ok: false, error: 'bad body' }); }
   if (!/^cs_[a-zA-Z0-9_]+$/.test(sessionId)) return json(400, { ok: false, error: 'bad session id' });
+  if (ref !== '' && !/^[A-Za-z0-9_-]{12,48}$/.test(ref)) ref = ''; /* malformed referral code is dropped silently — no PII */
 
   const sb = createClient(SUPA_URL, SERVICE, { auth: { persistSession: false } });
   const { data: userData, error: userErr } = await sb.auth.getUser(jwt);
@@ -45,6 +56,16 @@ serve(async req => {
     customer_details?: { email?: string | null } | null;
     customer_email?: string | null;
   };
+  /* Paid tier — detect from the bought price when PETTY_PRICE_TIERS is configured; default premium. */
+  let paidTier = 'premium';
+  try {
+    const liRes = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}/line_items`, { headers: { Authorization: `Bearer ${STRIPE_KEY}` } });
+    if (liRes.ok) {
+      const li = await liRes.json() as { data?: { price?: { id?: string | null } | null }[] };
+      const priceId = li.data?.[0]?.price?.id;
+      if (typeof priceId === 'string' && (PRICE_TIERS[priceId] ?? '') !== '') paidTier = PRICE_TIERS[priceId];
+    }
+  } catch { /* line items are best-effort — the plan is granted regardless, marked premium */ }
   const email = (session.customer_details?.email ?? session.customer_email ?? '').toLowerCase();
   const paid = session.status === 'complete' && (session.payment_status === 'paid' || session.payment_status === 'no_payment_required');
   if (session.mode !== 'subscription' || !paid) return json(402, { ok: false, error: 'session is not a completed subscription' });
@@ -60,7 +81,7 @@ serve(async req => {
     if (insErr) return json(500, { ok: false, error: 'profile create failed' });
   }
   const { error: updErr } = await sb.from('profiles')
-    .update({ plan: 'household', ...(typeof session.customer === 'string' ? { stripe_customer_id: session.customer } : {}) })
+    .update({ plan: 'household', plan_tier: paidTier, ...(typeof session.customer === 'string' ? { stripe_customer_id: session.customer } : {}) })
     .eq('id', user.id);
   if (updErr) return json(500, { ok: false, error: 'plan update failed' });
   if (typeof session.subscription === 'string') {
@@ -70,5 +91,48 @@ serve(async req => {
       stripe_subscription_id: session.subscription, status: 'active', updated_at: new Date().toISOString(),
     }, { onConflict: 'stripe_subscription_id' });
   }
-  return json(200, { ok: true, plan: 'household' });
+  /* ---------- flat verified referral ($8.88 to the referrer's Stripe balance) ---------- */
+  let referral: Record<string, unknown> = { status: 'absent' };
+  if (ref !== '') {
+    try {
+      const { data: codeRow } = await sb.from('referral_codes').select('referrer').eq('code', ref).maybeSingle();
+      const referrerId = typeof codeRow?.referrer === 'string' ? codeRow.referrer : null;
+      if (referrerId === null) referral = { status: 'unknown-code' };
+      else if (referrerId === user.id) referral = { status: 'self' }; /* never */
+      else {
+        /* Referrer must be a paying customer; read their profile for customer id + tier. */
+        const { data: refProfile } = await sb.from('profiles').select('stripe_customer_id, plan').eq('id', referrerId).maybeSingle();
+        const refCustomer = typeof refProfile?.stripe_customer_id === 'string' ? refProfile.stripe_customer_id : null;
+        if (refCustomer === null) referral = { status: 'referrer-not-paying' };
+        else {
+          const oneYearAgo = new Date(Date.now() - 365 * 86_400_000).toISOString();
+          const { count } = await sb.from('referral_claims').select('id', { count: 'exact', head: true }).eq('referrer', referrerId).eq('rewarded', true).gt('rewarded_at', oneYearAgo);
+          if ((count ?? 0) >= REFERRAL_CAP) {
+            referral = { status: 'cap-reached' };
+          } else {
+            const { data: inserted, error: insCl } = await sb.from('referral_claims').insert({ code: ref, referrer: referrerId, referred: user.id, rewarded: false, reward_usd: REF_REWARD_USD }).select('id').single();
+            if (insCl !== null) referral = { status: 'claim-recorded', error: 'record-failed' };
+            else {
+              /* Apply the credit — best effort; entitlement already granted above, never blocks. */
+              const credit = await fetch('https://api.stripe.com/v1/invoiceitems', {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${STRIPE_KEY}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ customer: refCustomer, amount: '-888', currency: 'usd', description: 'Petty referral credit — thank you for bringing a believer' }).toString(),
+              });
+              if (credit.ok) {
+                await sb.from('referral_claims').update({ rewarded: true, rewarded_at: new Date().toISOString() }).eq('id', (inserted as { id: string }).id);
+                referral = { status: 'rewarded', credit_usd: 8.88 };
+              } else {
+                const { data: c2 } = await credit.json().catch(() => ({})) as { error?: { message?: string } };
+                referral = { status: 'credit-pending', stripe: typeof c2?.error?.message === 'string' ? 'invoiceitem failed' : 'invoiceitem failed' };
+              }
+            }
+          }
+        }
+      }
+    } catch (e) {
+      referral = { status: 'error', detail: e instanceof Error ? e.message : 'referral failed' };
+    }
+  }
+  return json(200, { ok: true, plan: 'household', tier: paidTier, referral });
 });

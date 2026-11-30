@@ -60,6 +60,17 @@ export const fetchServerTrial = async (): Promise<number | null> => {
 };
 
 /** Plan read from the server — RLS lets the owner read their own row only. */
+export type EntitlementTier = 'premium' | 'team' | 'org' | null;
+/** Paid tier of the owning profile — RLS own-row. null when accounts are off/unreadable. */
+export const fetchServerTier = async (): Promise<EntitlementTier> => {
+  const sb = supabase();
+  if (!sb) return null;
+  const { data, error } = await sb.from('profiles').select('plan_tier').maybeSingle();
+  if (error || typeof data !== 'object' || data === null) return null;
+  const t: unknown = Reflect.get(data, 'plan_tier');
+  return t === 'premium' || t === 'team' || t === 'org' ? t : null;
+};
+
 export const fetchServerPlan = async (): Promise<'free' | 'household' | null> => {
   const sb = supabase();
   if (!sb) return null;
@@ -72,7 +83,7 @@ export const fetchServerPlan = async (): Promise<'free' | 'household' | null> =>
 export type ClaimResult = 'verified' | 'auth-required' | 'unavailable' | 'rejected';
 
 /** Bind a paid Stripe Checkout session to this account (called when ?billing=household&session_id=… lands). */
-export const claimHouseholdPlan = async (sessionId: string): Promise<{ status: ClaimResult; detail?: string }> => {
+export const claimHouseholdPlan = async (sessionId: string, ref?: string): Promise<{ status: ClaimResult; detail?: string; referral?: string }> => {
   const sb = supabase();
   if (!sb) return { status: 'unavailable' };
   const { data: { session } } = await sb.auth.getSession();
@@ -82,13 +93,15 @@ export const claimHouseholdPlan = async (sessionId: string): Promise<{ status: C
     const res = await fetch(`${url}/functions/v1/claim-plan`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ session_id: sessionId }),
+      body: JSON.stringify({ session_id: sessionId, ...(typeof ref === 'string' && ref !== '' ? { ref } : {}) }),
     });
     const raw: unknown = await res.json().catch(() => ({}));
     const body = typeof raw === 'object' && raw !== null ? raw : {};
     const ok = 'ok' in body && body.ok === true;
     const err = 'error' in body && typeof body.error === 'string' ? body.error : undefined;
-    if (res.ok && ok) return { status: 'verified' };
+    const refRaw: unknown = 'referral' in body && typeof body.referral === 'object' && body.referral !== null ? Reflect.get(body.referral, 'status') : undefined;
+    const referral = typeof refRaw === 'string' ? refRaw : undefined;
+    if (res.ok && ok) return { status: 'verified', ...(referral !== undefined ? { referral } : {}) };
     return { status: 'rejected', detail: err ?? `HTTP ${res.status}` };
   } catch (e) {
     return { status: 'unavailable', detail: e instanceof Error ? e.message : 'network' };

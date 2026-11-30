@@ -74,7 +74,7 @@ export const COUNTRY_PACKS: CountryPack[] = [
     G('DOT 14 CFR Part 260 — checked-bag fee refunds', 'luggage', 'https://www.transportation.gov/airconsumer', 'monthly',
       'bot-walled', '403 from build network — browsers render fine; statute wired deterministically in Comeuppance'),
   ]},
-  { code: 'GB', name: 'United Kingdom', tier: 'launch', flag: '🇬🇧', currency: 'GBP', ppp: 0.68, regulators: [
+  { code: 'GB', name: 'United Kingdom', tier: 'launch', flag: '🇬🇧', currency: 'GBP', ppp: 0.664, /* WB ICP 2024 — verified 2026-11-29 */ regulators: [
     G('FSA — food alerts (API)', 'health', 'https://data.food.gov.uk/food-alerts', 'weekly',
       'wired', 'OGL v3 · CORS-open, keyless · wired in Side-Eye + Receipts scanner · server search broken upstream (returns 0) — we client-filter', 'https://data.food.gov.uk/food-alerts/id.json?_sort=-created'),
     G('MHRA — drug & device alerts', 'health', 'https://www.gov.uk/drug-device-alerts', 'weekly',
@@ -100,7 +100,7 @@ export const COUNTRY_PACKS: CountryPack[] = [
     G('Rail Ombudsman — Delay Repay escalation', 'luggage', 'https://www.railombudsman.org/', 'monthly',
       'portal', 'Verified 200 (2026-11-29) · operator first (claim usually ≤28 days) → Ombudsman after 40 working days/deadlock · free, binding on operator, ≤ £2,500 · Delay Repay is an NRCoT scheme, NOT a statute · TfL journeys excluded (London TravelWatch)'),
   ]},
-  { code: 'CA', name: 'Canada', tier: 'launch', flag: '🇨🇦', currency: 'CAD', ppp: 1.17, regulators: [
+  { code: 'CA', name: 'Canada', tier: 'launch', flag: '🇨🇦', currency: 'CAD', ppp: 1.150, /* WB ICP 2024 — verified 2026-11-29 */ regulators: [
     G('CFIA & Health Canada — recalls', 'health', 'https://recalls-rappels.canada.ca', 'weekly',
       'portal', 'Page verified 200 · no keyless JSON/GeoJSON feed published; EFT 404s · not wired'),
     G('ECCC — weather alerts (GeoMet)', 'weather', 'https://weather.gc.ca', 'realtime',
@@ -115,7 +115,7 @@ export const COUNTRY_PACKS: CountryPack[] = [
     G('Canadian Transportation Agency — VIA Rail disputes', 'luggage', 'https://otc-cta.gc.ca/eng', 'monthly',
       'unverifiable', 'Timeout from build network 2026-11-29 (000) — loads in browsers · NO fixed compensation schedule for VIA Rail; APPR is aviation-only'),
   ]},
-  { code: 'AU', name: 'Australia', tier: 'launch', flag: '🇦🇺', currency: 'AUD', ppp: 1.40, regulators: [
+  { code: 'AU', name: 'Australia', tier: 'launch', flag: '🇦🇺', currency: 'AUD', ppp: 1.367, /* WB ICP 2024 — verified 2026-11-29 */ regulators: [
     G('TGA — recalls & safety alerts', 'health', 'https://www.tga.gov.au/safety/alerts-and-recalls', 'weekly',
       'unverifiable', 'Akamai edge refused TCP from build network 2026-11-26 (000) — re-verify from AU vantage; no JSON/CORS API evident'),
     G('FSANZ — food standards', 'health', 'https://www.foodstandards.gov.au', 'weekly',
@@ -134,7 +134,7 @@ export const COUNTRY_PACKS: CountryPack[] = [
     G('Montreal 1999 — baggage (aviation consumer protections)', 'luggage', 'https://www.infrastructure.gov.au/infrastructure-transport-vehicles/aviation/aviation-consumer-protections', 'monthly',
       'unverifiable', 'Page exists per gov publications; Akamai refused TCP from build network 2026-11-26 (000); Montreal wired deterministically in Comeuppance'),
   ]},
-  { code: 'EU', name: 'European Union', tier: 'launch', flag: '🇪🇺', currency: 'EUR', ppp: 0.65, regulators: [
+  { code: 'EU', name: 'European Union', tier: 'launch', flag: '🇪🇺', currency: 'EUR', ppp: 0.65, /* euro-area member 2024 ICP spans 0.39–0.82; 0.65 is the GDP-weighted blend — revisit on WB annual refresh; reference-only line */ regulators: [
     G('EU Safety Gate — dangerous non-food products', 'health', 'https://ec.europa.eu/safety-gate-alerts/', 'weekly',
       'portal', 'Verified 200 (2026-11-26) · no keyless machine API published — portal framing only; open in a browser'),
     G('RASFF — food & feed alerts', 'health', 'https://food.ec.europa.eu/safety/rasff-food-and-feed-safety-alerts_en', 'weekly',

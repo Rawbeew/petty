@@ -4,7 +4,7 @@
  * NOTHING — sign in and both are re-read from the row. Local-only grants do not exist here.
  * One claim per link · minter-picked duration (1–180d) · self-gifts rejected server-side · minting requires verified Premium. */
 import { safeGet, safeSet, safeRemove } from './safeStorage';
-import { supabase, supabaseUrl, fetchServerTrial, isSupabaseConfigured, getCurrentUser } from './supabase';
+import { supabase, supabaseUrl, fetchServerTrial, fetchServerTier, isSupabaseConfigured, getCurrentUser } from './supabase';
 
 const TRIAL_KEY = 'petty.gift.trial';
 const MINTED_KEY = 'petty.gifts.v1';
@@ -61,7 +61,16 @@ export const registerMint = async (token: string, days: GiftDays, tier: GiftTier
   const { error } = await sb.from('gifts').insert({ token, created_by: user.id, days, tier });
   return error ? 'failed' : 'registered';
 };
-export const cacheTrialUntil = (untilMs: number): void => { safeSet(TRIAL_KEY, JSON.stringify({ until: untilMs })); };
+const ENTITLEMENT_KEY = 'petty.entitlement.tier';
+export const cacheEntitlementTier = (tier: GiftTier | null): void => { if (tier === null) safeRemove(ENTITLEMENT_KEY); else safeSet(ENTITLEMENT_KEY, tier); };
+/** Lowest tier the device can vouch for locally — 'premium' by default when paid. Server is the truth. */
+export const entitledTier = (): GiftTier | null => { const t = safeGet(ENTITLEMENT_KEY); return t === 'premium' || t === 'team' || t === 'org' ? t : null; };
+export const tierMintable = (held: GiftTier | null): GiftTier[] => (held === 'org' ? ['premium', 'team', 'org'] : held === 'team' ? ['premium', 'team'] : ['premium']);
+export const cacheTrialUntil = (untilMs: number): void => {
+  const rawTier = safeGet('petty.gift.tier');
+  const tier = isGiftTier(rawTier) ? rawTier : 'premium';
+  safeSet(TRIAL_KEY, JSON.stringify({ until: untilMs, tier }));
+};
 export const cachedTrialUntil = (): number | null => {
   const raw = safeGet(TRIAL_KEY);
   if (!raw) return null;
@@ -69,6 +78,15 @@ export const cachedTrialUntil = (): number | null => {
     const v: unknown = JSON.parse(raw);
     const until: unknown = typeof v === 'object' && v !== null ? Reflect.get(v, 'until') : undefined;
     return typeof until === 'number' && Number.isFinite(until) ? until : null;
+  } catch { return null; }
+};
+export const cachedTrialTier = (): GiftTier | null => {
+  const raw = safeGet(TRIAL_KEY);
+  if (!raw) return null;
+  try {
+    const v: unknown = JSON.parse(raw);
+    const t: unknown = typeof v === 'object' && v !== null ? Reflect.get(v, 'tier') : undefined;
+    return isGiftTier(t) ? t : null;
   } catch { return null; }
 };
 export const clearCachedTrial = (): void => { safeRemove(TRIAL_KEY); };
@@ -99,6 +117,7 @@ export const claimGift = async (token: string): Promise<{ status: GiftClaimResul
       const until = Date.parse(body['plan_trial_until']);
       const days = typeof body['days'] === 'number' ? body['days'] : undefined;
       const tier = isGiftTier(body['tier']) ? body['tier'] : undefined;
+      if (typeof body['tier'] === 'string' && isGiftTier(body['tier'])) safeSet('petty.gift.tier', body['tier']);
       if (Number.isFinite(until)) cacheTrialUntil(until);
       clearPendingGift();
       return { status: 'claimed', ...(Number.isFinite(until) ? { trialUntil: until } : {}), ...(days !== undefined ? { days } : {}), ...(tier !== undefined ? { tier } : {}) };
@@ -115,8 +134,9 @@ export const claimGift = async (token: string): Promise<{ status: GiftClaimResul
 export const refreshEntitlementFromServer = async (): Promise<void> => {
   if (!isSupabaseConfigured()) return;
   const user = await getCurrentUser();
-  if (!user) { clearCachedTrial(); return; }
-  const until = await fetchServerTrial();
+  if (!user) { clearCachedTrial(); cacheEntitlementTier(null); return; }
+  const [until, tier] = await Promise.all([fetchServerTrial(), fetchServerTier()]);
+  cacheEntitlementTier(tier);
   if (until !== null && until > Date.now()) cacheTrialUntil(until);
   else clearCachedTrial();
 };

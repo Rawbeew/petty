@@ -17,6 +17,7 @@ import { setPlan, BILLING } from './config/billing';
 import { safeGet, safeSet } from './lib/safeStorage';
 import { claimHouseholdPlan, isSupabaseConfigured, onAuthChange, fetchServerPlan } from './lib/supabase';
 import { claimGift, stashPendingGift, pendingGiftToken, clearPendingGift, refreshEntitlementFromServer } from './lib/gift';
+import { stashReferral, isValidReferral, pendingReferral, clearPendingReferral } from './lib/referral';
 import { setPlan as setPlanCached } from './config/billing';
 import { track, flushTelemetry } from './lib/telemetry';
 import { COUNTRY_PACKS } from './data/packs';
@@ -57,14 +58,25 @@ export default function App() {
   const [justJoined, setJustJoined] = useState(billingReturn !== null);
   /* Preset states (no checkout reference / accounts not configured) are known at capture time — set once here, never in an effect. */
   const [claimNote, setClaimNote] = useState<string | null>(() => billingReturn?.preset ?? null);
+  const [referralNote, setReferralNote] = useState<string | null>(null);
   useEffect(() => {
     if (billingReturn === null) return;
     const { sessionId } = billingReturn;
     if (sessionId === null) return; /* preset already shown via claimNote — nothing to verify */
     let cancelled = false;
-    void claimHouseholdPlan(sessionId).then(r => {
+    void claimHouseholdPlan(sessionId, pendingReferral() ?? undefined).then(r => {
       if (cancelled) return;
-      if (r.status === 'verified') { setClaimNote('verified'); setPlan('household'); }
+      if (r.status === 'verified') {
+        setClaimNote('verified');
+        setPlan('household');
+        const refNote = r.referral === 'rewarded' ? 'Your referrer earned the $8.88 credit — thank you for keeping this desk funded.'
+          : r.referral === 'cap-reached' ? 'Your referrer already used this year’s credit cap — you still joined the right desk.'
+          : r.referral === 'referrer-not-paying' ? 'The person who shared the link earns credit only while they’re Premium — right now they’re on the free law.'
+          : r.referral === 'already-counted' ? 'This account was already counted for a referral credit.'
+          : r.referral === 'unknown-code' ? 'The referral code on this link wasn’t recognised — no credit moved, and nothing is lost.' : null;
+        if (refNote !== null) setReferralNote(refNote);
+        clearPendingReferral();
+      }
       else if (r.status === 'auth-required') setClaimNote('signin');
       else setClaimNote('pending');
       setBillingReturn(null);
@@ -125,6 +137,16 @@ export default function App() {
     void syncEntitlement();
     return onAuthChange(() => { void syncEntitlement(); });
   }, [giftReturn]);
+  /* Referral link lands as ?ref=CODE — stash it (friend paid friend's price; referrer earns, verified server-side). */
+  useState(() => {
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get('ref');
+    if (code === null) return null;
+    url.searchParams.delete('ref');
+    window.history.replaceState(null, '', url.pathname + (url.searchParams.toString() ? `?${url.searchParams}` : ''));
+    if (isValidReferral(code)) stashReferral(code);
+    return null;
+  });
   const [view, setView] = useState<ViewId>('radar');
   /* Geolocation desk detection — BY FORCE (owner, 2026-11-29): on first visit, we ask for the
      device's location without waiting for a click. The browser can refuse (that's the platform's
@@ -186,6 +208,12 @@ export default function App() {
       <a href="#main" className="skip-link">Skip to content</a>
 
       <Navbar packs={COUNTRY_PACKS} active={pack} onPack={p => { setPackCode(p.code); safeSet('petty.pack', p.code); }} view={view} onView={setView} onLocate={locateDesk} locating={locating} />
+      {referralNote !== null && (
+        <div role="status" className="relative z-10 flex items-center justify-center gap-3 border-b border-[rgba(242,193,78,0.35)] bg-[rgba(242,193,78,0.08)] px-4 py-1.5 text-[11px] text-[var(--gold)]">
+          <span>{referralNote}</span>
+          <button onClick={() => { setReferralNote(null); }} className="mono text-[9px] underline underline-offset-2 hover:text-[var(--ink)]" aria-label="Dismiss">Dismiss</button>
+        </div>
+      )}
       {giftNote !== null && (
         <div role="status" className="relative z-10 flex items-center justify-center gap-3 border-b border-[rgba(242,193,78,0.35)] bg-[rgba(242,193,78,0.10)] px-4 py-1.5 text-[11px] text-[var(--gold)]">
           <span>{giftNote}</span>
