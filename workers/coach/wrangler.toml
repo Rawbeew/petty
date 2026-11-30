@@ -1,5 +1,4 @@
-# Optional edge lane for "Why this answer" re-tellings. Pages Functions alternative: place this in
-# /functions/api/coach.ts of a Pages project for SAME-ORIGIN /api/coach (recommended — no CORS).
+# Optional edge lane for "Why this answer" re-tellings.
 name = 'petty-coach'
 main = 'index.ts'
 compatibility_date = '2026-11-30'
@@ -10,3 +9,9 @@ binding = 'AI'
 [[kv_namespaces]]
 binding = 'CACHE'
 id = 'PASTE_YOUR_KV_NAMESPACE_ID'   # create: npx wrangler kv namespace create COACH_CACHE
+
+# Free daily allocation applies to Workers AI — scale path without code changes:
+# [vars]
+# PROVIDER = 'cf'            # default. Set 'hf' ONLY with HF_TOKEN secret below.
+# PETTY_DAILY_CAP = '300'    # default 30; raise at scale. 100k ceiling accepted.
+# Secret (owner):  npx wrangler secret put HF_TOKEN   # NEVER commit tokens

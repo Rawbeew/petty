@@ -69,6 +69,11 @@ Privacy: only the engine's structured fields (mode/delay/band/amount/distance) e
 no identifiers. Failures (quota, outage) degrade to the Tier 0 coach automatically; nothing is stored beyond the
 generic generation cache (`gen:*` keys) and per-IP daily counters (`ip:*` keys), both TTL'd in KV.
 
-Limits & cost: Workers AI's free daily allocation (verify current figures at deploy); beyond it the lane
-returns Tier 0 fallback. The only contemplated paid spend is Workers Paid (~$5/mo) lifting limits — nothing else.
-GitHub Actions (public repo) runs unlimited CI minutes for the nightly corpus validator and Pages deploy.
+### Scaling past the free tier (no fear, no code changes)
+- **The 30/day per-IP cap is a $0 abuse guard, not a business constraint** — `PETTY_DAILY_CAP` (wrangler `[vars]`) raises it at deploy, up to 100,000, without a code change.
+- **Artifact-first**: the Firecrawl-pattern corpus (`ai-briefings.json`) means the overwhelming majority of "re-tellings" are precomputed — live model calls are the exception.
+- **Cache collapses repeats**: `gen:*` keys in KV (45-day TTL) make identical questions free — forever.
+- **Provider chain**: `PROVIDER=cf` (default) → `PROVIDER=hf` + `HF_TOKEN` secret (fail-over is automatic: hf failure degrades to cf, cf failure degrades to Tier 0). Switching providers is a `wrangler.toml` edit, nothing else. **There is no keyless, production-respectable Hugging Face API** — anyone selling that is selling vapour: HF requires at least a free token (own quota/ToS, cold starts), inference endpoints are paid, public Spaces mean a stranger's servers read your users' case text. The keyless endgame is on-device (Tier 2), which is why the architecture points there.
+- **Free text over the wire is possible but OFF**: enabling it requires (a) explicit per-session consent copy, (b) a redaction pass, (c) a label in the UI ("this text goes to the edge — not private like the rest of Petty") and (d) owner sign-off. Never enable it silently; the on-device lane (Tier 2) is the privacy-correct way to free text.
+- **Cost curve**: free tier ($0) → Workers Paid (~$5/mo, limits largely lift) → per-request fractions of a cent beyond that, with KV cache absorbing repeats. There is no scale cliff.
+- GitHub Actions (public repo): unlimited CI minutes (push/PR gate + nightly corpus validation + Pages deploy), free Dependabot, free CodeQL security scanning.
