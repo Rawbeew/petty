@@ -1,7 +1,7 @@
 /* Composition root — Petty.
    Structure: ambient layers → skip link → Navbar → statutory Ticker → view → legal frame.
    Each view owns exactly one job (P2). State lives at the leaves; composition here is static. */
-import { Suspense, lazy, useState, useEffect } from 'react';
+import { Suspense, lazy, useState, useEffect, type ReactNode } from 'react';
 import { LazyMotion, domAnimation } from 'motion/react';
 import Navbar from './components/Navbar';
 import NoticeBanner from './components/NoticeBanner';
@@ -154,19 +154,7 @@ export default function App() {
      auto-ask again. Nav button remains for a manual re-detect. */
   const [locating, setLocating] = useState(false);
   const [locNote, setLocNote] = useState<string | null>(null);
-  useEffect(() => {
-    if (safeGet('petty.geo.asked') === '1' || !('geolocation' in navigator)) return;
-    safeSet('petty.geo.asked', '1'); /* ask once — never re-prompt, even on revisits */
-    void detectPackByGeolocation().then(r => {
-      if (r.ok) {
-        setPackCode(r.code);
-        safeSet('petty.pack', r.code);
-        setLocNote('Location gave us your desk — you can change it any time in the nav. Nothing is stored; the lookup already happened.');
-      } else if (r.reason.startsWith('Permission not granted')) {
-        setLocNote('No location for you — desk stays with your browser language. Ask for it again in the nav whenever you change your mind.');
-      }
-    });
-  }, []);
+  /* NO auto geolocation prompt on first paint — the doctrine in lib/geo.ts is explicit: location is opt-in via the nav button, never passive. The desk defaults to the browser language; the "Locate" button in the nav is the one door. */
   const locateDesk = () => {
     if (locating) return;
     setLocating(true);
@@ -208,20 +196,29 @@ export default function App() {
       <a href="#main" className="skip-link">Skip to content</a>
 
       <Navbar packs={COUNTRY_PACKS} active={pack} onPack={p => { setPackCode(p.code); safeSet('petty.pack', p.code); }} view={view} onView={setView} onLocate={locateDesk} locating={locating} />
-      {referralNote !== null && <NoticeBanner tone="gold" onDismiss={() => { setReferralNote(null); }}>{referralNote}</NoticeBanner>}
-      {giftNote !== null && <NoticeBanner tone="gold" onDismiss={() => { setGiftNote(null); }}>{giftNote}</NoticeBanner>}
-      {locNote !== null && <NoticeBanner tone="cyan" onDismiss={() => { setLocNote(null); }}>{locNote}</NoticeBanner>}
+      {/* ONE notice slot for all one-time events (billing > gift > referral > desk) — never a stack. Each source sets state at most once per landing. */}
+      {(() => {
+        const oneTime: { tone: 'gold' | 'cyan'; node: ReactNode; dismiss: () => void } | null =
+          justJoined
+            ? { tone: 'gold', node: claimNote === 'verified'
+                ? <>Welcome to {BILLING.planName} — <strong>verified by your billing</strong>. Manage or cancel anytime via the Stripe portal.</>
+                : claimNote === 'signin'
+                  ? <>Welcome to {BILLING.planName} — recorded on this device. <strong>Sign in with the checkout email</strong> to attach the plan to your account (optional vault sync lives there).</>
+                  : <>Welcome to {BILLING.planName} — recorded on this device. Manage or cancel anytime via the Stripe portal.</>,
+              dismiss: () => { setJustJoined(false); } }
+            : giftNote !== null
+              ? { tone: 'gold', node: giftNote, dismiss: () => { setGiftNote(null); } }
+              : referralNote !== null
+                ? { tone: 'gold', node: referralNote, dismiss: () => { setReferralNote(null); } }
+                : locNote !== null
+                  ? { tone: 'cyan', node: locNote, dismiss: () => { setLocNote(null); } }
+                  : null;
+        return oneTime !== null
+          ? <NoticeBanner tone={oneTime.tone} onDismiss={oneTime.dismiss}>{oneTime.node}</NoticeBanner>
+          : null;
+      })()}
       <Ticker />
       <DailyBrief onGo={setView} />
-      {justJoined && (
-        <NoticeBanner tone="gold" onDismiss={() => { setJustJoined(false); }}>
-          {claimNote === 'verified'
-            ? <>Welcome to {BILLING.planName} — <strong>verified by your billing</strong>. Manage or cancel anytime via the Stripe portal.</>
-            : claimNote === 'signin'
-              ? <>Welcome to {BILLING.planName} — recorded on this device. <strong>Sign in with the checkout email</strong> to attach the plan to your account (optional vault sync lives there).</>
-              : <>Welcome to {BILLING.planName} — recorded on this device. Manage or cancel anytime via the Stripe portal.</>}
-        </NoticeBanner>
-      )}
 
       <main id="main" className="relative flex-1 min-h-0" tabIndex={-1}>
         <h1 className="sr-only">Petty — the worldwide complaint desk. Lawful revenge, delivered.</h1>

@@ -6,6 +6,7 @@ import { TELEMETRY_EVENTS, isTelemetryEnabled, setTelemetryEnabled, telemetrySta
 import { isSupabaseConfigured, getCurrentUser, fetchServerPlan } from '../lib/supabase';
 import type { CountryPack } from '../data/packs';
 import { cx } from '../lib/ui';
+import { SectionHeader } from './ui/SectionHeader';
 import TariffWatch from './TariffWatch';
 import QuietPings from './QuietPings';
 import GiftPanel from './GiftPanel';
@@ -27,12 +28,8 @@ function RegistryTable({ pack }: { pack: CountryPack }) {
   const rows = [...pack.regulators, ...(glPack ? glPack.regulators.map(r => ({ ...r, name: `GL · ${r.name}` })) : [])];
   return (
     <section className="panel overflow-hidden">
-      <div className="flex items-center justify-between px-5 pt-4 pb-2 flex-wrap gap-2">
-        <div>
-          <div className="mono text-[9px] tracking-[0.3em] text-[var(--gold)] flex items-center gap-2"><BookLock size={11} />THE BLACK BOOK</div>
-          <h2 className="font-display text-lg mt-1">{pack.flag} {pack.name} — regulator registry</h2>
-        </div>
-        <span className="mono text-[9px] text-[var(--dim)]">{rows.length} FEEDS · EVERY URL {AUDIT.toUpperCase()} · RE-VERIFY AT SOURCE</span>
+      <div className="px-5 pt-4 pb-2">
+        <SectionHeader icon={BookLock} kicker="The Black Book" title={`${pack.flag} ${pack.name} — regulator registry`} right={<span className="mono text-[9px] text-[var(--dim)] text-right">{rows.length} FEEDS · EVERY URL {AUDIT.toUpperCase()}<br />RE-VERIFY AT SOURCE</span>} />
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-[11px]">
@@ -100,13 +97,7 @@ function Pricing({ pack }: { pack: CountryPack }) {
   }, [supaLive]);
   return (
     <section>
-      <div className="flex items-end justify-between flex-wrap gap-2 mb-3">
-        <div>
-          <div className="mono text-[9px] tracking-[0.3em] text-[var(--dim)] flex items-center gap-2"><BadgeDollarSign size={11} />FLAT — NEVER A PERCENTAGE FINDER’S FEE</div>
-          <h3 className="font-display text-lg mt-1">{plan === 'household' ? 'Premium — verified on this device. Thank you.' : 'Premium — one flat price, seat-anchored'}</h3>
-        </div>
-        <span className="mono text-[8px] text-[var(--dim)]">PRICED IN USD · FLAT{plan === 'household' ? ` · ${verified ? 'VERIFIED BY BILLING' : 'VERIFIED EARLIER · CACHED ON THIS DEVICE'}` : ''}</span>
-      </div>
+      <SectionHeader icon={BadgeDollarSign} kicker="Flat — never a percentage finder’s fee" title={plan === 'household' ? 'Premium — verified on this device. Thank you.' : 'Premium — one flat price, seat-anchored'} right={<span className="mono text-[8px] text-[var(--dim)] text-right">PRICED IN USD · FLAT{plan === 'household' ? ` · ${verified ? 'VERIFIED BY BILLING' : 'CACHED ON THIS DEVICE'}` : ''}</span>} />
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="glow-card p-5 flex flex-col">
           <div className="mono text-[10px] tracking-[0.25em] text-[var(--dim)]">THE FREE LAW — FOREVER</div>
@@ -251,15 +242,11 @@ function PassItOn() {
   };
   return (
     <section className="panel p-5">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <div className="mono text-[9px] tracking-[0.3em] text-[var(--dim)] flex items-center gap-2">PASS IT ON</div>
-          <h2 className="font-display text-base mt-0.5">The whole flywheel is one forwarded link.</h2>
-        </div>
+      <SectionHeader icon={Sparkles} kicker="Pass it on" title="The whole flywheel is one forwarded link." right={
         <button onClick={go} className="rounded-xl border border-[var(--gold)] text-[var(--gold)] px-4 py-2 mono text-[9px] tracking-[0.2em] uppercase hover:bg-[rgba(242,193,78,0.08)]">
           {state === 'copied' ? 'Link copied' : state === 'failed' ? 'Copy blocked — try again' : 'Share this desk'}
         </button>
-      </div>
+      } />
       <p className="mono text-[8px] text-[var(--dim)] mt-2 leading-relaxed">No referral currency, no tracking code, no kickback for us. If Petty got you paid, hand it to one person who needs it — that is the entire growth engine, grown out loud.</p>
     </section>
   );
@@ -267,7 +254,7 @@ function PassItOn() {
 
 export default function VaultView({ pack }: { pack: CountryPack }) {
   return (
-    <div className="h-full overflow-y-auto pb-20 md:pb-6">
+    <div className="h-full overflow-y-auto pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-6">
       <div className="p-3 sm:p-5 space-y-5">
         <RegistryTable pack={pack} />
         <TariffWatch />

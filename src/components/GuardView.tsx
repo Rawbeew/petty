@@ -3,6 +3,7 @@ import { ScanLine, Gavel, FlaskConical, CheckCircle2, CircleAlert, ExternalLink,
 import type { CountryPack } from '../data/packs';
 import { COUNTRY_PACKS } from '../data/packs';
 import { SectionHeader } from './ui/SectionHeader';
+import { EmptyState } from './ui/EmptyState';
 import { cx } from '../lib/ui';
 import { useEffect } from 'react';
 import { fetchOpenFDARecalls, fetchFSAFoodAlerts, fetchFindCaseLaw, type FDAEnforcementHit, type FSAFoodAlert } from '../lib/live';
@@ -129,10 +130,7 @@ function Scanner({ pack, seed, onGoPantry }: { pack: CountryPack; seed?: string 
           </div>
         )}
         {result === null && !scanning && (
-          <div className="h-56 flex flex-col items-center justify-center text-center gap-3 text-[var(--dim)]">
-            <ScanLine size={38} strokeWidth={1.2} className="opacity-50" />
-            <p className="text-[12px]">Enter a term. Every answer comes from the agencies — or not at all.</p>
-          </div>
+          <EmptyState icon={ScanLine} title="Enter a term.">Every answer comes from the agencies — or not at all.</EmptyState>
         )}
         {emptyResult !== null && (
           <div className="rounded-xl border border-[rgba(61,220,151,0.3)] bg-[rgba(61,220,151,0.05)] p-4">
@@ -357,7 +355,7 @@ export default function GuardView({ pack }: { pack: CountryPack }) {
   const [tab, setTab] = useState<'scan' | 'docket' | 'cuts' | 'wire' | 'food' | 'pantry'>('scan');
   const [scanSeed, setScanSeed] = useState<{ q: string; k: number } | null>(null);
   return (
-    <div className="h-full overflow-y-auto pb-20 md:pb-6">
+    <div className="h-full overflow-y-auto pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-6">
       <div className="p-3 sm:p-5 space-y-4">
         <p className="quiet-note max-w-2xl">Everything on this page is on the record — <strong>what the regulator said first, and when.</strong> If a match looks close to home, act on it calmly: check, document, then decide. You don’t have to diagnose anything today.</p>
         <div className="flex items-center gap-2 flex-wrap">

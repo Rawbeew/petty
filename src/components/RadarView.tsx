@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFocusTrap } from '../lib/useFocusTrap';
 import { X, ExternalLink, Download, Link2, CloudLightning, HeartPulse, Siren, TrafficCone, Banknote, LayoutGrid, Search, Eye, RadioTower, RefreshCw, ShieldQuestion, Landmark, LockKeyhole } from 'lucide-react';
 import type { SafetySignal, Pillar } from '../data/signals';
 import { hasGeometry } from '../data/signals';
@@ -83,7 +84,6 @@ export default function RadarView({ pack }: { pack: CountryPack }) {
   const [withheld, setWithheld] = useState(0);
   const [liveState, setLiveState] = useState<'loading' | 'live' | 'offline'>('loading');
   const [syncedAt, setSyncedAt] = useState<string | null>(null);
-  const exportCard = useSafetyCard();
   const glow = useGlow<HTMLButtonElement>();
 
   /* Every launch market with at least one CORS-keyless, verified machine feed.
@@ -122,7 +122,7 @@ export default function RadarView({ pack }: { pack: CountryPack }) {
   const healthRegs = pack.regulators.filter(r => r.pillar === 'health' || r.pillar === 'weather');
 
   return (
-    <div className="relative h-full overflow-y-auto pb-20 md:pb-6">
+    <div className="relative h-full overflow-y-auto pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-6">
       {/* live-wire status banner */}
       <div className="flex items-center gap-2 px-3 py-1.5 bg-[#070d12] border-y border-[var(--line)] text-[10px] sm:text-[11px] text-[#9fdcff]">
         <RadioTower size={12} className={liveState === 'live' ? 'text-[var(--green)]' : 'text-[var(--dim)]'} />
@@ -249,15 +249,31 @@ export default function RadarView({ pack }: { pack: CountryPack }) {
         </section>
       </div>
 
-      {/* Verbatim drawer — Esc closes; focus lands on the close button */}
-      <DrawerA11y selected={selected} onClose={() => { setSelected(null); }} />
+      {/* Verbatim drawer — Escape closes, focus is trapped inside while open, focus returns to the card on close */}
       {selected && (
-        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={selected.title}>
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => { setSelected(null); }} />
+        <Drawer selected={selected} onClose={() => { setSelected(null); }} />
+      )}
+      <style>{`@keyframes slideIn { from { transform: translateX(48px); opacity: .4; } to { transform: none; opacity: 1; } }`}</style>
+    </div>
+  );
+}
+
+function Drawer({ selected, onClose }: { selected: SafetySignal; onClose: () => void }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const exportCard = useSafetyCard();
+  useFocusTrap(panelRef);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); };
+  }, [onClose]);
+  return (
+    <div ref={panelRef} className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={selected.title}>
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
           <aside className="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[var(--panel)] border-l border-[var(--line2)] flex flex-col slide-in">
             <div className="flex items-center justify-between px-5 h-14 border-b border-[var(--line)]">
               <span className="mono text-[10px] tracking-[0.25em] text-[var(--gold)]">VERBATIM SOURCE DRAWER</span>
-              <button id="verbatim-close" onClick={() => { setSelected(null); }} aria-label="Close" className="p-2 rounded-lg hover:bg-[var(--panel2)] text-[var(--dim)] hover:text-[var(--ink)]"><X size={17} /></button>
+              <button id="verbatim-close" onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-[var(--panel2)] text-[var(--dim)] hover:text-[var(--ink)]"><X size={17} /></button>
             </div>
             <div className="overflow-y-auto flex-1 p-5 space-y-4">
               <div className="flex items-center gap-2 flex-wrap"><ConfidenceBadge c={selected.confidence} /><span className="chip">{selected.severity.toUpperCase()}</span></div>
@@ -275,23 +291,6 @@ export default function RadarView({ pack }: { pack: CountryPack }) {
               <button onClick={() => { exportCard(selected); }} className="w-full flex items-center justify-center gap-2 rounded-xl bg-[var(--gold)] text-black font-bold px-4 py-3 text-xs mono tracking-[0.18em] uppercase hover:bg-[var(--gold2)] transition-colors"><Download size={15} />Export 9:16 Safety Card</button>
               <p className="mono text-[9px] text-[var(--dim)] leading-relaxed">Safety Card carries the verbatim quote, agency, date, confidence status and source link. Information, not advice. Petty is not affiliated with any listing agency.</p>
             </div>
-          </aside>
-        </div>
-      )}
-      <style>{`@keyframes slideIn { from { transform: translateX(48px); opacity: .4; } to { transform: none; opacity: 1; } }`}</style>
-    </div>
+          </aside>    </div>
   );
-}
-
-function DrawerA11y({ selected, onClose }: { selected: unknown; onClose: () => void }) {
-  const returnFocus = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    if (selected === null) return;
-    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
-    const t = window.setTimeout(() => { document.getElementById('verbatim-close')?.focus(); }, 30);
-    return () => { document.removeEventListener('keydown', onKey); window.clearTimeout(t); returnFocus.current?.focus(); };
-  }, [selected, onClose]);
-  return null;
 }

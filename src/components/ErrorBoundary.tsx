@@ -24,7 +24,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   override render() {
     if (!this.state.hasError) return this.props.children;
     return (
-      <div className="relative h-full overflow-y-auto pb-20 md:pb-6">
+      <div className="relative h-full overflow-y-auto pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-6">
         <div className="p-6 max-w-lg mx-auto">
           <section className="panel p-6 space-y-3" role="alert">
             <div className="flex items-center gap-3">

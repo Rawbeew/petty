@@ -119,7 +119,7 @@ export default function Navbar({ packs, active, onPack, view, onView, onLocate, 
       {accountOpen && <AccountModal onClose={() => { setAccountOpen(false); }} />}
 
       {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-[var(--line)] bg-[rgba(6,8,13,0.94)] backdrop-blur-lg">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-[var(--line)] bg-[rgba(6,8,13,0.94)] backdrop-blur-lg" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <div className="grid grid-cols-4 h-16">
           {VIEWS.map(v => (
             <button key={v.id} title={v.title} onClick={() => { onView(v.id); }} aria-current={view === v.id ? 'page' : undefined} className="flex flex-col items-center justify-center gap-0.5">

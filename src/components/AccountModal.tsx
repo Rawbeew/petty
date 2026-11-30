@@ -1,6 +1,7 @@
 /* Petty — optional accounts. DORMANT unless this build carries VITE_SUPABASE_URL/ANON_KEY.
  * When dormant, the sign-in button does not render anywhere — no theater, no dead ends. */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useFocusTrap } from '../lib/useFocusTrap';
 import { X, UserRound, Mail, ShieldCheck, RefreshCw, LogOut, Crown } from 'lucide-react';
 import { isSupabaseConfigured, sendMagicLink, signOut, getCurrentUser, onAuthChange, type AuthUser } from '../lib/supabase';
 import { syncNow, claimSeat, getLastSyncAt, type SyncResult } from '../lib/sync';
@@ -12,6 +13,9 @@ export default function AccountModal({ onClose }: { onClose: () => void }) {
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('keydown', onKey); };
   }, [onClose]);
+
+  const panelRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(panelRef);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true); /* async bootstrap only */
   const [email, setEmail] = useState('');
@@ -47,7 +51,7 @@ export default function AccountModal({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="Petty account">
+    <div ref={panelRef} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="Petty account">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
       <div className="relative w-full sm:max-w-md max-h-[88vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-[var(--line2)] bg-[var(--panel)] p-6 space-y-4">
         <div className="flex items-center justify-between">
