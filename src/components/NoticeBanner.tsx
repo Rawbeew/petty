@@ -1,5 +1,5 @@
 /* NoticeBanner — single-session dismissable status strip (one-time events:
-   verified billing, gift activation, desk detection, referral credit).
+   verified billing, desk detection).
    role=status: announced politely, never a live-region storm. */
 import type { ReactNode } from 'react';
 import { cx } from '../lib/ui';

@@ -4,8 +4,8 @@ import type { CountryPack } from '../data/packs';
 import type { ViewId } from '../App';
 import { cx } from '../lib/ui';
 import { isSupabaseConfigured } from '../lib/supabase';
-import { getPlan, hasGiftTrial } from '../config/billing';
-import { Gift, Crown } from 'lucide-react';
+import { getPlan } from '../config/billing';
+import { Crown } from 'lucide-react';
 import AccountModal from './AccountModal';
 import { m } from 'motion/react';
 
@@ -104,9 +104,6 @@ export default function Navbar({ packs, active, onPack, view, onView, onLocate, 
           ))}
         </nav>
 
-        {getPlan() !== 'household' && hasGiftTrial() && (
-          <span title="Gifted Premium — a household gifted you this week (server-verified on the account; cached here for render)" className="hidden sm:flex items-center gap-1.5 rounded-xl border border-[var(--gold)] text-[var(--gold)] px-3 py-2"><Gift size={13} /><span className="mono text-[8px] tracking-[0.2em] uppercase">Gifted Premium</span></span>
-        )}
         {getPlan() === 'household' && (
           <span title="Premium — verified with your account (cached on this device; re-checked when online)" className="hidden sm:flex items-center gap-1.5 rounded-xl border border-[var(--gold)] text-[var(--gold)] px-3 py-2"><Crown size={13} /><span className="mono text-[8px] tracking-[0.2em] uppercase">Premium</span></span>
         )}

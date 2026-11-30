@@ -38,7 +38,7 @@ export function downloadText(filename: string, text: string) {
 
 /* Median age of a set of signals, labelled compactly ("3d"/"9h"/"12m").
  * Deterministic lower-middle pick — no fake precision, never says "median" over fewer than 1 item.
- * Render-time impurity lives here, not in components (same pattern as giftTrialStatus). */
+ * Render-time impurity lives here, not in components. */
 export function medianAgeLabel(signals: SafetySignal[]): string {
   const now = Date.now();
   const ages = signals

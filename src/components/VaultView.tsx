@@ -9,8 +9,6 @@ import { cx } from '../lib/ui';
 import { SectionHeader } from './ui/SectionHeader';
 import TariffWatch from './TariffWatch';
 import QuietPings from './QuietPings';
-import GiftPanel from './GiftPanel';
-import ReferralPanel from './ReferralPanel';
 import { getUsdFx, fxAsOf } from '../lib/fx';
 
 const LICENSE_STYLE: Record<string, { label: string; cls: string }> = {
@@ -247,7 +245,7 @@ function PassItOn() {
           {state === 'copied' ? 'Link copied' : state === 'failed' ? 'Copy blocked — try again' : 'Share this desk'}
         </button>
       } />
-      <p className="mono text-[8px] text-[var(--dim)] mt-2 leading-relaxed">No referral currency, no tracking code, no kickback for us. If Petty got you paid, hand it to one person who needs it — that is the entire growth engine, grown out loud.</p>
+      <p className="mono text-[8px] text-[var(--dim)] mt-2 leading-relaxed">No tracking code, no kickback for us. If Petty got you paid, hand it to one person who needs it — that is the entire growth engine, grown out loud.</p>
     </section>
   );
 }
@@ -260,8 +258,6 @@ export default function VaultView({ pack }: { pack: CountryPack }) {
         <TariffWatch />
         <Pricing pack={pack} />
         <QuietPings />
-        <GiftPanel />
-        <ReferralPanel />
         <PassItOn />
         <PrivacyTelemetry />
         <div className="flex flex-wrap gap-x-5 gap-y-1.5 mono text-[8px] text-[var(--dim)] border-t border-[var(--line)] pt-4">

@@ -44,33 +44,10 @@ export type Plan = 'free' | 'household';
    only by the claim-plan flow after Stripe confirms payment and email match. Anything else
    calling setPlan is a doctrine violation; getPlan without a verified claim can only ever read 'free'. */
 export const getPlan = (): Plan => (safeGet('petty.plan') === 'household' ? 'household' : 'free');
-/* Cached VERIFIED gift trial grant — written ONLY by lib/gift after claim-gift returns OK.
-   Reading an expired timestamp just means it's gone; nothing here creates entitlement. */
-/** Gift-trial status for rendering — render-time impurity lives here, not in components. */
-export const giftTrialStatus = (): { active: boolean; until: number | null; untilLabel: string | null } => {
-  const raw = safeGet('petty.gift.trial');
-  if (!raw) return { active: false, until: null, untilLabel: null };
-  try {
-    const v: unknown = JSON.parse(raw);
-    const until: unknown = typeof v === 'object' && v !== null ? Reflect.get(v, 'until') : undefined;
-    if (typeof until !== 'number' || !Number.isFinite(until)) return { active: false, until: null, untilLabel: null };
-    return { active: until > Date.now(), until, untilLabel: new Date(until).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) };
-  } catch { return { active: false, until: null, untilLabel: null }; }
-};
-export const hasGiftTrial = (): boolean => {
-  const raw = safeGet('petty.gift.trial');
-  if (!raw) return false;
-  try {
-    const v: unknown = JSON.parse(raw);
-    if (typeof v !== 'object' || v === null) return false;
-    const until: unknown = Reflect.get(v, 'until');
-    return typeof until === 'number' && Number.isFinite(until) && until > Date.now();
-  } catch { return false; }
-};
 export const setPlan = (p: Plan): void => { safeSet('petty.plan', p); };
 
 /* What the plan actually gates — kept deliberately small and honest:
    free = everything except the manual Clockwatch cap. Statute-clock imports
    (deposit packet / complaint desk) are NEVER capped — the law doesn't wait for billing. */
 export const CLOCKWATCH_FREE_CAP = 5;
-export const clockwatchCapHit = (activeCount: number): boolean => getPlan() === 'free' && !hasGiftTrial() && activeCount >= CLOCKWATCH_FREE_CAP;
+export const clockwatchCapHit = (activeCount: number): boolean => getPlan() === 'free' && activeCount >= CLOCKWATCH_FREE_CAP;

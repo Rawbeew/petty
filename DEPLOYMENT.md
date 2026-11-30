@@ -1,4 +1,4 @@
-# Petty — deployment runbook (accounts · billing · gifts · referrals)
+# Petty — deployment runbook (accounts · billing)
 
 **Status: nothing in this document has been switched on.** The app ships dormant by design:
 no env vars ⇒ no accounts UI, no entitlement, no dead checkout buttons. Following this runbook
@@ -8,21 +8,22 @@ produces exactly the "checkout works but the plan never activates" failure the d
 Internal docs are not in this repo; this file documents only what the public repo needs to run.
 
 ## 0. What exists already (public repo)
-- `supabase/migrations/0001_init.sql` … `0007_profiles_insert.sql` — schema, RLS, verified-only writes.
-- `supabase/functions/` — `claim-plan` (Stripe→profile entitlement + referral credit), `claim-gift` (gift claims), `stripe-webhook`, `daily-digest`.
-- Client caches (`petty.plan`, gift trial, entitlement tier) are receipts written ONLY after server verification.
+- `supabase/migrations/0001_init.sql`, `0002_matters.sql`, `0003_digest_optout.sql`, `0004_telemetry_counters.sql`, `0007_profiles_insert.sql` — schema, RLS, verified-only writes. (`0005_gifts.sql` / `0006_entitlement_referrals.sql` were **retired by owner decision 2026-12-01** along with the whole gift/referral lane; fresh deploys never create those tables. If a project applied them before the retirement, drop the three dead tables (`gifts`, `referral_codes`, `referral_claims`) at leisure — nothing references them.)
+- `supabase/functions/` — `claim-plan` (Stripe→profile entitlement), `stripe-webhook`, `daily-digest`.
+- Client caches (`petty.plan`, entitlement tier) are receipts written ONLY after server verification.
 
 ## 1. Supabase project
 1. Create a Supabase project (free tier is fine to start).
 2. Apply migrations **in order** with the SQL editor or `supabase db push`:
-   `0001_init → 0002_matters → 0003_digest_optout → 0004_telemetry_counters → 0005_gifts → 0006_entitlement_referrals → 0007_profiles_insert`.
-   **0006 before `claim-plan` deploys or the plan grant 500s** (`profiles.plan_tier` is written there). **0007 fixes a launch-blocking defect found in dry-run**: no INSERT policy on `profiles` — vault sync could never bootstrap free accounts.
-3. Verify RLS is on for `gifts`, `referral_codes`, `referral_claims`, `profiles` (own-row select/update; service-role only writes to claims).
+   `0001_init → 0002_matters → 0003_digest_optout → 0004_telemetry_counters → 0007_profiles_insert`.
+   **0007 fixes a launch-blocking defect found in dry-run**: no INSERT policy on `profiles` — vault sync could never bootstrap free accounts.
+   **0006_entitlement_tier.sql** carries only the `profiles.plan_tier` column claim-plan writes (the gift/referral tables were retired 2026-12-01). **0006 before `claim-plan` deploys or the plan grant 500s.**
+3. Verify RLS is on for `profiles` (own-row select; service-role only writes to plan fields) and `matter_entries` / `clockwatch_entries` / `pantry_items` (own-row everything).
 
 ## 2. Secrets (Supabase → Edge Functions → Secrets) — names only, never values in the repo
 | Name | Used by | Value source |
 |---|---|---|
-| `SUPABASE_SERVICE_ROLE_KEY` | claim-plan, claim-gift, stripe-webhook, daily-digest | Supabase project settings |
+| `SUPABASE_SERVICE_ROLE_KEY` | claim-plan, stripe-webhook, daily-digest | Supabase project settings |
 | `STRIPE_SECRET_KEY` | claim-plan | Stripe dashboard (`sk_live_…`) |
 | `STRIPE_WEBHOOK_SECRET` | stripe-webhook | Stripe → Webhooks signing secret |
 | `PETTY_PRICE_TIERS` | claim-plan | JSON `{ "price_xxx": "premium" \| "team" \| "org", … }` mapping Stripe price IDs to tiers |
@@ -42,11 +43,10 @@ Internal docs are not in this repo; this file documents only what the public rep
 `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (public anon key — safe client-side). No other `VITE_*` secret exists anywhere in this codebase.
 
 ## 5. Deploy + verify — in this order, each verified before the next
-1. `supabase functions deploy claim-gift claim-plan` (after 0005+0006 applied).
-2. Test checkout with Stripe **test mode**: buy Premium → land on `/?session_id=…` → sign in with the checkout email → confirm `profiles.plan='household'`, `profiles.plan_tier='premium'`, trial/claim cache written, ReferralPanel mints a code.
-3. Gift link: mint a Premium gift → open in a fresh signed-in account → confirm `claim-gift` returns 200, `profiles.plan_trial_until` set, second claim of the same link rejected.
-4. Referral: mint code A from paying account → account B checks out with `?ref=A` → after B verifies, A's Stripe customer balance should show a −$8.88 invoice item; `referral_claims` row rewarded; a 7th within 12 months is cap-rejected; self-checkout grants nothing.
-5. Flip Payment Links to live mode only after 2–4 pass.
+1. `supabase functions deploy claim-plan` (after migrations applied).
+2. Test checkout with Stripe **test mode**: buy Premium → land on `/?session_id=…` → sign in with the checkout email → confirm `profiles.plan='household'`, `profiles.plan_tier='premium'`, plan cache written.
+2. (Retired) Gift and referral lanes no longer exist — see the retirement note above.
+3. Flip Payment Links to live mode only after step 2 passes.
 
 ## 6. Rollback
 Set Payment Links back to `''` (surfaces disappear; free law unaffected) → profiles retain verified state harmlessly. Migrations are additive; do not drop tables live.
