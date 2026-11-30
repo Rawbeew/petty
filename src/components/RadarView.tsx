@@ -5,7 +5,7 @@ import { hasGeometry } from '../data/signals';
 import { COUNTRY_PACKS, RADAR_PILLARS } from '../data/packs';
 import type { CountryPack } from '../data/packs';
 import { ConfidenceBadge } from './ui/ConfidenceBadge';
-import { cx, timeAgo, useGlow } from '../lib/ui';
+import { cx, timeAgo, useGlow, medianAgeLabel } from '../lib/ui';
 import { fetchOpenFDA, fetchNWSAlerts, fetchCPSCRecalls, fetchFSAAsSignals, fetchECCCWeatherAlerts, fetchWHONews } from '../lib/live';
 import useSafetyCard from './SafetyCard';
 import { partitionEligible } from '../lib/pipeline';
@@ -118,6 +118,7 @@ export default function RadarView({ pack }: { pack: CountryPack }) {
     (!q.trim() || `${s.title} ${s.agency} ${s.tags.join(' ')} ${s.summary}`.toLowerCase().includes(q.toLowerCase()))
   ), [pool, pillar, sev, q]);
   const critical = visible.filter(v => v.severity === 'critical').length;
+  const medianAge = medianAgeLabel(visible);
   const healthRegs = pack.regulators.filter(r => r.pillar === 'health' || r.pillar === 'weather');
 
   return (
@@ -138,7 +139,7 @@ export default function RadarView({ pack }: { pack: CountryPack }) {
       <div className="p-3 sm:p-5 space-y-4">
         {/* stats strip */}
         <div className="grid grid-cols-2 gap-y-2 gap-x-4 px-1 sm:flex sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2">
-          {[['SIGNALS', String(visible.length)], ['CRITICAL', String(critical)], ['MARKETS', pack.code === 'GL' ? 'GL' : pack.code], ['MEDIAN AGE', visible.length ? timeAgo(visible[visible.length - 1]?.publishedAt ?? new Date().toISOString()).replace(' ago', '') : '—']].map(([k, v]) => (
+          {[['SIGNALS', String(visible.length)], ['CRITICAL', String(critical)], ['MARKETS', pack.code === 'GL' ? 'GL' : pack.code], ['MEDIAN AGE', medianAge]].map(([k, v]) => (
             <div key={k} className="flex items-baseline gap-2"><span className="mono text-[9px] tracking-[0.22em] text-[var(--dim)]">{k}</span><span className="font-display text-lg text-[var(--ink)]">{v}</span></div>
           ))}
         </div>

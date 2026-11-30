@@ -1,16 +1,17 @@
 /* Composition root — Petty.
    Structure: ambient layers → skip link → Navbar → statutory Ticker → view → legal frame.
    Each view owns exactly one job (P2). State lives at the leaves; composition here is static. */
-import { useState, useEffect } from 'react';
+import { Suspense, lazy, useState, useEffect } from 'react';
 import { LazyMotion, domAnimation } from 'motion/react';
 import Navbar from './components/Navbar';
+import NoticeBanner from './components/NoticeBanner';
 import Ticker from './components/Ticker';
 import DailyBrief from './components/DailyBrief';
 import ComplianceStrip from './components/ComplianceStrip';
 import RadarView from './components/RadarView';
-import GuardView from './components/GuardView';
-import RecoverView from './components/RecoverView';
-import VaultView from './components/VaultView';
+const GuardView = lazy(() => import('./components/GuardView'));
+const RecoverView = lazy(() => import('./components/RecoverView'));
+const VaultView = lazy(() => import('./components/VaultView'));
 import ErrorBoundary from './components/ErrorBoundary';
 import { CaseProvider } from './components/CaseProvider';
 import { setPlan, BILLING } from './config/billing';
@@ -18,7 +19,6 @@ import { safeGet, safeSet } from './lib/safeStorage';
 import { claimHouseholdPlan, isSupabaseConfigured, onAuthChange, fetchServerPlan } from './lib/supabase';
 import { claimGift, stashPendingGift, pendingGiftToken, clearPendingGift, refreshEntitlementFromServer } from './lib/gift';
 import { stashReferral, isValidReferral, pendingReferral, clearPendingReferral } from './lib/referral';
-import { setPlan as setPlanCached } from './config/billing';
 import { track, flushTelemetry } from './lib/telemetry';
 import { COUNTRY_PACKS } from './data/packs';
 import type { CountryPack } from './data/packs';
@@ -131,7 +131,7 @@ export default function App() {
     const syncEntitlement = async () => {
       await refreshEntitlementFromServer();
       const serverPlan = await fetchServerPlan();
-      if (serverPlan !== null) setPlanCached(serverPlan);
+      if (serverPlan !== null) setPlan(serverPlan);
       await tryPendingGift();
     };
     void syncEntitlement();
@@ -208,43 +208,29 @@ export default function App() {
       <a href="#main" className="skip-link">Skip to content</a>
 
       <Navbar packs={COUNTRY_PACKS} active={pack} onPack={p => { setPackCode(p.code); safeSet('petty.pack', p.code); }} view={view} onView={setView} onLocate={locateDesk} locating={locating} />
-      {referralNote !== null && (
-        <div role="status" className="relative z-10 flex items-center justify-center gap-3 border-b border-[rgba(242,193,78,0.35)] bg-[rgba(242,193,78,0.08)] px-4 py-1.5 text-[11px] text-[var(--gold)]">
-          <span>{referralNote}</span>
-          <button onClick={() => { setReferralNote(null); }} className="mono text-[9px] underline underline-offset-2 hover:text-[var(--ink)]" aria-label="Dismiss">Dismiss</button>
-        </div>
-      )}
-      {giftNote !== null && (
-        <div role="status" className="relative z-10 flex items-center justify-center gap-3 border-b border-[rgba(242,193,78,0.35)] bg-[rgba(242,193,78,0.10)] px-4 py-1.5 text-[11px] text-[var(--gold)]">
-          <span>{giftNote}</span>
-          <button onClick={() => { setGiftNote(null); }} className="mono text-[9px] underline underline-offset-2 hover:text-[var(--ink)]" aria-label="Dismiss">Dismiss</button>
-        </div>
-      )}
-      {locNote !== null && (
-        <div role="status" className="relative z-10 flex items-center justify-center gap-3 border-b border-[rgba(89,213,240,0.35)] bg-[rgba(89,213,240,0.08)] px-4 py-1.5 text-[11px] text-[var(--cyan)]">
-          <span>{locNote}</span>
-          <button onClick={() => { setLocNote(null); }} className="mono text-[9px] underline underline-offset-2 hover:text-[var(--ink)]" aria-label="Dismiss">Dismiss</button>
-        </div>
-      )}
+      {referralNote !== null && <NoticeBanner tone="gold" onDismiss={() => { setReferralNote(null); }}>{referralNote}</NoticeBanner>}
+      {giftNote !== null && <NoticeBanner tone="gold" onDismiss={() => { setGiftNote(null); }}>{giftNote}</NoticeBanner>}
+      {locNote !== null && <NoticeBanner tone="cyan" onDismiss={() => { setLocNote(null); }}>{locNote}</NoticeBanner>}
       <Ticker />
       <DailyBrief onGo={setView} />
       {justJoined && (
-        <div role="status" className="relative z-10 flex items-center justify-center gap-3 border-b border-[rgba(242,193,78,0.35)] bg-[rgba(242,193,78,0.12)] px-4 py-1.5 text-[11px] text-[var(--gold)]">
-          <span>{claimNote === 'verified'
+        <NoticeBanner tone="gold" onDismiss={() => { setJustJoined(false); }}>
+          {claimNote === 'verified'
             ? <>Welcome to {BILLING.planName} — <strong>verified by your billing</strong>. Manage or cancel anytime via the Stripe portal.</>
             : claimNote === 'signin'
               ? <>Welcome to {BILLING.planName} — recorded on this device. <strong>Sign in with the checkout email</strong> to attach the plan to your account (optional vault sync lives there).</>
-              : <>Welcome to {BILLING.planName} — recorded on this device. Manage or cancel anytime via the Stripe portal.</>}</span>
-          <button onClick={() => { setJustJoined(false); }} className="mono text-[9px] underline underline-offset-2 hover:text-[var(--ink)]" aria-label="Dismiss">Dismiss</button>
-        </div>
+              : <>Welcome to {BILLING.planName} — recorded on this device. Manage or cancel anytime via the Stripe portal.</>}
+        </NoticeBanner>
       )}
 
       <main id="main" className="relative flex-1 min-h-0" tabIndex={-1}>
         <ErrorBoundary key={view} label={view === 'guard' ? 'Receipts' : view === 'recover' ? 'Comeuppance' : view === 'vault' ? 'The Black Book' : 'Side-Eye'}>
-          {view === 'radar' && <RadarView pack={pack} />}
-          {view === 'guard' && <GuardView pack={pack} />}
-          {view === 'recover' && <RecoverView pack={pack} />}
-          {view === 'vault' && <VaultView pack={pack} />}
+          <Suspense fallback={<div className="p-6 mono text-[10px] tracking-[0.25em] text-[var(--dim)]" role="status">OPENING THE DESK…</div>}>
+            {view === 'radar' && <RadarView pack={pack} />}
+            {view === 'guard' && <GuardView pack={pack} />}
+            {view === 'recover' && <RecoverView pack={pack} />}
+            {view === 'vault' && <VaultView pack={pack} />}
+          </Suspense>
         </ErrorBoundary>
       </main>
 

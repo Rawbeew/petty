@@ -1,6 +1,6 @@
 /* Shared non-component helpers (kept out of components/ for fast-refresh hygiene). */
 import { useCallback } from 'react';
-import type { Confidence } from '../data/signals';
+import type { Confidence, SafetySignal } from '../data/signals';
 
 export const cx = (...xs: (string | false | null | undefined)[]) => xs.filter(Boolean).join(' ');
 
@@ -34,4 +34,21 @@ export function downloadText(filename: string, text: string) {
   const a = document.createElement('a');
   a.href = url; a.download = filename; a.click();
   URL.revokeObjectURL(url);
+}
+
+/* Median age of a set of signals, labelled compactly ("3d"/"9h"/"12m").
+ * Deterministic lower-middle pick — no fake precision, never says "median" over fewer than 1 item.
+ * Render-time impurity lives here, not in components (same pattern as giftTrialStatus). */
+export function medianAgeLabel(signals: SafetySignal[]): string {
+  const now = Date.now();
+  const ages = signals
+    .map(v => new Date(v.publishedAt).getTime())
+    .filter(t => Number.isFinite(t))
+    .map(t => Math.max(0, now - t))
+    .sort((a, b) => a - b);
+  if (ages.length === 0) return '—';
+  const mid = ages[Math.floor((ages.length - 1) / 2)] ?? 0;
+  const d = Math.floor(mid / 86400000); if (d > 0) return `${d}d`;
+  const h = Math.floor(mid / 3600000); if (h > 0) return `${h}h`;
+  return `${Math.max(1, Math.floor(mid / 60000))}m`;
 }

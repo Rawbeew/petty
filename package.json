@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "tsx scripts/statutes.test.ts && tsx scripts/packets.test.ts && tsx scripts/complaints.test.ts && tsx scripts/courtlistener.test.ts && tsx scripts/reminders.test.ts && tsx scripts/pipeline.test.ts && tsx scripts/e2ee.test.ts && tsx scripts/doctrine.test.ts && tsx scripts/transport.test.ts && tsx scripts/rights.test.ts && tsx scripts/matters.test.ts",
+    "test": "tsx scripts/statutes.test.ts && tsx scripts/packets.test.ts && tsx scripts/complaints.test.ts && tsx scripts/courtlistener.test.ts && tsx scripts/reminders.test.ts && tsx scripts/pipeline.test.ts && tsx scripts/e2ee.test.ts && tsx scripts/doctrine.test.ts && tsx scripts/transport.test.ts && tsx scripts/rights.test.ts && tsx scripts/matters.test.ts && tsx scripts/csp.test.ts",
     "lint": "eslint . --max-warnings=0",
     "gate": "npm run lint && npm test && npm run build"
   },
@@ -33,5 +33,8 @@
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.74.0",
     "vite": "^6.3.5"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

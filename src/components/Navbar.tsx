@@ -5,8 +5,7 @@ import type { ViewId } from '../App';
 import { cx } from '../lib/ui';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { getPlan, hasGiftTrial } from '../config/billing';
-import { Gift } from 'lucide-react';
-import { Crown } from 'lucide-react';
+import { Gift, Crown } from 'lucide-react';
 import AccountModal from './AccountModal';
 import { m } from 'motion/react';
 
