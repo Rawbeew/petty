@@ -17,8 +17,8 @@ import TransportDesk from './TransportDesk';
 import { printDocument } from '../lib/print';
 
 function Unclaimed({ pack }: { pack: CountryPack }) {
-  const [first, setFirst] = useState('Ada'); const [last, setLast] = useState('Okafor'); const [maiden, setMaiden] = useState('');
-  const [street, setStreet] = useState('14 Harbour View Road'); const [city, setCity] = useState('Ibadan'); const [zip, setZip] = useState('200285');
+  const [first, setFirst] = useState(''); const [last, setLast] = useState(''); const [maiden, setMaiden] = useState('');
+  const [street, setStreet] = useState(''); const [city, setCity] = useState(''); const [zip, setZip] = useState('');
   const names = useMemo(() => (first.trim() && last.trim() ? namePermutations(first, last, maiden || undefined) : []), [first, last, maiden]);
   const addresses = useMemo(() => (street.trim() ? addressPermutations(street, city, zip) : []), [street, city, zip]);
   const MARKET_CODE: Record<string, string> = { US: 'US', GB: 'UK', CA: 'CA', AU: 'AU' };
@@ -50,12 +50,12 @@ function Unclaimed({ pack }: { pack: CountryPack }) {
     <section className="panel p-5 space-y-4">
       <SectionHeader icon={Landmark} kicker="Unclaimed money" title="Permutation builder" right={<span className="chip chip-gold"><ShieldCheck size={10} />NO FINDER FEES — EVER</span>} />
       <div className="grid grid-cols-2 gap-2.5">
-        <div><label className="lbl" htmlFor="fn">First name</label><input id="fn" className="field" value={first} onChange={e => { setFirst(e.target.value); }} /></div>
-        <div><label className="lbl" htmlFor="ln">Last name</label><input id="ln" className="field" value={last} onChange={e => { setLast(e.target.value); }} /></div>
+        <div><label className="lbl" htmlFor="fn">First name</label><input id="fn" className="field" value={first} onChange={e => { setFirst(e.target.value); }} placeholder="e.g. Alex" autoComplete="given-name" /></div>
+        <div><label className="lbl" htmlFor="ln">Last name</label><input id="ln" className="field" value={last} onChange={e => { setLast(e.target.value); }} placeholder="e.g. Rivera" autoComplete="family-name" /></div>
         <div className="col-span-2"><label className="lbl" htmlFor="mn">Maiden / former name (optional)</label><input id="mn" className="field" value={maiden} onChange={e => { setMaiden(e.target.value); }} placeholder="maiden, former surname, alias…" /></div>
-        <div className="col-span-2"><label className="lbl" htmlFor="st">Last known street</label><input id="st" className="field" value={street} onChange={e => { setStreet(e.target.value); }} /></div>
-        <div><label className="lbl" htmlFor="ct">City</label><input id="ct" className="field" value={city} onChange={e => { setCity(e.target.value); }} /></div>
-        <div><label className="lbl" htmlFor="zp">Postcode / ZIP</label><input id="zp" className="field" value={zip} onChange={e => { setZip(e.target.value); }} /></div>
+        <div className="col-span-2"><label className="lbl" htmlFor="st">Last known street</label><input id="st" className="field" value={street} onChange={e => { setStreet(e.target.value); }} placeholder="e.g. 12 Example Street" autoComplete="street-address" /></div>
+        <div><label className="lbl" htmlFor="ct">City</label><input id="ct" className="field" value={city} onChange={e => { setCity(e.target.value); }} placeholder="e.g. Springfield" autoComplete="address-level2" /></div>
+        <div><label className="lbl" htmlFor="zp">Postcode / ZIP</label><input id="zp" className="field" value={zip} onChange={e => { setZip(e.target.value); }} placeholder="e.g. 12345" autoComplete="postal-code" inputMode="text" /></div>
       </div>
 
       <div>
@@ -104,7 +104,7 @@ function Luggage() {
   const [f, setF] = useState<ClaimForm>({
     route: 'us_domestic' as RouteKind, distanceKm: 900, delayHours: 13, flightHours: 5, arrivalDelayHours: 0,
     interimExpensesUsd: 140, damaged: false, delayed: true,
-    airline: 'Meridian Air', pnr: 'X7KQ2L', flightNo: 'MA 418', bagTag: '0034 882 117', passengerName: 'Ada Okafor', address: '14 Harbour View Road, Ibadan 200285',
+    airline: 'Meridian Air', pnr: 'X7KQ2L', flightNo: 'MA 418', bagTag: '0034 882 117', passengerName: '', address: '',
     intraCommunity: false, apprCause: 'unknown', apprCarrier: 'large',
   });
   const upd = (patch: Partial<ClaimForm>) => { setF(prev => ({ ...prev, ...patch })); };
@@ -175,8 +175,8 @@ function Luggage() {
         <input className="field" placeholder="PNR" value={f.pnr} onChange={set('pnr')} aria-label="PNR" />
         <input className="field" placeholder="Flight no." value={f.flightNo} onChange={set('flightNo')} aria-label="Flight number" />
         <input className="field" placeholder="Bag tag" value={f.bagTag} onChange={set('bagTag')} aria-label="Bag tag" />
-        <input className="field col-span-2" placeholder="Passenger name" value={f.passengerName} onChange={set('passengerName')} aria-label="Passenger name" />
-        <input className="field col-span-2" placeholder="Postal address" value={f.address} onChange={set('address')} aria-label="Address" />
+        <input className="field col-span-2" placeholder="Passenger name — as on the booking" value={f.passengerName} onChange={set('passengerName')} aria-label="Passenger name" />
+        <input className="field col-span-2" placeholder="Postal address for the demand letter" value={f.address} onChange={set('address')} aria-label="Address" />
       </div>
       <div className="flex gap-2">
         <button onClick={letter} className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[var(--gold)] text-black font-bold py-3 mono text-[10px] tracking-[0.2em] uppercase hover:bg-[var(--gold2)]"><FileText size={14} />Generate demand letter (.txt)</button>

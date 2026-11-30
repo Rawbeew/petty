@@ -49,7 +49,7 @@ export default function TransportDesk() {
     returnJourney: false, delayRepay15: true, claimAmount: 120,
     carrier: 'Example Rail Co', route: 'London King’s Cross → Edinburgh Waverley', ticketRef: 'BK-482913',
     whatHappened: 'Delayed departure; no refund or re-routing offered at the barrier; reached final destination 2h30 late.',
-    passengerName: 'Ada Okafor', address: '14 Harbour View Road, Ibadan 200285',
+    passengerName: '', address: '',
   });
   const set = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => { setF(prev => ({ ...prev, [k]: e.target.type === 'checkbox' ? (e.target).checked : e.target.type === 'number' ? Number(e.target.value) : e.target.value })); };
   const setChecked = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement>) => { setF(prev => ({ ...prev, [k]: e.target.checked })); };
@@ -238,8 +238,8 @@ export default function TransportDesk() {
         <input className="field" placeholder="Carrier (exact legal name)" value={f.carrier} onChange={set('carrier')} aria-label="Carrier" />
         <input className="field" placeholder="Route — from → to" value={f.route} onChange={set('route')} aria-label="Route" />
         <input className="field" placeholder="Ticket / booking ref" value={f.ticketRef} onChange={set('ticketRef')} aria-label="Ticket reference" />
-        <input className="field" placeholder="Passenger name" value={f.passengerName} onChange={set('passengerName')} aria-label="Passenger name" />
-        <input className="field col-span-2" placeholder="Postal address" value={f.address} onChange={set('address')} aria-label="Address" />
+        <input className="field" placeholder="Passenger name — as on the booking" value={f.passengerName} onChange={set('passengerName')} aria-label="Passenger name" />
+        <input className="field col-span-2" placeholder="Postal address for the demand letter" value={f.address} onChange={set('address')} aria-label="Address" />
         <textarea className="field col-span-2" rows={2} placeholder="What happened — delay, cause, who told you what, receipts…" value={f.whatHappened} onChange={e => { setF(prev => ({ ...prev, whatHappened: e.target.value })); }} aria-label="What happened" />
       </div>
       <div className="flex gap-2">
