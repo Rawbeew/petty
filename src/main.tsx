@@ -5,7 +5,7 @@ import App from './App';
 
 /* PWA: static shell cache only — agency data is NEVER cached (see public/sw.js). */
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js'); });
+  window.addEventListener('load', () => { void navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js'); });
 }
 
 const rootEl = document.getElementById('root');
