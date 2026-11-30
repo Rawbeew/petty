@@ -99,6 +99,27 @@
       "regime": "uk_rail",
       "role": "ombudsman",
       "url": "https://www.railombudsman.org"
+    },
+    {
+      "id": "us_ecfr_titles",
+      "regime": "us_aviation",
+      "role": "statute-sentinel",
+      "url": "https://www.ecfr.gov/api/versioner/v1/titles",
+      "$note": "keyless eCFR metadata; a Title 14 issue-date change = human drills into aviation regs"
+    },
+    {
+      "id": "uk_cra_2015_xml",
+      "regime": "uk_rail",
+      "role": "statute",
+      "url": "https://www.legislation.gov.uk/ukpga/2015/15/data.xml",
+      "$note": "Consumer Rights Act 2015 full XML; head-8KiB pin covers <meta>/front matter. 2.2 MB payload \u2014 head pin deliberate"
+    },
+    {
+      "id": "us_unclaimed_org",
+      "regime": "us_unclaimed",
+      "role": "registry",
+      "url": "https://www.unclaimed.org",
+      "$note": "NAUPA official index; keyless 330KB; companion to missingmoney (which 403s bots)"
     }
   ]
 }
