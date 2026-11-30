@@ -137,7 +137,7 @@ export default function RadarView({ pack }: { pack: CountryPack }) {
 
       <div className="p-3 sm:p-5 space-y-4">
         {/* stats strip */}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-1">
+        <div className="grid grid-cols-2 gap-y-2 gap-x-4 px-1 sm:flex sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2">
           {[['SIGNALS', String(visible.length)], ['CRITICAL', String(critical)], ['MARKETS', pack.code === 'GL' ? 'GL' : pack.code], ['MEDIAN AGE', visible.length ? timeAgo(visible[visible.length - 1]?.publishedAt ?? new Date().toISOString()).replace(' ago', '') : '—']].map(([k, v]) => (
             <div key={k} className="flex items-baseline gap-2"><span className="mono text-[9px] tracking-[0.22em] text-[var(--dim)]">{k}</span><span className="font-display text-lg text-[var(--ink)]">{v}</span></div>
           ))}

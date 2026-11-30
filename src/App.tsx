@@ -199,7 +199,7 @@ export default function App() {
   return (
     <LazyMotion features={domAnimation} strict>
     <CaseProvider goComplaint={() => { setView('recover'); }}>
-    <div className="relative h-screen flex flex-col overflow-hidden bg-[var(--bg)]">
+    <div className="relative h-screen flex flex-col overflow-hidden bg-[var(--bg)]" style={{ height: '100dvh' }}>
       {/* ambient layers — purely visual, screen-reader invisible */}
       <div aria-hidden className="aurora" />
       <div aria-hidden className="pointer-events-none absolute inset-0 noise" />

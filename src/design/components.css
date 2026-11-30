@@ -48,7 +48,7 @@
 @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 .marquee { animation: marquee 46s linear infinite; white-space: nowrap; }
 .marquee-wrap { mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
-.marquee-wrap:hover .marquee { animation-play-state: paused; }
+.marquee-wrap:hover .marquee, .marquee-wrap:focus-within .marquee { animation-play-state: paused; }
 
 /* ---------- aurora ambient (self-made; transform-only; pausable) ---------- */
 .aurora { position: fixed; inset: -20%; z-index: 0; pointer-events: none; opacity: .5;

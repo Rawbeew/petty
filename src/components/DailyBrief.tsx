@@ -89,7 +89,7 @@ export default function DailyBrief({ onGo }: { onGo: (v: ViewId) => void }) {
     <div className="relative z-10 flex flex-col border-b border-[rgba(242,193,78,0.2)] bg-[rgba(242,193,78,0.05)] px-4 py-1.5" role="complementary" aria-label="The Daily Brief">
       <div className="flex items-center justify-center gap-3">
         <Flame size={12} className="text-[var(--gold)] shrink-0" aria-hidden />
-        <p className="mono text-[9px] text-[var(--dim)] truncate"><span className="text-[var(--gold)] tracking-[0.2em]">DAY {Math.max(streak.total, 1)} · {brief.day} — </span>{brief.line}</p>
+        <p className="mono text-[9px] text-[var(--dim)] truncate min-w-0 flex-1 text-center"><span className="text-[var(--gold)] tracking-[0.2em]">DAY {Math.max(streak.total, 1)} · {brief.day} — </span>{brief.line}</p>
         <button onClick={() => { recordEngagement(brief.day); onGo(brief.target); }} className="mono text-[8.5px] tracking-[0.15em] uppercase text-[var(--cyan)] hover:text-[var(--ink)] inline-flex items-center gap-1 shrink-0">{brief.action} <ArrowRight size={11} /></button>
       {tuned !== null && <span className="mono text-[7px] text-[var(--gold)] opacity-70 shrink-0 hidden md:inline">{tuned}</span>}
         <button onClick={() => { safeSet(HIDDEN_KEY, todayISO()); setHidden(true); }} aria-label="Hide today's brief" className="text-[var(--dim)] hover:text-[var(--ink)] shrink-0"><X size={12} /></button>
