@@ -150,7 +150,8 @@ export const clearResolved = (): Matter[] => { const next = readAll().filter(m =
 
 /* ---------- recovery tally ---------- */
 const SYMBOL: Record<string, string> = { '$': 'USD', '€': 'EUR', '£': 'GBP', '₦': 'NGN', '¥': 'JPY', '₹': 'INR', 'R': 'ZAR', 'GH₵': 'GHS', 'C$': 'CAD', 'A$': 'AUD' };
-const SYMBOL_RE = new RegExp(`^(${Object.keys(SYMBOL).map(s => s.replace(/[$]/g, '\\$')).join('|')}|USD|EUR|GBP|NGN|JPY|INR|ZAR|CAD|AUD|N)?\\s*([0-9]{1,3}(?:,[0-9]{3})*|[0-9]+)(?:\\.([0-9]{1,2}))?\\s*([A-Za-z]{0,4})?$`);
+const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const SYMBOL_RE = new RegExp(`^(${Object.keys(SYMBOL).map(escapeRe).join('|')}|USD|EUR|GBP|NGN|JPY|INR|ZAR|CAD|AUD|N)?\\s*([0-9]{1,3}(?:,[0-9]{3})*|[0-9]+)(?:\\.([0-9]{1,2}))?\\s*([A-Za-z]{0,4})?$`);
 export interface RecoverySlice { currency: string; amount: number; }
 export const parseRecoveryAmount = (raw: string): RecoverySlice | null => {
   const t = raw.trim();
