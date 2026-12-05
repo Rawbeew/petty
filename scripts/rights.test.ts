@@ -113,7 +113,8 @@ assert.ok(oyoPlan?.ladder.some(s => s.name.includes('Recovery of Premises') || s
 // US: CFPB + state AG with the 2026-11-26 audit URL
 const usPlan = buildRightsPlan('US', 'bank-unauthorised-debit', 'NY');
 assert.ok(usPlan?.ladder.some(s => s.guideId === 'us-cfpb' && s.status === 'documented'), 'CFPB documented rung missing');
-assert.ok(usPlan?.ladder.some(s => s.name.includes('New York') && s.url?.includes('ag.ny.gov')), 'NY AG lane with audited URL missing');
+const hostOf = (u: string | undefined): string => { try { return u ? new URL(u).hostname : ''; } catch { return ''; } };
+assert.ok(usPlan?.ladder.some(s => s.name.includes('New York') && hostOf(s.url) === 'ag.ny.gov'), 'NY AG lane with audited URL missing');
 
 // GB: firm → FOS with the FCA-verified 8-week / 6-month frame
 const gbPlan = buildRightsPlan('GB', 'bank-failed-transfer', null);

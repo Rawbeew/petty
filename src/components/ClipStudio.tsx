@@ -10,6 +10,19 @@ const PRESETS: Record<Preset, { accent: string; label: string; kicker: string }>
   docket:   { accent: '#3DDC97', label: 'DOCKET WATCH',  kicker: 'FILINGS THAT MOVE MARKETS' },
 };
 
+/* One gate where any URL becomes a media src: only locally-minted blob: object
+ * URLs are allowed through, so javascript:/data: URLs can never reach a
+ * <video>/<a> sink. */
+const sanitizeMediaSrc = (raw: string | null): string | null => {
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw, window.location.origin);
+    return parsed.protocol === 'blob:' ? parsed.href : null;
+  } catch {
+    return null;
+  }
+};
+
 const W = 1080, H = 1920;
 const FONT = 'Georgia, "Times New Roman", serif';
 const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
@@ -57,6 +70,8 @@ export default function ClipStudio() {
 
   const accent = PRESETS[preset].accent;
   const estSeconds = Math.min(duration || 45, 90);
+  const safeFileUrl = sanitizeMediaSrc(fileUrl);
+  const safeOutputUrl = sanitizeMediaSrc(outputUrl);
 
   /* build audio graph once per loaded file */
   const ensureAudioGraph = () => {
@@ -265,7 +280,7 @@ export default function ClipStudio() {
         </label>
 
         {/* hidden media element */}
-        {fileUrl && <video ref={videoRef} src={fileUrl} crossOrigin="anonymous" playsInline preload="auto" className="hidden" onLoadedMetadata={onLoadedMetadata} />}
+        {safeFileUrl && <video ref={videoRef} src={safeFileUrl} crossOrigin="anonymous" playsInline preload="auto" className="hidden" onLoadedMetadata={onLoadedMetadata} />}
 
         {/* caption + case fields */}
         <div>
@@ -289,13 +304,13 @@ export default function ClipStudio() {
           <span className="mono text-[10px] text-[var(--dim)]">{estSeconds.toFixed(0)}s</span>
         </div>
         {error && <p className="mono text-[10px] text-[var(--red)] border border-[rgba(255,90,90,0.35)] rounded-xl px-3 py-2">{error}</p>}
-        {outputUrl && (
+        {safeOutputUrl && (
           <div className="rounded-xl border border-[rgba(61,220,151,0.35)] bg-[rgba(61,220,151,0.06)] p-4 flex flex-wrap items-center gap-3">
-            <video src={outputUrl} controls className="h-40 rounded-lg border border-[var(--line2)]" />
+            <video src={safeOutputUrl} controls className="h-40 rounded-lg border border-[var(--line2)]" />
             <div className="flex-1 min-w-[160px]">
               <p className="mono text-[9px] tracking-[0.25em] text-[var(--green)]">CUT READY — {outputExt.toUpperCase()}</p>
               <p className="mono text-[8px] text-[var(--dim)] mt-1">If your TikTok flow needs .mp4 and the browser produced .webm, transcode locally: <span className="text-[var(--cyan)]">ffmpeg -i cut.webm -c:v libx264 -crf 20 cut.mp4</span></p>
-              <a href={outputUrl} download={outputName} className="mt-2 inline-flex items-center gap-2 rounded-xl bg-[var(--green)] text-black font-bold px-4 py-2.5 mono text-[10px] tracking-[0.2em] uppercase"><Download size={13} />Download cut</a>
+              <a href={safeOutputUrl} download={outputName} className="mt-2 inline-flex items-center gap-2 rounded-xl bg-[var(--green)] text-black font-bold px-4 py-2.5 mono text-[10px] tracking-[0.2em] uppercase"><Download size={13} />Download cut</a>
             </div>
           </div>
         )}
