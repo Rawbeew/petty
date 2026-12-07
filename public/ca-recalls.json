@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T17:28:31Z",
+ "generatedAt": "2026-12-07T17:35:30Z",
  "source": "Health Canada / CFIA / Transport Canada — Recalls and Safety Alerts (open data)",
  "sourceUrl": "https://recalls-rappels.canada.ca/",
  "datasetUrl": "https://recalls-rappels.canada.ca/sites/default/files/opendata-donneesouvertes/HCRSAMOpenData.json",
@@ -8,6 +8,339 @@
  "note": "Weekly static snapshot — not live. Titles verbatim (unicode-normalized). Verify every recall at its URL before acting.",
  "count": 80,
  "recalls": [
+  {
+   "nid": "83051",
+   "title": "Le Fromage au Village Inc. brand \"Fleurs d'ail\" cheese recalled due to Listeria monocytogenes",
+   "organization": "CFIA",
+   "issue": "Listeria",
+   "recallClass": "Class 1",
+   "updated": "2026-12-05",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/fromage-au-village-inc-brand-fleurs-ail-cheese-recalled-due-listeria-monocytogenes"
+  },
+  {
+   "nid": "82764",
+   "title": "Amrit brand Organic Natural Hing recalled due to undeclared wheat",
+   "organization": "CFIA",
+   "issue": "Wheat - Gluten",
+   "recallClass": "Class 1",
+   "updated": "2026-12-04",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/amrit-brand-organic-natural-hing-recalled-due-undeclared-wheat"
+  },
+  {
+   "nid": "83029",
+   "title": "PACEARTH Swing Seats sold on Amazon.ca recalled due to fall hazard",
+   "organization": "Consumer product safety",
+   "issue": "Fall hazard",
+   "recallClass": "",
+   "updated": "2026-12-04",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/pacearth-swing-seats-sold-amazonca-recalled-due-fall-hazard"
+  },
+  {
+   "nid": "83048",
+   "title": "ComposiTCP Double Loaded Suture Anchors",
+   "organization": "Medical devices",
+   "issue": "Performance",
+   "recallClass": "Type II",
+   "updated": "2026-12-04",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/compositcp-double-loaded-suture-anchors"
+  },
+  {
+   "nid": "83050",
+   "title": "Medline SparkleFresh Denture Adhesive Cream",
+   "organization": "Medical devices",
+   "issue": "Performance",
+   "recallClass": "Type II",
+   "updated": "2026-12-04",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/medline-sparklefresh-denture-adhesive-cream"
+  },
+  {
+   "nid": "83059",
+   "title": "Transport Canada Recall - 2026557 - HONDA",
+   "organization": "TC",
+   "issue": "Electrical",
+   "recallClass": "",
+   "updated": "2026-12-04",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026557-honda"
+  },
+  {
+   "nid": "83060",
+   "title": "Transport Canada Recall - 2026567 - VOLVO TRUCKS",
+   "organization": "TC",
+   "issue": "Steering",
+   "recallClass": "",
+   "updated": "2026-12-04",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026567-volvo-trucks"
+  },
+  {
+   "nid": "83061",
+   "title": "Transport Canada Recall - 2026568 - MACK",
+   "organization": "TC",
+   "issue": "Steering",
+   "recallClass": "",
+   "updated": "2026-12-04",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026568-mack"
+  },
+  {
+   "nid": "83062",
+   "title": "Transport Canada Recall - 2026585 - FORD",
+   "organization": "TC",
+   "issue": "Engine",
+   "recallClass": "",
+   "updated": "2026-12-04",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026585-ford"
+  },
+  {
+   "nid": "82842",
+   "title": "509 Youth Tactical 2.0 helmets and 509 for Polaris Youth Tactical 2.0 helmets recalled due to chemical hazard",
+   "organization": "Consumer product safety",
+   "issue": "Chemical hazard",
+   "recallClass": "",
+   "updated": "2026-12-03",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/509-youth-tactical-20-helmets-and-509-polaris-youth-tactical-20-helmets-recalled-due"
+  },
+  {
+   "nid": "83021",
+   "title": "LeMieux Junior Vector Balance Stirrup recalled due to injury hazard",
+   "organization": "Consumer product safety",
+   "issue": "Injury hazard",
+   "recallClass": "",
+   "updated": "2026-12-03",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/lemieux-junior-vector-balance-stirrup-recalled-due-injury-hazard"
+  },
+  {
+   "nid": "83038",
+   "title": "Transport Canada Recall - 2026550 - PACCAR",
+   "organization": "TC",
+   "issue": "Powertrain",
+   "recallClass": "",
+   "updated": "2026-12-03",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026550-paccar"
+  },
+  {
+   "nid": "83042",
+   "title": "Landwash Brewery brand Ruby Line Raspberry Lime Sour Ale and Landwash Fan Favourites recalled due to bulging cans",
+   "organization": "CFIA",
+   "issue": "Other",
+   "recallClass": "Class 3",
+   "updated": "2026-12-03",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/landwash-brewery-brand-ruby-line-raspberry-lime-sour-ale-and-landwash-fan-favourites"
+  },
+  {
+   "nid": "83044",
+   "title": "Elisa Intensive care ventilator",
+   "organization": "Medical devices",
+   "issue": "Performance",
+   "recallClass": "Type II",
+   "updated": "2026-12-03",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/elisa-intensive-care-ventilator"
+  },
+  {
+   "nid": "83046",
+   "title": "CEFALY Connected",
+   "organization": "Medical devices",
+   "issue": "Performance",
+   "recallClass": "Type II",
+   "updated": "2026-12-03",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/cefaly-connected"
+  },
+  {
+   "nid": "83047",
+   "title": "Eufy Smart Sock",
+   "organization": "Medical devices",
+   "issue": "Device compatibility - Unauthorised device",
+   "recallClass": "Type II",
+   "updated": "2026-12-03",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/eufy-smart-sock"
+  },
+  {
+   "nid": "83053",
+   "title": "Transport Canada Recall - 2026549 - PACCAR",
+   "organization": "TC",
+   "issue": "Brakes",
+   "recallClass": "",
+   "updated": "2026-12-03",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026549-paccar"
+  },
+  {
+   "nid": "83054",
+   "title": "Transport Canada Recall - 2026553 - VOLVO TRUCKS",
+   "organization": "TC",
+   "issue": "Powertrain",
+   "recallClass": "",
+   "updated": "2026-12-03",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026553-volvo-trucks"
+  },
+  {
+   "nid": "83055",
+   "title": "Transport Canada Recall - 2026554 - MACK",
+   "organization": "TC",
+   "issue": "Powertrain",
+   "recallClass": "",
+   "updated": "2026-12-03",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026554-mack"
+  },
+  {
+   "nid": "83056",
+   "title": "Transport Canada Recall - 2026560 - ALTEC INDUSTRIES",
+   "organization": "TC",
+   "issue": "Visual System",
+   "recallClass": "",
+   "updated": "2026-12-03",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026560-altec-industries"
+  },
+  {
+   "nid": "83057",
+   "title": "Transport Canada Recall - 2026565 - FIAT CHRYSLER AUTOMOBILES",
+   "organization": "TC",
+   "issue": "Engine",
+   "recallClass": "",
+   "updated": "2026-12-03",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026565-fiat-chrysler-automobiles"
+  },
+  {
+   "nid": "83058",
+   "title": "Transport Canada Recall - 2026572 - PORSCHE",
+   "organization": "TC",
+   "issue": "Airbag",
+   "recallClass": "",
+   "updated": "2026-12-03",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026572-porsche"
+  },
+  {
+   "nid": "82878",
+   "title": "RotaFlow Console",
+   "organization": "Medical devices",
+   "issue": "Performance",
+   "recallClass": "Type II",
+   "updated": "2026-12-02",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/rotaflow-console"
+  },
+  {
+   "nid": "83030",
+   "title": "RELX ALPHA-1 Refill Pod and Device Kit recalled due to lack of child-resistant packaging",
+   "organization": "Consumer product safety",
+   "issue": "Labelling and packaging",
+   "recallClass": "",
+   "updated": "2026-12-02",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/relx-alpha-1-refill-pod-and-device-kit-recalled-due-lack-child-resistant-packaging"
+  },
+  {
+   "nid": "83034",
+   "title": "Hemodialysis Blood Tubing Set",
+   "organization": "Medical devices",
+   "issue": "Performance",
+   "recallClass": "Type I",
+   "updated": "2026-12-02",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/hemodialysis-blood-tubing-set"
+  },
+  {
+   "nid": "83035",
+   "title": "Prana Organic brand Chia Love Protein Overnight Chia Oats - Blueberry Muffin recalled due to pieces of sharp woody stems",
+   "organization": "CFIA",
+   "issue": "Extraneous Material",
+   "recallClass": "Class 2",
+   "updated": "2026-12-02",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/prana-organic-brand-chia-love-protein-overnight-chia-oats-blueberry-muffin-recalled"
+  },
+  {
+   "nid": "83036",
+   "title": "Teva-5 ASA 400mg tablets: Out-of-specification (dissolution)",
+   "organization": "Drugs and health products",
+   "issue": "Product quality",
+   "recallClass": "Type II",
+   "updated": "2026-12-02",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/teva-5-asa-400mg-tablets-out-specification-dissolution"
+  },
+  {
+   "nid": "83037",
+   "title": "Green Giant brand Cream Style Corn recalled due to pieces of plastic",
+   "organization": "CFIA",
+   "issue": "Extraneous Material",
+   "recallClass": "Class 2",
+   "updated": "2026-12-02",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/green-giant-brand-cream-style-corn-recalled-due-pieces-plastic"
+  },
+  {
+   "nid": "83023",
+   "title": "JAMP Senna: Affected lot may contain foreign matter (silica-based)",
+   "organization": "Drugs and health products",
+   "issue": "Contamination",
+   "recallClass": "Type III",
+   "updated": "2026-12-01",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/jamp-senna-affected-lot-may-contain-foreign-matter-silica-based"
+  },
+  {
+   "nid": "83032",
+   "title": "Farm Boy brand Vegan Tikka Masala recalled due  to undeclared peanut and sesame",
+   "organization": "CFIA",
+   "issue": "Peanut - Sesame seeds",
+   "recallClass": "Class 2",
+   "updated": "2026-12-01",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/farm-boy-brand-vegan-tikka-masala-recalled-due-undeclared-peanut-and-sesame"
+  },
+  {
+   "nid": "83033",
+   "title": "President's Choice brand Honey Crunchy Cubs Graham Cookies Lunch Box Packs recalled due to rancidity",
+   "organization": "CFIA",
+   "issue": "Other",
+   "recallClass": "Class 3",
+   "updated": "2026-12-01",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/president-s-choice-brand-honey-crunchy-cubs-graham-cookies-lunch-box-packs-recalled"
+  },
+  {
+   "nid": "83043",
+   "title": "Transport Canada Recall - 2026561 - BOMBARDIER RECREATIONAL PRODUCTS",
+   "organization": "TC",
+   "issue": "Lights And Instruments",
+   "recallClass": "",
+   "updated": "2026-12-01",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026561-bombardier-recreational-products"
+  },
+  {
+   "nid": "82993",
+   "title": "Various Nicotine Transdermal Patch and System: Out of Specification (Assay and Impurity)",
+   "organization": "Drugs and health products",
+   "issue": "Product quality",
+   "recallClass": "Type III",
+   "updated": "2026-11-30",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/various-nicotine-transdermal-patch-and-system-out-specification-assay-and-impurity"
+  },
+  {
+   "nid": "83031",
+   "title": "Marine Clean Collagen Lemon Lime: The affected lots may contain foreign matter",
+   "organization": "Drugs and health products",
+   "issue": "Product quality",
+   "recallClass": "Type II",
+   "updated": "2026-11-30",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/marine-clean-collagen-lemon-lime-affected-lots-may-contain-foreign-matter"
+  },
+  {
+   "nid": "83039",
+   "title": "Transport Canada Recall - 2026551 - WINNEBAGO INDUSTRIES",
+   "organization": "TC",
+   "issue": "Label",
+   "recallClass": "",
+   "updated": "2026-11-30",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026551-winnebago-industries"
+  },
+  {
+   "nid": "83040",
+   "title": "Transport Canada Recall - 2026564 - FIAT CHRYSLER AUTOMOBILES",
+   "organization": "TC",
+   "issue": "Lights And Instruments",
+   "recallClass": "",
+   "updated": "2026-11-30",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026564-fiat-chrysler-automobiles"
+  },
+  {
+   "nid": "82707",
+   "title": "Transport Canada Recall - 2026440 - TOYOTA",
+   "organization": "TC",
+   "issue": "Suspension",
+   "recallClass": "",
+   "updated": "2026-11-27",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026440-toyota"
+  },
   {
    "nid": "82935",
    "title": "Benzocaine Crystalline Powder USP, Hydroquinone Crystalline Powder USP and Coal Tar Topical Solution USP: Deficiencies in Good Manufacturing Practices (GMP).",
@@ -25,6 +358,24 @@
    "recallClass": "Class 2",
    "updated": "2026-11-27",
    "url": "https://recalls-rappels.canada.ca/en/alert-recall/cold-grind-brand-organic-turmeric-powder-recalled-due-non-permitted-colour"
+  },
+  {
+   "nid": "83027",
+   "title": "Transport Canada Recall - 2026556 - TOYOTA",
+   "organization": "TC",
+   "issue": "Airbag",
+   "recallClass": "",
+   "updated": "2026-11-27",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026556-toyota"
+  },
+  {
+   "nid": "83028",
+   "title": "Transport Canada Recall - 2026559 - ARBOC SPECIALTY VEHICLES",
+   "organization": "TC",
+   "issue": "Seats And Restraints",
+   "recallClass": "",
+   "updated": "2026-11-27",
+   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026559-arboc-specialty-vehicles"
   },
   {
    "nid": "75648",
@@ -376,357 +727,6 @@
    "recallClass": "Class 1",
    "updated": "2026-11-20",
    "url": "https://recalls-rappels.canada.ca/en/alert-recall/cadbury-brand-dairy-milk-oreo-candy-treat-size-bar-recalled-due-undeclared-pistachio"
-  },
-  {
-   "nid": "82991",
-   "title": "Transport Canada Recall - 2026534 - FORD",
-   "organization": "TC",
-   "issue": "Electrical",
-   "recallClass": "",
-   "updated": "2026-11-20",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026534-ford"
-  },
-  {
-   "nid": "82992",
-   "title": "Transport Canada Recall - 2026541 - BMW",
-   "organization": "TC",
-   "issue": "Electrical",
-   "recallClass": "",
-   "updated": "2026-11-20",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026541-bmw"
-  },
-  {
-   "nid": "82933",
-   "title": "ScotchTM Thermal Laminators TL1302Z recalled due to fire hazard",
-   "organization": "Consumer product safety",
-   "issue": "Fire hazard",
-   "recallClass": "",
-   "updated": "2026-11-19",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/scotchtm-thermal-laminators-tl1302z-recalled-due-fire-hazard"
-  },
-  {
-   "nid": "82954",
-   "title": "Importation of Italian-Authorized BUPISEN iperbarica 7,5 mg/ml soluzione iniettabile (Bupivacaine Hydrochloride in Dextrose Injection) due to the Current Shortage of Canadian-Authorized Bupivacaine Hydrochloride in Dextrose Injection USP",
-   "organization": "Marketed health products",
-   "issue": "Product safety - Supply - Labelling",
-   "recallClass": "",
-   "updated": "2026-11-19",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/importation-italian-authorized-bupisen-iperbarica-75-mgml-soluzione-iniettabile"
-  },
-  {
-   "nid": "82957",
-   "title": "Ororo PD10K-Pro Rechargeable Lithium-ion Battery recalled due to fire hazard",
-   "organization": "Consumer product safety",
-   "issue": "Fire hazard",
-   "recallClass": "",
-   "updated": "2026-11-19",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/ororo-pd10k-pro-rechargeable-lithium-ion-battery-recalled-due-fire-hazard"
-  },
-  {
-   "nid": "82974",
-   "title": "PleurXTM Drainage Kits",
-   "organization": "Medical devices",
-   "issue": "Sterility",
-   "recallClass": "Type II",
-   "updated": "2026-11-19",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/pleurxtm-drainage-kits"
-  },
-  {
-   "nid": "82975",
-   "title": "Medline 0.9% Sodium Chloride Injection, USP 10ml in a 10ml Flush Syringe ZR",
-   "organization": "Medical devices",
-   "issue": "Performance",
-   "recallClass": "Type I",
-   "updated": "2026-11-19",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/medline-09-sodium-chloride-injection-usp-10ml-10ml-flush-syringe-zr"
-  },
-  {
-   "nid": "82976",
-   "title": "VascuPunctureTM PICC High Performance Guidewire",
-   "organization": "Medical devices",
-   "issue": "Performance",
-   "recallClass": "Type I",
-   "updated": "2026-11-19",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/vascupuncturetm-picc-high-performance-guidewire"
-  },
-  {
-   "nid": "82977",
-   "title": "PortexTM Endotracheal Tubes",
-   "organization": "Medical devices",
-   "issue": "Performance",
-   "recallClass": "Type I",
-   "updated": "2026-11-19",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/portextm-endotracheal-tubes"
-  },
-  {
-   "nid": "82980",
-   "title": "Olympus Endoscopic Ultrasound System and Ultrasonic Gastrovideoscopes For Aloka Ultrasound Processors",
-   "organization": "Medical devices",
-   "issue": "Performance",
-   "recallClass": "Type II",
-   "updated": "2026-11-19",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/olympus-endoscopic-ultrasound-system-and-ultrasonic-gastrovideoscopes-aloka-ultrasound"
-  },
-  {
-   "nid": "82981",
-   "title": "Philips Bridge Prep Kit",
-   "organization": "Medical devices",
-   "issue": "Labelling and packaging - Performance",
-   "recallClass": "Type II",
-   "updated": "2026-11-19",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/philips-bridge-prep-kit"
-  },
-  {
-   "nid": "82982",
-   "title": "CARDIOSAVE® Hybrid And CARDIOSAVE® Rescue Intra-Aortic Balloon Pumps",
-   "organization": "Medical devices",
-   "issue": "Performance",
-   "recallClass": "Type II",
-   "updated": "2026-11-19",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/cardiosaver-hybrid-and-cardiosaver-rescue-intra-aortic-balloon-pumps"
-  },
-  {
-   "nid": "82987",
-   "title": "Transport Canada Recall - 2026530 - TRIUMPH",
-   "organization": "TC",
-   "issue": "Accessories",
-   "recallClass": "",
-   "updated": "2026-11-19",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026530-triumph"
-  },
-  {
-   "nid": "82988",
-   "title": "Transport Canada Recall - 2026532 - MACK",
-   "organization": "TC",
-   "issue": "Accessories",
-   "recallClass": "",
-   "updated": "2026-11-19",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026532-mack"
-  },
-  {
-   "nid": "82989",
-   "title": "Transport Canada Recall - 2026533 - HYUNDAI",
-   "organization": "TC",
-   "issue": "Airbag",
-   "recallClass": "",
-   "updated": "2026-11-19",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026533-hyundai"
-  },
-  {
-   "nid": "82990",
-   "title": "Transport Canada Recall - 2026563 - SUTPHEN CORPORATION",
-   "organization": "TC",
-   "issue": "Fuel System",
-   "recallClass": "",
-   "updated": "2026-11-19",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026563-sutphen-corporation"
-  },
-  {
-   "nid": "82969",
-   "title": "Paras brand Wheat Free Flour recalled due to undeclared wheat",
-   "organization": "CFIA",
-   "issue": "Wheat - Gluten",
-   "recallClass": "Class 1",
-   "updated": "2026-11-18",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/paras-brand-wheat-free-flour-recalled-due-undeclared-wheat"
-  },
-  {
-   "nid": "82970",
-   "title": "DxC 500i Clinical Analyzer and DxC 500i AU Chemistry Module",
-   "organization": "Medical devices",
-   "issue": "Performance",
-   "recallClass": "Type II",
-   "updated": "2026-11-18",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/dxc-500i-clinical-analyzer-and-dxc-500i-au-chemistry-module"
-  },
-  {
-   "nid": "82971",
-   "title": "Raz Shower Commode Chairs",
-   "organization": "Medical devices",
-   "issue": "Device compatibility",
-   "recallClass": "Type II",
-   "updated": "2026-11-18",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/raz-shower-commode-chairs"
-  },
-  {
-   "nid": "82972",
-   "title": "Blueprint®",
-   "organization": "Medical devices",
-   "issue": "Performance",
-   "recallClass": "Type II",
-   "updated": "2026-11-18",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/blueprintr"
-  },
-  {
-   "nid": "82973",
-   "title": "Spring-Wire Guide, Pressure Injectable PICC Kit, Arrow PICC With Arrowg+ard Blue Advance® Technology, No Placement Wire",
-   "organization": "Medical devices",
-   "issue": "Performance",
-   "recallClass": "Type I",
-   "updated": "2026-11-18",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/spring-wire-guide-pressure-injectable-picc-kit-arrow-picc-arrowgard-blue-advancer"
-  },
-  {
-   "nid": "82964",
-   "title": "PegLyte Powder: Affected lots may contain foreign matter",
-   "organization": "Drugs and health products",
-   "issue": "Contamination",
-   "recallClass": "Type III",
-   "updated": "2026-11-17",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/peglyte-powder-affected-lots-may-contain-foreign-matter"
-  },
-  {
-   "nid": "82966",
-   "title": "Certain Ashoka brand Kathi Rolls recalled due to undeclared sesame",
-   "organization": "CFIA",
-   "issue": "Sesame seeds",
-   "recallClass": "Class 2",
-   "updated": "2026-11-17",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/certain-ashoka-brand-kathi-rolls-recalled-due-undeclared-sesame"
-  },
-  {
-   "nid": "82967",
-   "title": "Sorbelicious Dessert brand Dubai Chocolate Style Dessert - Dark recalled due to undeclared hazelnut and peanut",
-   "organization": "CFIA",
-   "issue": "Peanut - Tree nut",
-   "recallClass": "Class 2",
-   "updated": "2026-11-17",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/sorbelicious-dessert-brand-dubai-chocolate-style-dessert-dark-recalled-due-undeclared"
-  },
-  {
-   "nid": "82955",
-   "title": "Health Canada warns of inaccurate radon detectors sold online",
-   "organization": "Controlled substances and cannabis",
-   "issue": "Impact hazard - Injury hazard",
-   "recallClass": "",
-   "updated": "2026-11-16",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/health-canada-warns-inaccurate-radon-detectors-sold-online"
-  },
-  {
-   "nid": "82965",
-   "title": "TARO-CANDESARTAN: affected lots may contain Esomeprazole 20mg capsules",
-   "organization": "Drugs and health products",
-   "issue": "Product quality",
-   "recallClass": "Type II",
-   "updated": "2026-11-16",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/taro-candesartan-affected-lots-may-contain-esomeprazole-20mg-capsules"
-  },
-  {
-   "nid": "82958",
-   "title": "Soup Time brand Baba's Borscht Soup and Wardy's Bow Valley Beef Barley recalled due to undeclared wheat",
-   "organization": "CFIA",
-   "issue": "Wheat - Gluten",
-   "recallClass": "Class 1",
-   "updated": "2026-11-14",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/soup-time-brand-baba-s-borscht-soup-and-wardy-s-bow-valley-beef-barley-recalled-due"
-  },
-  {
-   "nid": "82888",
-   "title": "Transport Canada Recall - 2026515 - BMW",
-   "organization": "TC",
-   "issue": "Electrical",
-   "recallClass": "",
-   "updated": "2026-11-13",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026515-bmw"
-  },
-  {
-   "nid": "82929",
-   "title": "Certain Plantropy brand Jack’d Up Bites Crispy Protein Bites recalled due to undeclared milk",
-   "organization": "CFIA",
-   "issue": "Milk",
-   "recallClass": "Class 1",
-   "updated": "2026-11-13",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/certain-plantropy-brand-jack-bites-crispy-protein-bites-recalled-due-undeclared-milk"
-  },
-  {
-   "nid": "82939",
-   "title": "SECARIS NASAL GEL: Affected lot may contain foreign matter",
-   "organization": "Drugs and health products",
-   "issue": "Contamination",
-   "recallClass": "Type II",
-   "updated": "2026-11-13",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/secaris-nasal-gel-affected-lot-may-contain-foreign-matter"
-  },
-  {
-   "nid": "82943",
-   "title": "Producers brand Brown Rice recalled due to presence of insects",
-   "organization": "CFIA",
-   "issue": "Extraneous Material",
-   "recallClass": "Class 3",
-   "updated": "2026-11-13",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/producers-brand-brown-rice-recalled-due-presence-insects"
-  },
-  {
-   "nid": "82951",
-   "title": "Azurion 7 M20",
-   "organization": "Medical devices",
-   "issue": "Performance",
-   "recallClass": "Type II",
-   "updated": "2026-11-13",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/azurion-7-m20-3"
-  },
-  {
-   "nid": "82952",
-   "title": "Disposable vaping device GTMBAR 45K recalled due to lack of child-resistant packaging",
-   "organization": "Consumer product safety",
-   "issue": "Labelling and packaging",
-   "recallClass": "",
-   "updated": "2026-11-13",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/disposable-vaping-device-gtmbar-45k-recalled-due-lack-child-resistant-packaging"
-  },
-  {
-   "nid": "82953",
-   "title": "Clinician Programmer for VerciseTM Deep Brain Stimulation (DBS) systems",
-   "organization": "Medical devices",
-   "issue": "Labelling and packaging",
-   "recallClass": "Type II",
-   "updated": "2026-11-13",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/clinician-programmer-vercisetm-deep-brain-stimulation-dbs-systems"
-  },
-  {
-   "nid": "82959",
-   "title": "Transport Canada Recall - 2026525 - GREAT DANE",
-   "organization": "TC",
-   "issue": "Structure",
-   "recallClass": "",
-   "updated": "2026-11-13",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026525-great-dane"
-  },
-  {
-   "nid": "82960",
-   "title": "Transport Canada Recall - 2026529 - GENERAL MOTORS",
-   "organization": "TC",
-   "issue": "Steering",
-   "recallClass": "",
-   "updated": "2026-11-13",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026529-general-motors"
-  },
-  {
-   "nid": "82961",
-   "title": "Transport Canada Recall - 2026531 - HONDA",
-   "organization": "TC",
-   "issue": "Steering",
-   "recallClass": "",
-   "updated": "2026-11-13",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026531-honda"
-  },
-  {
-   "nid": "82962",
-   "title": "Transport Canada Recall - 2026544 - NEW FLYER",
-   "organization": "TC",
-   "issue": "Fuel System",
-   "recallClass": "",
-   "updated": "2026-11-13",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026544-new-flyer"
-  },
-  {
-   "nid": "78452",
-   "title": "Cold Grind brand Organic Turmeric Powder may be unsafe due to non-permitted colour",
-   "organization": "CFIA",
-   "issue": "Chemical",
-   "recallClass": "",
-   "updated": "2026-11-12",
-   "url": "https://recalls-rappels.canada.ca/en/alert-recall/cold-grind-brand-organic-turmeric-powder-may-be-unsafe-due-non-permitted-colour"
   }
  ]
 }
